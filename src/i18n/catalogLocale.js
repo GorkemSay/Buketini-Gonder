@@ -193,3 +193,60 @@ export function localizeItemName(item) {
   if (getLocale() === 'en' && CATALOG_ITEMS_EN[item.id]) return CATALOG_ITEMS_EN[item.id];
   return item.nameTr || '';
 }
+
+const VARIANT_NAME_EN = Object.freeze({
+  'Klasik Kırmızı': 'Classic Crimson',
+  'Pudra Pembe': 'Blush Pink',
+  'Krem Beyaz': 'Cream White',
+  Mercan: 'Coral',
+  'Pastel Pembe': 'Pastel Pink',
+  'Açık Sarı': 'Butter Yellow',
+  Leylak: 'Lilac',
+  'Fuşya Pembe': 'Magenta Pink',
+  'Yumuşak Pembe': 'Soft Pink',
+  'Kar Beyazı': 'Snow White',
+  'Gül Kurusu': 'Dusty Rose',
+  Fildişi: 'Ivory',
+  Yakut: 'Ruby',
+  'Altın Sarısı': 'Golden Yellow',
+  'Lavanta Moru': 'Lavender Violet',
+  Beyaz: 'White',
+  'Kır Papatyası': 'Chamomile',
+  'Mürdüm Pastel': 'Pastel Mauve',
+  Şeftali: 'Peach',
+  Krem: 'Cream',
+  'Gökyüzü Mavisi': 'Sky Blue',
+  Pembe: 'Pink',
+  'Klasik Leylak': 'Classic Lilac',
+  'Beyaz Leylak': 'White Lilac',
+  Şampanya: 'Champagne',
+  'Açık Mor': 'Light Violet',
+  'Gül Pembe': 'Rose Pink',
+  'Krem Fildişi': 'Cream Ivory',
+  'Mercan Pembe': 'Coral Pink',
+  Kayısı: 'Apricot',
+  Pudra: 'Blush',
+  'Tereyağı Sarısı': 'Butter Yellow',
+  'Saf Beyaz': 'Pure White',
+  'Sonbahar Sarısı': 'Autumn Amber',
+  Mürdüm: 'Plum',
+  'Şafak Pembe': 'Dawn Pink',
+  'Bahar Pembe': 'Spring Blossom',
+  'Açık Mavi': 'Sky Blue',
+  Kırmızı: 'Crimson',
+  Bordo: 'Burgundy',
+  'Kraliyet Moru': 'Royal Violet',
+  'Gök Mavisi': 'Sky Blue',
+  'Fildişi Altın': 'Ivory Gold',
+  Kızıl: 'Scarlet',
+  'Mercan Kırmızı': 'Coral Red',
+  'Gün Batımı': 'Sunset Gold',
+  'Kobalt Mavi': 'Cobalt Blue',
+  'Güneş Sarısı': 'Sun Gold'
+});
+
+export function localizeVariantName(variant) {
+  if (!variant) return '';
+  if (getLocale() === 'en' && VARIANT_NAME_EN[variant.nameTr]) return VARIANT_NAME_EN[variant.nameTr];
+  return variant.nameTr || '';
+}

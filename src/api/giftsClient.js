@@ -52,9 +52,10 @@ export async function deleteGift(slug) {
   });
 }
 
-export async function submitAbuseReport({ slug, reason, details = '' }) {
+export async function submitAbuseReport({ slug, reason, details = '', turnstileToken = '' }) {
   return requestJson('/api/reports', {
     method: 'POST',
+    headers: turnstileToken ? { 'X-Turnstile-Token': turnstileToken } : {},
     body: JSON.stringify({ slug, reason, details })
   });
 }

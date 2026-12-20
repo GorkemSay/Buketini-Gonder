@@ -441,3 +441,6 @@
 .share-url-row { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
 .share-url-input { flex: 1 1 200px; font-size: 0.82rem; }
 .share-actions-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.recipient-footer { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.recipient-report-link { appearance: none; border: none; background: transparent; color: var(--ink-muted); font: inherit; text-decoration: underline; cursor: pointer; opacity: 0.75; }
+.recipient-report-link:hover { opacity: 1; }

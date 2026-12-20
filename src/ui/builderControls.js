@@ -8,7 +8,7 @@ import {
   getWrapById
 } from '../../shared/catalog.js';
 import { t } from '../i18n/index.js';
-import { localizeFlowerName, localizeItemName } from '../i18n/catalogLocale.js';
+import { localizeFlowerName, localizeItemName, localizeVariantName } from '../i18n/catalogLocale.js';
 import { clearAndAppend, el } from './dom.js';
 
 const MAIN_FLOWERS = FLOWERS.filter((f) => f.tier === 'free' && f.role === 'main');
@@ -134,18 +134,19 @@ export function createBuilderControls(container, callbacks) {
     };
 
     const flowerName = localizeFlowerName(flower);
-    const variantBtns = flower.variants.map((v) =>
-      el('button', {
+    const variantBtns = flower.variants.map((v) => {
+      const varName = localizeVariantName(v);
+      return el('button', {
         type: 'button',
         className: `variant-dot${v.id === activeVariantId ? ' is-active' : ''}`,
         style: `background:${v.hex}`,
-        title: v.nameTr,
-        'aria-label': `${flowerName} — ${v.nameTr}`,
+        title: varName,
+        'aria-label': `${flowerName} — ${varName}`,
         'aria-pressed': String(v.id === activeVariantId),
         disabled: count === 0 && !canAddNew,
         onClick: () => mutateList(count > 0 ? count : 1, v.id)
-      })
-    );
+      });
+    });
 
     return el(
       'article',

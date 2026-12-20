@@ -3,7 +3,8 @@ import { createChimeEngine } from '../audio/chimes.js';
 import { formatPercent, t } from '../i18n/index.js';
 import { buildValidatedGiftPayload, DEFAULT_GIFT_DRAFT, loadLocalPreviewGift } from '../state/giftDraft.js';
 import { createCatalogTrayItem } from '../state/giftTray.js';
-import { fetchGiftBySlug, unlockGiftBySlug } from '../api/giftsClient.js';
+import { fetchGiftBySlug, submitAbuseReport, unlockGiftBySlug } from '../api/giftsClient.js';
+import { getTurnstileToken } from '../utils/turnstileClient.js';
 import { createCrestLogo } from './crestLogo.js';
 import { createEnvelopeOverlay, createLetterDialog } from './recipientOverlays.js';
 import { createRecipientDetailsCard } from './recipientDetails.js';
@@ -60,10 +61,15 @@ export function mountRecipientView(container, { slug, onNavigate, rootClassTarge
       return;
     }
     if (res.data.locked) {
+      const lockedMood = res.data.atmosphere?.defaultMood || 'golden';
+      if (rootClassTarget) {
+        rootClassTarget.classList.remove('mode-morning', 'mode-golden', 'mode-starlight');
+        rootClassTarget.classList.add(`mode-${lockedMood}`);
+      }
       const envOnly = createEnvelopeOverlay({
         gift: {
           envelope: res.data.envelope,
-          atmosphere: { defaultMood: 'golden' },
+          atmosphere: { defaultMood: lockedMood },
           lock: { hint: res.data.lockHint || '' }
         },
         onMoodChange: (m) => {
@@ -212,10 +218,68 @@ function mountResolvedGift(container, { slug, gift, onNavigate, rootClassTarget,
     el('div', { className: 'build-slider-wrap' }, slider, pctEl)
   );
 
+  const isDemoOrPreview = slug === 'onizleme' || slug === 'ornek';
+  const reportBtn = !isDemoOrPreview
+    ? el('button', {
+        type: 'button',
+        className: 'recipient-report-link',
+        text: t('recipient.reportBtn'),
+        onClick: () => openReportDialog()
+      })
+    : null;
+
+  let reportDialog = null;
+  function openReportDialog() {
+    if (!reportDialog) {
+      const reasonSelect = el('select', { className: 'builder-input' },
+        ...['spam', 'harassment', 'inappropriate', 'other'].map((key) =>
+          el('option', { value: key, text: t(`recipient.reportReasons.${key}`) })
+        )
+      );
+      const detailsArea = el('textarea', {
+        className: 'builder-input studio-textarea',
+        rows: '3',
+        maxlength: '500',
+        placeholder: t('recipient.reportDetailsPlaceholder')
+      });
+      const reportStatus = el('p', { className: 'builder-status', role: 'status', 'aria-live': 'polite' });
+      const tsSlot = el('div', { className: 'studio-turnstile-slot' });
+      const submitBtn = el('button', { type: 'submit', className: 'btn-primary-action', text: t('recipient.reportSubmit') });
+      const form = el('form', {
+        className: 'share-body',
+        onSubmit: async (e) => {
+          e.preventDefault();
+          submitBtn.disabled = true;
+          reportStatus.textContent = t('common.loading');
+          const token = await getTurnstileToken(tsSlot, { action: 'report_gift' });
+          const res = await submitAbuseReport({ slug, reason: reasonSelect.value, details: detailsArea.value.trim(), turnstileToken: token });
+          submitBtn.disabled = false;
+          if (res.ok) {
+            reportStatus.textContent = t('recipient.reportSuccess');
+            detailsArea.value = '';
+          } else {
+            reportStatus.textContent = t('common.errorGeneric');
+          }
+        }
+      },
+      el('h2', { className: 'font-serif-display preview-title', text: t('recipient.reportTitle') }),
+      el('label', { className: 'builder-label', text: t('recipient.reportReasonLabel') }),
+      reasonSelect, detailsArea, tsSlot,
+      el('div', { className: 'share-actions-row' },
+        submitBtn,
+        el('button', { type: 'button', className: 'btn-ghost-action', text: t('common.close'), onClick: () => reportDialog.close() })
+      ),
+      reportStatus);
+      reportDialog = el('dialog', { className: 'share-dialog glass-panel', closedby: 'any' }, form);
+      document.body.appendChild(reportDialog);
+    }
+    reportDialog.showModal();
+  }
+
   const mainShell = el('div', { className: 'recipient-main-shell', inert: true },
     header,
     el('div', { className: 'recipient-container' }, stageSection, buildBar, bouquetTabsGrid, detailsCard.el),
-    el('footer', { className: 'recipient-footer', text: t('recipient.footerTag') })
+    el('footer', { className: 'recipient-footer' }, el('span', { text: t('recipient.footerTag') }), reportBtn)
   );
 
   const letterDialog = createLetterDialog({ gift, onAfterClose: () => { replayBuild(); } });
@@ -373,6 +437,7 @@ function mountResolvedGift(container, { slug, gift, onNavigate, rootClassTarget,
       chimes.dispose();
       shareModal?.dispose();
       letterDialog.dispose();
+      reportDialog?.remove();
       scene?.dispose();
       scene = null;
     }

@@ -19,7 +19,14 @@ export function createRepository(dbInput) {
     return db.first('SELECT * FROM users WHERE email = ?', [email.toLowerCase()]);
   }
 
-  async function findOrCreateOAuthUser({ provider, providerAccountId, email = null, displayName, avatarUrl = null }) {
+  async function findOrCreateOAuthUser({
+    provider,
+    providerAccountId,
+    email = null,
+    emailVerified = true,
+    displayName,
+    avatarUrl = null
+  }) {
     const existingLink = await db.first(
       `SELECT u.* FROM oauth_accounts oa
        JOIN users u ON u.id = oa.user_id
@@ -31,16 +38,17 @@ export function createRepository(dbInput) {
     }
 
     const normEmail = email ? email.toLowerCase() : null;
-    let user = normEmail ? await getUserByEmail(normEmail) : null;
+    let user = normEmail && emailVerified ? await getUserByEmail(normEmail) : null;
     let created = false;
     const ts = nowIso();
 
     if (!user) {
       const userId = randomId();
+      const storedEmail = normEmail && emailVerified ? normEmail : null;
       await db.run(
         `INSERT INTO users (id, email, display_name, avatar_url, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?)`,
-        [userId, normEmail, displayName || 'Kullanıcı', avatarUrl, ts, ts]
+        [userId, storedEmail, displayName || 'Kullanıcı', avatarUrl, ts, ts]
       );
       user = await getUserById(userId);
       created = true;
@@ -151,6 +159,14 @@ export function createRepository(dbInput) {
     );
   }
 
+  async function revokeEntitlement({ userId, bouquetId }) {
+    const res = await db.run(
+      'DELETE FROM entitlements WHERE user_id = ? AND bouquet_id = ?',
+      [userId, bouquetId]
+    );
+    return res.changes > 0;
+  }
+
   // ---- Gifts ----
   async function createGift({
     slug,
@@ -245,6 +261,7 @@ export function createRepository(dbInput) {
     purgeExpiredSessions,
     recordPaymentIdempotent,
     grantEntitlement,
+    revokeEntitlement,
     listUserEntitlements,
     createGift,
     getGiftBySlug,

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { getBouquetById } from '../../shared/catalog.js';
-import { createPaymentAdapter, isMockPaymentsEnabled } from '../payments/provider.js';
+import { createPaymentAdapter, getPricingForProvider, isMockPaymentsEnabled } from '../payments/provider.js';
 import { randomTokenBase64Url } from '../security/crypto.js';
 import { jsonResponse } from '../security/headers.js';
 import { sanitizeReturnTo } from '../security/oauth.js';
@@ -107,15 +107,25 @@ export async function handlePaymentWebhook(request, providerOverride, ctx) {
     return jsonResponse({ error: 'unknown_user' }, { status: 400 });
   }
 
-  const fallbackPricing = adapter.getPricing(bouquet);
+  const expectedPricing = getPricingForProvider(event.provider, bouquet);
+  if (event.status === 'paid') {
+    if (
+      event.currency !== expectedPricing.currency ||
+      event.amountMinor === null ||
+      event.amountMinor < expectedPricing.amountMinor
+    ) {
+      return jsonResponse({ error: 'payment_amount_mismatch' }, { status: 400 });
+    }
+  }
+
   const { payment, inserted } = await ctx.repo.recordPaymentIdempotent({
     userId: user.id,
     provider: event.provider,
     providerEventId: event.providerEventId,
     providerCheckoutId: event.providerCheckoutId || null,
     bouquetId: bouquet.id,
-    amountMinor: event.amountMinor ?? fallbackPricing.amountMinor,
-    currency: event.currency || fallbackPricing.currency,
+    amountMinor: event.amountMinor ?? expectedPricing.amountMinor,
+    currency: event.currency || expectedPricing.currency,
     status: event.status
   });
 
@@ -127,6 +137,8 @@ export async function handlePaymentWebhook(request, providerOverride, ctx) {
       source: event.provider === 'mock' ? 'dev' : 'purchase',
       paymentId: payment.id
     });
+  } else if (payment.status === 'refunded' && typeof ctx.repo.revokeEntitlement === 'function') {
+    await ctx.repo.revokeEntitlement({ userId: user.id, bouquetId: bouquet.id });
   }
 
   return jsonResponse({

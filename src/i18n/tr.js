@@ -223,6 +223,8 @@ export const tr = {
     guestSignInLink: 'Giriş Yap',
     loadingEdit: 'Hediye düzenleme için yükleniyor…',
     editLoadError: 'Bu hediye yüklenemedi veya düzenleme yetkin bulunmuyor.',
+    rateLimitedError: 'Çok fazla istek gönderdin. Lütfen birkaç dakika sonra tekrar dene.',
+    publishError: 'Hediye kaydedilemedi. Lütfen bağlantını kontrol edip tekrar dene.',
     placeholders: {
       recipientName: 'Örn. Deniz',
       addressedTo: 'Örn. Sevgili Deniz’e',
@@ -268,7 +270,19 @@ export const tr = {
     loadingGift: 'Hediyen hazırlanıyor…',
     backHome: 'Ana Sayfaya Dön',
     backToStudio: '← Stüdyoya Dön',
-    footerTag: 'Buketini Gönder · Cam Sera Konservatuvarı'
+    footerTag: 'Buketini Gönder · Cam Sera Konservatuvarı',
+    reportBtn: 'Bildir',
+    reportTitle: 'Uygunsuz İçerik Bildir',
+    reportReasonLabel: 'Sebep',
+    reportDetailsPlaceholder: 'Kısa açıklama (isteğe bağlı)…',
+    reportSubmit: 'Bildirimi Gönder',
+    reportSuccess: 'Bildirimin alındı. Teşekkürler.',
+    reportReasons: {
+      spam: 'Spam',
+      harassment: 'Taciz',
+      inappropriate: 'Uygunsuz İçerik',
+      other: 'Diğer'
+    }
   },
   account: {
     title: 'Hesabım & Hediyelerim',
@@ -300,7 +314,8 @@ export const tr = {
     exploreSupportBtn: 'Özel Destek Buketlerini Keşfet',
     reuseInNewGift: 'Yeni Hediyede Kullan',
     reusedToast: '"{title}" hediye sepetine eklendi.',
-    apiOfflineNote: 'Yerel API sunucusuna şu an ulaşılamıyor. Sunucu çalıştığında giriş yapabilirsin.'
+    apiOfflineNote: 'Yerel API sunucusuna şu an ulaşılamıyor. Sunucu çalıştığında giriş yapabilirsin.',
+    oauthComingSoon: 'Google ve Apple ile giriş yakında aktif olacak. Tüm ücretsiz buketleri ve Hediye Stüdyosunu giriş yapmadan kullanabilirsin.'
   },
   support: {
     title: 'Özel Destek Buketi',

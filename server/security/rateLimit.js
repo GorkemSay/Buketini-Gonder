@@ -1,6 +1,6 @@
 /**
- * Platform-agnostic sliding-window rate limiter interface.
- * Edge deployments can swap this for KV/Durable Object/WAF rate limiting.
+ * Platform-agnostic sliding/fixed-window rate limiter.
+ * Supports both in-memory (dev/tests) and persistent SQL/D1 storage (Workers).
  */
 
 export function getClientIp(request) {
@@ -37,6 +37,40 @@ export function createMemoryRateLimiter({ maxKeys = 5000 } = {}) {
         remaining: Math.max(0, limit - entry.count),
         retryAfterSec: allowed ? 0 : Math.max(1, Math.ceil((entry.resetAt - now) / 1000))
       };
+    }
+  };
+}
+
+export function createSqlRateLimiter(db) {
+  const fallback = createMemoryRateLimiter();
+  return {
+    async check({ key, limit, windowMs }) {
+      const now = Date.now();
+      const nextReset = now + windowMs;
+      try {
+        await db.run(
+          `INSERT INTO rate_limits (key, count, reset_at)
+           VALUES (?, 1, ?)
+           ON CONFLICT(key) DO UPDATE SET
+             count = CASE WHEN reset_at <= ? THEN 1 ELSE count + 1 END,
+             reset_at = CASE WHEN reset_at <= ? THEN ? ELSE reset_at END`,
+          [key, nextReset, now, now, nextReset]
+        );
+        const row = await db.first('SELECT count, reset_at FROM rate_limits WHERE key = ?', [key]);
+        if (Math.random() < 0.02) {
+          db.run('DELETE FROM rate_limits WHERE reset_at <= ?', [now]).catch(() => {});
+        }
+        const count = Number(row?.count ?? 1);
+        const resetAt = Number(row?.reset_at ?? nextReset);
+        const allowed = count <= limit;
+        return {
+          allowed,
+          remaining: Math.max(0, limit - count),
+          retryAfterSec: allowed ? 0 : Math.max(1, Math.ceil((resetAt - now) / 1000))
+        };
+      } catch {
+        return fallback.check({ key, limit, windowMs });
+      }
     }
   };
 }

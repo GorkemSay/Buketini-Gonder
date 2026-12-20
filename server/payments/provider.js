@@ -8,6 +8,13 @@ import {
 
 export const SUPPORTED_PAYMENT_PROVIDERS = Object.freeze(['iyzico', 'lemonsqueezy', 'paddle', 'mock']);
 
+export function getPricingForProvider(provider, bouquet) {
+  if (String(provider || '').toLowerCase() === 'iyzico') {
+    return { amountMinor: Math.round((bouquet?.priceTry || 0) * 100), currency: 'TRY' };
+  }
+  return { amountMinor: bouquet?.priceUsdCents || 0, currency: 'USD' };
+}
+
 export function isMockPaymentsEnabled(env = {}) {
   return String(env.PAYMENT_PROVIDER || '').toLowerCase().trim() === 'mock' && env.NODE_ENV !== 'production';
 }
@@ -61,10 +68,7 @@ export function createPaymentAdapter(env = {}, { paymentFetch = fetch } = {}) {
   const isConfigured = isProviderConfigured(providerName, env);
 
   function getPricing(bouquet) {
-    if (providerName === 'iyzico') {
-      return { amountMinor: Math.round((bouquet.priceTry || 0) * 100), currency: 'TRY' };
-    }
-    return { amountMinor: bouquet.priceUsdCents || 0, currency: 'USD' };
+    return getPricingForProvider(providerName, bouquet);
   }
 
   async function createHostedCheckout({ user, bouquet, successUrl, cancelUrl }) {

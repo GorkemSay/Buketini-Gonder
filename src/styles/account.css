@@ -65,8 +65,15 @@
   transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
 
-.account-oauth-btn:hover {
+.account-oauth-btn:hover:not(:disabled) {
   transform: translateY(-1px);
+}
+
+.account-oauth-btn.is-disabled,
+.account-oauth-btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .account-oauth-google {

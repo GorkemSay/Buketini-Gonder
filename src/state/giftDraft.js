@@ -1,4 +1,5 @@
 import { createGiftSchema } from '../../shared/schemas.js';
+import { getLocale } from '../i18n/index.js';
 
 const DRAFT_STORAGE_KEY = 'buketini_gift_draft_v1';
 const PREVIEW_STORAGE_KEY = 'buketini_preview_gifts_v1';
@@ -189,7 +190,7 @@ export function buildValidatedGiftPayload(draft, trayItems) {
   const postageText = (draft.envelope.postageText || '').trim() || `${Math.max(1, count)} Buket`;
 
   const payload = {
-    locale: draft.locale || 'tr',
+    locale: draft.locale || getLocale() || 'tr',
     envelope: {
       recipientName: draft.envelope.recipientName,
       addressedTo: draft.envelope.addressedTo,

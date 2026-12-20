@@ -150,14 +150,25 @@ export function mountStudioView(container, { editSlug = null, onNavigate, rootCl
       statusEl.classList.add('is-error');
       return;
     }
+    if (apiRes.status === 429) {
+      statusEl.textContent = t('studio.rateLimitedError');
+      statusEl.classList.add('is-error');
+      return;
+    }
     if (isEditing) {
       statusEl.textContent = t('common.errorGeneric');
       statusEl.classList.add('is-error');
       return;
     }
-    // Graceful fallback to local preview when API server is not running
-    lastPublishedSlug = 'onizleme';
-    shareModal.open(`${origin}/g/onizleme`, 'onizleme', triggerEl);
+    const isLocalDevHost = typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    if (apiRes.networkError && isLocalDevHost) {
+      // Graceful fallback to local preview only when local dev API server is offline
+      lastPublishedSlug = 'onizleme';
+      shareModal.open(`${origin}/g/onizleme`, 'onizleme', triggerEl);
+      return;
+    }
+    statusEl.textContent = t('studio.publishError');
+    statusEl.classList.add('is-error');
   }
 
   async function ensureScene(draft) {

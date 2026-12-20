@@ -1,8 +1,9 @@
+import { normalizeSqlAdapter } from './db/adapter.js';
 import { createRepository } from './db/repository.js';
 import { sha256Hex } from './security/crypto.js';
 import { jsonResponse, parseCookies } from './security/headers.js';
 import { verifySignedSessionToken } from './security/oauth.js';
-import { createMemoryRateLimiter } from './security/rateLimit.js';
+import { createMemoryRateLimiter, createSqlRateLimiter } from './security/rateLimit.js';
 import { createGiftHtmlResponse, normalizeShareOrigin } from './seo/metaTags.js';
 import {
   handleAuthCallback,
@@ -30,10 +31,23 @@ import {
 
 export const SESSION_COOKIE_NAME = 'bk_session';
 
+function isTrustedOrigin(request, env, url) {
+  const originHeader = request.headers.get('origin');
+  if (!originHeader) return true;
+  const normalized = normalizeShareOrigin(originHeader);
+  if (!normalized) return false;
+  const allowed = new Set([url.origin]);
+  const appOrigin = normalizeShareOrigin(env?.APP_URL || '');
+  const shareOrigin = normalizeShareOrigin(env?.SHARE_ORIGIN || '');
+  if (appOrigin) allowed.add(appOrigin);
+  if (shareOrigin) allowed.add(shareOrigin);
+  return allowed.has(normalized);
+}
+
 export function createApiApp({
   db = null,
   repo = null,
-  rateLimiter = createMemoryRateLimiter(),
+  rateLimiter = null,
   env = {},
   oauthFetch = null,
   paymentFetch = null,
@@ -42,6 +56,7 @@ export function createApiApp({
   indexHtml = null
 } = {}) {
   const repository = repo || createRepository(db);
+  const activeRateLimiter = rateLimiter || (db ? createSqlRateLimiter(normalizeSqlAdapter(db)) : createMemoryRateLimiter());
 
   async function resolveSession(request) {
     const secret = typeof env?.SESSION_SECRET === 'string' && env.SESSION_SECRET.trim()
@@ -74,8 +89,18 @@ export function createApiApp({
           if (method !== 'GET') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
           return jsonResponse({
             shareOrigin: normalizeShareOrigin(env?.SHARE_ORIGIN || ''),
-            turnstileSiteKey: String(env?.TURNSTILE_SITE_KEY || '').trim()
+            turnstileSiteKey: String(env?.TURNSTILE_SITE_KEY || '').trim(),
+            authProviders: {
+              google: Boolean(env?.GOOGLE_CLIENT_ID),
+              apple: Boolean(env?.APPLE_CLIENT_ID)
+            }
           });
+        }
+
+        const isMutating = method === 'POST' || method === 'PATCH' || method === 'DELETE';
+        const isExternalCallback = path.startsWith('/api/payments/webhook') || path.startsWith('/api/auth/callback/');
+        if (isMutating && !isExternalCallback && request.headers.get('cookie') && !isTrustedOrigin(request, env, url)) {
+          return jsonResponse({ error: 'invalid_origin' }, { status: 403 });
         }
 
         if (method === 'GET' && /^\/(?:m|g)\/[A-Za-z0-9_-]{1,64}$/.test(path) && indexHtml) {
@@ -88,7 +113,7 @@ export function createApiApp({
         const sessionInfo = await resolveSession(request);
         const ctx = {
           repo: repository,
-          rateLimiter,
+          rateLimiter: activeRateLimiter,
           env,
           oauthFetch,
           paymentFetch,

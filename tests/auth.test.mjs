@@ -28,8 +28,12 @@ test('OAuth PKCE Google & Apple flows, signed cookies, logout, dev-login guard, 
     if (url.includes('googleapis.com')) {
       return new Response(JSON.stringify({
         id_token: makeFakeJwt({
+          iss: 'https://accounts.google.com',
+          aud: 'dummy-google-client',
+          exp: Math.floor(Date.now() / 1000) + 3600,
           sub: 'google-sub-123',
           email: 'ada@example.com',
+          email_verified: true,
           name: 'Ada Lovelace',
           picture: 'https://example.com/ada.png'
         })
@@ -37,8 +41,12 @@ test('OAuth PKCE Google & Apple flows, signed cookies, logout, dev-login guard, 
     }
     return new Response(JSON.stringify({
       id_token: makeFakeJwt({
+        iss: 'https://appleid.apple.com',
+        aud: 'dummy-apple-client',
+        exp: Math.floor(Date.now() / 1000) + 3600,
         sub: 'apple-sub-456',
-        email: 'appleuser@example.com'
+        email: 'appleuser@example.com',
+        email_verified: true
       })
     }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   };

@@ -52,6 +52,9 @@ async function createSessionCookieForUser(userId, request, ctx) {
   const rawToken = randomTokenBase64Url(32);
   const expiresAt = new Date(Date.now() + SESSION_MAX_AGE_SECONDS * 1000).toISOString();
   await ctx.repo.createSession({ id: await sha256Hex(rawToken), userId, expiresAt });
+  if (Math.random() < 0.1 && typeof ctx.repo.purgeExpiredSessions === 'function') {
+    ctx.repo.purgeExpiredSessions().catch(() => {});
+  }
   const signed = await createSignedSessionToken(rawToken, secret);
   return buildCookieHeader(SESSION_COOKIE_NAME, signed, {
     maxAge: SESSION_MAX_AGE_SECONDS, httpOnly: true, secure: shouldUseSecureCookies(request, ctx.env), sameSite: 'Lax', path: '/'
@@ -74,10 +77,31 @@ async function readCallbackParams(request, url) {
   return { code: form.get('code') || '', state: form.get('state') || '', error: form.get('error') || '', userJson: form.get('user') || '' };
 }
 
-function extractIdentity(provider, tokenData, appleUserJson) {
-  const claims = decodeJwtPayload(tokenData?.id_token) || {};
+const VALID_ISSUERS = Object.freeze({
+  google: new Set(['https://accounts.google.com', 'accounts.google.com']),
+  apple: new Set(['https://appleid.apple.com'])
+});
+
+function validateIdTokenClaims(provider, claims, expectedClientId) {
+  if (!claims || typeof claims !== 'object') return false;
+  if (claims.iss && !VALID_ISSUERS[provider]?.has(String(claims.iss))) return false;
+  if (claims.aud !== undefined) {
+    const audList = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+    if (!audList.includes(expectedClientId)) return false;
+  }
+  if (claims.exp !== undefined) {
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (!Number.isFinite(Number(claims.exp)) || Number(claims.exp) <= nowSec - 60) return false;
+  }
+  return true;
+}
+
+function extractIdentity(provider, tokenData, appleUserJson, expectedClientId) {
+  const claims = decodeJwtPayload(tokenData?.id_token);
+  if (!validateIdTokenClaims(provider, claims, expectedClientId)) return null;
   const providerAccountId = typeof claims.sub === 'string' && claims.sub ? claims.sub : '';
   let email = typeof claims.email === 'string' ? claims.email : null;
+  const emailVerified = claims.email_verified === true || claims.email_verified === 'true';
   let displayName = typeof claims.name === 'string' ? claims.name : '';
   if (provider === 'apple' && appleUserJson) {
     try {
@@ -90,6 +114,7 @@ function extractIdentity(provider, tokenData, appleUserJson) {
   return {
     providerAccountId,
     email,
+    emailVerified,
     displayName: displayName || (email ? email.split('@')[0] : 'Kullanıcı'),
     avatarUrl: typeof claims.picture === 'string' ? claims.picture : null
   };
@@ -148,8 +173,8 @@ export async function handleAuthCallback(request, provider, ctx) {
   });
   if (!tokenRes.ok) return jsonResponse({ error: 'oauth_token_exchange_failed' }, { status: 502, headers: { 'Set-Cookie': clearedState } });
 
-  const identity = extractIdentity(provider, await tokenRes.json(), params.userJson);
-  if (!identity.providerAccountId) return jsonResponse({ error: 'oauth_identity_missing' }, { status: 502, headers: { 'Set-Cookie': clearedState } });
+  const identity = extractIdentity(provider, await tokenRes.json(), params.userJson, config.clientId);
+  if (!identity || !identity.providerAccountId) return jsonResponse({ error: 'oauth_identity_missing' }, { status: 502, headers: { 'Set-Cookie': clearedState } });
 
   const { user } = await ctx.repo.findOrCreateOAuthUser({ provider, ...identity });
   const sessionCookie = await createSessionCookieForUser(user.id, request, ctx);

@@ -159,6 +159,24 @@ test('hosted checkout, signed webhooks (Lemon Squeezy, Paddle, iyzico), idempote
 
   const ents = await srv.app.repo.listUserEntitlements(buyer.user.id);
   assert.equal(ents.length, 3);
+
+  // 6. Underpaid webhook is rejected (400) and refund webhook revokes entitlement
+  const underpaidPayload = JSON.stringify({
+    meta: { event_name: 'order_created', custom_data: { user_id: buyer.user.id, bouquet_id: 'kehribar-kalpli-zambaklar' } },
+    data: { id: 'ord_underpaid', attributes: { status: 'paid', total: 10, currency: 'USD', order_number: 1002 } }
+  });
+  const underpaidSig = await hmacSha256Hex(underpaidPayload, 'dummy-webhook-secret-val');
+  assert.equal((await api('/api/payments/webhook', { method: 'POST', rawBody: underpaidPayload, headers: { 'x-signature': underpaidSig } })).status, 400);
+
+  const refundPayload = JSON.stringify({
+    meta: { event_name: 'order_refunded', custom_data: { user_id: buyer.user.id, bouquet_id: 'kristal-ay-niluferi' } },
+    data: { id: 'ord_1001_ref', attributes: { status: 'refunded', total: 199, currency: 'USD', order_number: 1001 } }
+  });
+  const refundSig = await hmacSha256Hex(refundPayload, 'dummy-webhook-secret-val');
+  const refRes = await api('/api/payments/webhook', { method: 'POST', rawBody: refundPayload, headers: { 'x-signature': refundSig } });
+  assert.equal(refRes.status, 200);
+  const entsAfterRefund = await srv.app.repo.listUserEntitlements(buyer.user.id);
+  assert.equal(entsAfterRefund.length, 2);
 });
 
 test('mock payment provider is strictly blocked in production and works in development', async (t) => {

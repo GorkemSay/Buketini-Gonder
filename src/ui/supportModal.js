@@ -6,6 +6,7 @@ import {
 } from '../api/paymentsClient.js';
 import { t } from '../i18n/index.js';
 import { localizeBouquet } from '../i18n/catalogLocale.js';
+import { loadPublicConfig } from '../utils/turnstileClient.js';
 import { getAuthState, hasEntitlement, onAuthChange, refreshAuth } from '../state/authState.js';
 import { clearAndAppend, el } from './dom.js';
 import { createAppleLogo, createGoogleLogo } from './oauthIcons.js';
@@ -23,6 +24,7 @@ export function createSupportModal({ onUnlocked, onAddAndGoStudio, onNavigate } 
   let activeBouquet = null;
   let openerEl = null;
   let paymentConfig = null;
+  let authProviders = { google: false, apple: false };
   let confirmed = false;
   let busy = false;
   let statusMessage = '';
@@ -156,22 +158,19 @@ export function createSupportModal({ onUnlocked, onAddAndGoStudio, onNavigate } 
 
     if (!auth.authenticated) {
       const returnPath = '/dukkan?filter=support';
+      const googleBtn = authProviders.google
+        ? el('a', { href: getOAuthStartUrl('google', returnPath), className: 'account-oauth-btn account-oauth-google' },
+            createGoogleLogo(), el('span', { text: t('account.googleBtn') }))
+        : el('button', { type: 'button', disabled: true, 'aria-disabled': 'true', className: 'account-oauth-btn account-oauth-google is-disabled' },
+            createGoogleLogo(), el('span', { text: t('account.googleBtn') }));
+      const appleBtn = authProviders.apple
+        ? el('a', { href: getOAuthStartUrl('apple', returnPath), className: 'account-oauth-btn account-oauth-apple' },
+            createAppleLogo(), el('span', { text: t('account.appleBtn') }))
+        : el('button', { type: 'button', disabled: true, 'aria-disabled': 'true', className: 'account-oauth-btn account-oauth-apple is-disabled' },
+            createAppleLogo(), el('span', { text: t('account.appleBtn') }));
       return el('div', { className: 'support-action-box' },
-        el('p', { className: 'account-muted', text: t('support.signInToUnlock') }),
-        el('div', { className: 'support-cta-row' },
-          el(
-            'a',
-            { href: getOAuthStartUrl('google', returnPath), className: 'account-oauth-btn account-oauth-google' },
-            createGoogleLogo(),
-            el('span', { text: t('account.googleBtn') })
-          ),
-          el(
-            'a',
-            { href: getOAuthStartUrl('apple', returnPath), className: 'account-oauth-btn account-oauth-apple' },
-            createAppleLogo(),
-            el('span', { text: t('account.appleBtn') })
-          )
-        )
+        el('p', { className: 'account-muted', text: !authProviders.google && !authProviders.apple ? t('account.oauthComingSoon') : t('support.signInToUnlock') }),
+        el('div', { className: 'support-cta-row' }, googleBtn, appleBtn)
       );
     }
 
@@ -241,13 +240,13 @@ export function createSupportModal({ onUnlocked, onAddAndGoStudio, onNavigate } 
     render();
     dialog.showModal();
 
-    if (!paymentConfig) {
-      const cfgRes = await fetchPaymentConfig();
-      if (cfgRes.ok && cfgRes.data) {
-        paymentConfig = cfgRes.data;
-        if (dialog.open) render();
-      }
-    }
+    const [cfgRes, pubCfg] = await Promise.all([
+      paymentConfig ? Promise.resolve(null) : fetchPaymentConfig(),
+      loadPublicConfig()
+    ]);
+    if (cfgRes?.ok && cfgRes.data) paymentConfig = cfgRes.data;
+    if (pubCfg?.authProviders) authProviders = pubCfg.authProviders;
+    if (dialog.open) render();
   }
 
   return {

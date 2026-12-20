@@ -100,7 +100,7 @@ export function mountLandingView(container, { onNavigate, rootClassTarget } = {}
   clearAndAppend(container, el('div', { className: 'page-container' }, hero, steps));
   setRootMood('golden');
 
-  (async () => {
+  const initShowcase = async () => {
     const [{ createConservatoryScene }, { loadCatalogBouquet }] = await Promise.all([
       import('../three/sceneManager.js'),
       import('../three/bouquets/index.js')
@@ -111,7 +111,13 @@ export function mountLandingView(container, { onNavigate, rootClassTarget } = {}
       onLoadingChange: (loading) => { showcaseLoading.hidden = !loading; }
     });
     await scene.loadBouquet(() => loadCatalogBouquet(currentShowcaseId));
-  })();
+  };
+
+  if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(() => { if (!disposed) initShowcase(); }, { timeout: 300 });
+  } else {
+    setTimeout(() => { if (!disposed) initShowcase(); }, 120);
+  }
 
   return {
     dispose() {

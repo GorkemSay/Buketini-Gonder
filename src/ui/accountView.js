@@ -2,6 +2,7 @@ import { getBouquetById } from '../../shared/catalog.js';
 import { devMockLogin, fetchMyGifts, logoutSession } from '../api/authClient.js';
 import { deleteGift } from '../api/giftsClient.js';
 import { completeMockCheckout } from '../api/paymentsClient.js';
+import { loadPublicConfig } from '../utils/turnstileClient.js';
 import { t } from '../i18n/index.js';
 import { getAuthState, hasEntitlement, refreshAuth, setAuthSnapshot } from '../state/authState.js';
 import { clearEditingSession } from '../state/giftDraft.js';
@@ -20,6 +21,7 @@ export function mountAccountView(container, { query = {}, onNavigate, rootClassT
   let loading = true;
   let activeShareSlug = '';
   let checkoutConfirmedBouquet = null;
+  let authProviders = { google: false, apple: false };
   const statusEl = el('p', { className: 'builder-status account-status', role: 'status', 'aria-live': 'polite' });
   const shareModal = createShareModal({
     onOpenGift: (targetPath) => { if (activeShareSlug) onNavigate?.(targetPath || `/m/${activeShareSlug}`); }
@@ -140,6 +142,7 @@ export function mountAccountView(container, { query = {}, onNavigate, rootClassT
         header,
         createSignInCard({
           devMockAuthEnabled: auth.devMockAuthEnabled,
+          authProviders,
           trayCount: getTray().length,
           apiOffline: auth.apiOffline,
           onDevLogin: handleDevLogin,
@@ -186,8 +189,9 @@ export function mountAccountView(container, { query = {}, onNavigate, rootClassT
   async function loadDashboard() {
     loading = true;
     render();
-    let auth = await refreshAuth();
+    let [auth, pubCfg] = await Promise.all([refreshAuth(), loadPublicConfig()]);
     if (disposed) return;
+    authProviders = pubCfg?.authProviders || { google: false, apple: false };
     if (auth.authenticated && query.mock_checkout === '1' && query.bouquetId && !hasEntitlement(query.bouquetId)) {
       await completeMockCheckout(query.bouquetId, query.checkoutId || '');
       auth = await refreshAuth();

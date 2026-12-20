@@ -223,6 +223,8 @@ export const en = {
     guestSignInLink: 'Sign In',
     loadingEdit: 'Loading gift for editing…',
     editLoadError: 'Could not load this gift or you do not have permission to edit it.',
+    rateLimitedError: 'Too many requests. Please try again in a few minutes.',
+    publishError: 'Could not save your gift. Please check your connection and try again.',
     placeholders: {
       recipientName: 'e.g. Alex',
       addressedTo: 'e.g. For Dearest Alex',
@@ -268,7 +270,19 @@ export const en = {
     loadingGift: 'Preparing your gift…',
     backHome: 'Back to Home',
     backToStudio: '← Back to Studio',
-    footerTag: 'Buketini Gönder · Glasshouse Conservatory'
+    footerTag: 'Buketini Gönder · Glasshouse Conservatory',
+    reportBtn: 'Report',
+    reportTitle: 'Report Inappropriate Content',
+    reportReasonLabel: 'Reason',
+    reportDetailsPlaceholder: 'Short details (optional)…',
+    reportSubmit: 'Submit Report',
+    reportSuccess: 'Report received. Thank you.',
+    reportReasons: {
+      spam: 'Spam',
+      harassment: 'Harassment',
+      inappropriate: 'Inappropriate Content',
+      other: 'Other'
+    }
   },
   account: {
     title: 'My Account & Gifts',
@@ -300,7 +314,8 @@ export const en = {
     exploreSupportBtn: 'Explore Support Bouquets',
     reuseInNewGift: 'Use in New Gift',
     reusedToast: '"{title}" added to your gift tray.',
-    apiOfflineNote: 'Local API server is currently unreachable. You can sign in once it is running.'
+    apiOfflineNote: 'Local API server is currently unreachable. You can sign in once it is running.',
+    oauthComingSoon: 'Google and Apple sign-in are coming soon. You can use all free bouquets and Gift Studio without signing in.'
   },
   support: {
     title: 'Special Support Bouquet',

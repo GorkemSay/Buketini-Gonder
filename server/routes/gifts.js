@@ -61,6 +61,7 @@ function toLockedGiftResponse(row) {
     lockHint: row.lock_hint || '',
     locale: row.locale,
     envelope: payload.envelope,
+    atmosphere: { defaultMood: payload.atmosphere?.defaultMood || 'golden' },
     createdAt: row.created_at
   };
 }
@@ -151,8 +152,7 @@ export async function handleGetGift(request, slug, ctx) {
     return jsonResponse(toLockedGiftResponse(row));
   }
   await ctx.repo.incrementGiftOpenCount(slug);
-  const fresh = await ctx.repo.getGiftBySlug(slug);
-  return jsonResponse(toPublicGiftResponse(fresh));
+  return jsonResponse(toPublicGiftResponse({ ...row, open_count: Number(row.open_count || 0) + 1 }));
 }
 
 export async function handleUnlockGift(request, slug, ctx) {
@@ -179,8 +179,7 @@ export async function handleUnlockGift(request, slug, ctx) {
   }
 
   await ctx.repo.incrementGiftOpenCount(slug);
-  const fresh = await ctx.repo.getGiftBySlug(slug);
-  return jsonResponse(toPublicGiftResponse(fresh));
+  return jsonResponse(toPublicGiftResponse({ ...row, open_count: Number(row.open_count || 0) + 1 }));
 }
 
 export async function handleUpdateGift(request, slug, ctx) {

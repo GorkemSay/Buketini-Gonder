@@ -3,14 +3,19 @@ let scriptPromise = null;
 
 export async function loadPublicConfig() {
   if (configPromise) return configPromise;
-  if (typeof fetch !== 'function') return { shareOrigin: '', turnstileSiteKey: '' };
+  const fallback = { shareOrigin: '', turnstileSiteKey: '', authProviders: { google: false, apple: false } };
+  if (typeof fetch !== 'function') return fallback;
   configPromise = fetch('/api/public-config', { credentials: 'same-origin' })
     .then((res) => (res.ok ? res.json() : null))
     .then((data) => ({
       shareOrigin: typeof data?.shareOrigin === 'string' ? data.shareOrigin : '',
-      turnstileSiteKey: typeof data?.turnstileSiteKey === 'string' ? data.turnstileSiteKey.trim() : ''
+      turnstileSiteKey: typeof data?.turnstileSiteKey === 'string' ? data.turnstileSiteKey.trim() : '',
+      authProviders: {
+        google: Boolean(data?.authProviders?.google),
+        apple: Boolean(data?.authProviders?.apple)
+      }
     }))
-    .catch(() => ({ shareOrigin: '', turnstileSiteKey: '' }));
+    .catch(() => fallback);
   return configPromise;
 }
 
