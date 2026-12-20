@@ -5,6 +5,7 @@ import {
   updateGiftSchema
 } from '../../shared/schemas.js';
 import { generateGiftSlug, hashSecret, lockHashNeedsUpgrade, sha256Hex, verifySecret } from '../security/crypto.js';
+import { parseGiftPayload, unreadableGiftResponse } from '../db/payload.js';
 import { readLimitedText } from '../security/body.js';
 import { getClientIp } from '../security/rateLimit.js';
 import { jsonResponse } from '../security/headers.js';
@@ -29,7 +30,8 @@ async function readJsonBody(request) {
 }
 
 function toPublicGiftResponse(row) {
-  const payload = JSON.parse(row.payload_json);
+  const payload = parseGiftPayload(row);
+  if (!payload) return null;
   return {
     slug: row.slug,
     locked: false,
@@ -43,7 +45,8 @@ function toPublicGiftResponse(row) {
 }
 
 function toLockedGiftResponse(row) {
-  const payload = JSON.parse(row.payload_json);
+  const payload = parseGiftPayload(row);
+  if (!payload) return null;
   return {
     slug: row.slug,
     locked: true,
@@ -130,10 +133,13 @@ export async function handleGetGift(request, slug, ctx) {
   if (!row) return jsonResponse({ error: 'not_found' }, { status: 404 });
 
   if (row.lock_hash) {
-    return jsonResponse(toLockedGiftResponse(row));
+    const lockedBody = toLockedGiftResponse(row);
+    return lockedBody ? jsonResponse(lockedBody) : unreadableGiftResponse();
   }
+  const body = toPublicGiftResponse({ ...row, open_count: Number(row.open_count || 0) + 1 });
+  if (!body) return unreadableGiftResponse();
   await ctx.repo.incrementGiftOpenCount(slug);
-  return jsonResponse(toPublicGiftResponse({ ...row, open_count: Number(row.open_count || 0) + 1 }));
+  return jsonResponse(body);
 }
 
 export async function handleUnlockGift(request, slug, ctx) {
@@ -166,8 +172,10 @@ export async function handleUnlockGift(request, slug, ctx) {
     }
   }
 
+  const body = toPublicGiftResponse({ ...row, open_count: Number(row.open_count || 0) + 1 });
+  if (!body) return unreadableGiftResponse();
   await ctx.repo.incrementGiftOpenCount(slug);
-  return jsonResponse(toPublicGiftResponse({ ...row, open_count: Number(row.open_count || 0) + 1 }));
+  return jsonResponse(body);
 }
 
 export async function handleUpdateGift(request, slug, ctx) {
@@ -188,7 +196,8 @@ export async function handleUpdateGift(request, slug, ctx) {
     return jsonResponse({ error: 'validation_failed', issues: patchParsed.error.issues }, { status: 400 });
   }
 
-  const currentPayload = JSON.parse(existing.payload_json);
+  const currentPayload = parseGiftPayload(existing);
+  if (!currentPayload) return unreadableGiftResponse();
   const merged = {
     ...currentPayload,
     ...patchParsed.data,
@@ -215,7 +224,8 @@ export async function handleUpdateGift(request, slug, ctx) {
   }
 
   const updated = await ctx.repo.updateGiftBySlug(slug, updateFields);
-  return jsonResponse(toPublicGiftResponse(updated));
+  const body = toPublicGiftResponse(updated);
+  return body ? jsonResponse(body) : unreadableGiftResponse();
 }
 
 export async function handleDeleteGift(_request, slug, ctx) {

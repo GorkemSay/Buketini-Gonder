@@ -132,3 +132,24 @@ test('Hardening: edge rate-limit gate refuses floods before any database work', 
   const broken = makeApp({ API_RATE_LIMITER: { async limit() { throw new Error('boom'); } } });
   assert.equal((await broken.fetch(new Request(`${BASE}/api/health`))).status, 200);
 });
+
+test('Hardening: a corrupt stored gift returns a clean 500 instead of throwing', async () => {
+  const { handleGetMyGift } = await import('../server/routes/auth.js');
+  const slug = 'AAAAAAAAAAAAAAAAAAAAAA';
+  const brokenRow = { slug, owner_user_id: 'u1', payload_json: '{broken', lock_hash: null, open_count: 0 };
+  const ctx = { user: { id: 'u1' }, repo: { getGiftBySlug: async () => brokenRow } };
+  const own = await handleGetMyGift(new Request(`${BASE}/api/me/gifts/${slug}`), slug, ctx);
+  assert.equal(own.status, 500);
+  assert.equal((await own.json()).error, 'gift_unreadable');
+
+  const db = new DatabaseSync(':memory:');
+  db.exec(readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8'));
+  const repo = createRepository(db);
+  await repo.createGift({ slug, payloadJson: JSON.stringify(giftBody()) });
+  db.prepare('UPDATE gifts SET payload_json = ? WHERE slug = ?').run('not json', slug);
+  const app = createApiApp({ repo, env: { NODE_ENV: 'development', SESSION_SECRET: 'dummy-hardening-salt' } });
+  const res = await app.fetch(new Request(`${BASE}/api/gifts/${slug}`));
+  assert.equal(res.status, 500);
+  assert.equal((await res.json()).error, 'gift_unreadable');
+  assert.equal((await repo.getGiftBySlug(slug)).open_count, 0);
+});

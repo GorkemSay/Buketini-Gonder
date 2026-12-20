@@ -1,3 +1,4 @@
+import './styles/fonts.js';
 import './styles/base.css';
 import './styles/builder.css';
 import './styles/shop.css';

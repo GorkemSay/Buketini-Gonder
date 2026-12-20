@@ -1,3 +1,4 @@
+import { parseGiftPayload, unreadableGiftResponse } from '../db/payload.js';
 import { readLimitedText } from '../security/body.js';
 import { randomTokenBase64Url, sha256Hex } from '../security/crypto.js';
 import { SECURITY_HEADERS, buildCookieHeader, jsonResponse, parseCookies } from '../security/headers.js';
@@ -222,8 +223,7 @@ export async function handleListMyGifts(_request, ctx) {
   if (!ctx.user) return jsonResponse({ error: 'auth_required' }, { status: 401 });
   const rows = await ctx.repo.listGiftsByOwner(ctx.user.id);
   const gifts = rows.map((row) => {
-    let payload = {};
-    try { payload = JSON.parse(row.payload_json); } catch { payload = {}; }
+    const payload = parseGiftPayload(row) || {};
     const bouquets = Array.isArray(payload.bouquets) ? payload.bouquets : [];
     return {
       slug: row.slug,
@@ -247,7 +247,8 @@ export async function handleGetMyGift(_request, slug, ctx) {
   const row = await ctx.repo.getGiftBySlug(slug);
   if (!row) return jsonResponse({ error: 'not_found' }, { status: 404 });
   if (row.owner_user_id !== ctx.user.id) return jsonResponse({ error: 'forbidden' }, { status: 403 });
-  const payload = JSON.parse(row.payload_json);
+  const payload = parseGiftPayload(row);
+  if (!payload) return unreadableGiftResponse();
   return jsonResponse({
     slug: row.slug,
     hasLock: Boolean(row.lock_hash),
