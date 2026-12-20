@@ -106,88 +106,6 @@ export function createRepository(dbInput) {
     return res.changes;
   }
 
-  // ---- Payments & Entitlements ----
-  async function recordPaymentIdempotent({
-    userId,
-    provider,
-    providerEventId,
-    providerCheckoutId = null,
-    bouquetId,
-    amountMinor,
-    currency,
-    status
-  }) {
-    const existing = await db.first(
-      'SELECT * FROM payments WHERE provider_event_id = ?',
-      [providerEventId]
-    );
-    if (existing) {
-      return { payment: existing, inserted: false };
-    }
-
-    const id = randomId();
-    const ts = nowIso();
-    const res = await db.run(
-      `INSERT OR IGNORE INTO payments
-        (id, user_id, provider, provider_event_id, provider_checkout_id, bouquet_id, amount_minor, currency, status, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [id, userId, provider, providerEventId, providerCheckoutId, bouquetId, amountMinor, currency, status, ts, ts]
-    );
-    const payment = await db.first('SELECT * FROM payments WHERE provider_event_id = ?', [providerEventId]);
-    return { payment, inserted: res.changes > 0 };
-  }
-
-  async function createPendingCheckout({ userId, provider, checkoutId, bouquetId, amountMinor, currency }) {
-    const id = randomId();
-    const ts = nowIso();
-    await db.run(
-      `INSERT INTO payments
-        (id, user_id, provider, provider_event_id, provider_checkout_id, bouquet_id, amount_minor, currency, status, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
-      [id, userId, provider, `${provider}-checkout:${checkoutId}`, checkoutId, bouquetId, amountMinor, currency, ts, ts]
-    );
-    return db.first('SELECT * FROM payments WHERE id = ?', [id]);
-  }
-
-  async function getPaymentByCheckoutId(provider, checkoutId) {
-    return db.first('SELECT * FROM payments WHERE provider = ? AND provider_checkout_id = ?', [provider, checkoutId]);
-  }
-
-  async function setPaymentStatus(id, status) {
-    await db.run('UPDATE payments SET status = ?, updated_at = ? WHERE id = ?', [status, nowIso(), id]);
-    return db.first('SELECT * FROM payments WHERE id = ?', [id]);
-  }
-
-  async function grantEntitlement({ userId, bouquetId, source = 'purchase', paymentId = null }) {
-    const id = randomId();
-    const ts = nowIso();
-    const res = await db.run(
-      `INSERT OR IGNORE INTO entitlements (id, user_id, bouquet_id, source, payment_id, granted_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [id, userId, bouquetId, source, paymentId, ts]
-    );
-    const row = await db.first(
-      'SELECT * FROM entitlements WHERE user_id = ? AND bouquet_id = ?',
-      [userId, bouquetId]
-    );
-    return { entitlement: row, inserted: res.changes > 0 };
-  }
-
-  async function listUserEntitlements(userId) {
-    return db.all(
-      'SELECT * FROM entitlements WHERE user_id = ? ORDER BY granted_at DESC',
-      [userId]
-    );
-  }
-
-  async function revokeEntitlement({ userId, bouquetId }) {
-    const res = await db.run(
-      'DELETE FROM entitlements WHERE user_id = ? AND bouquet_id = ?',
-      [userId, bouquetId]
-    );
-    return res.changes > 0;
-  }
-
   // ---- Gifts ----
   async function createGift({
     slug,
@@ -284,13 +202,6 @@ export function createRepository(dbInput) {
     getSessionWithUser,
     deleteSession,
     purgeExpiredSessions,
-    recordPaymentIdempotent,
-    createPendingCheckout,
-    getPaymentByCheckoutId,
-    setPaymentStatus,
-    grantEntitlement,
-    revokeEntitlement,
-    listUserEntitlements,
     createGift,
     getGiftBySlug,
     listGiftsByOwner,

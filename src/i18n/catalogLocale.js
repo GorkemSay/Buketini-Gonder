@@ -87,28 +87,28 @@ export const BOUQUETS_EN = Object.freeze({
   },
   'isiltili-gece-laleleri': {
     name: 'Luminous Night Tulips',
-    shortTag: 'Special Support Edition',
+    shortTag: 'Special Edition',
     wrapLabel: 'Velvet Obsidian · Luminous Satin Bow',
     meanings: ['Wonder', 'Night Glow', 'Rarity'],
     meaningText: 'Thirteen pink LEGO tulips with glowing amber LED hearts, velvet obsidian wrap, and a luminous satin bow that shines in Starlight mode.'
   },
   'kehribar-kalpli-zambaklar': {
     name: 'Amber-Heart Stargazer Lilies',
-    shortTag: 'Special Support Edition',
+    shortTag: 'Special Edition',
     wrapLabel: 'Velvet Obsidian · Luminous Satin Bow',
     meanings: ['Admiration', 'Radiance', 'Permanence'],
     meaningText: 'Seven luminous magenta micro-brick stargazer lilies with amber LED cores and balanced night bloom—a signature collector piece.'
   },
   'kristal-ay-niluferi': {
     name: 'Crystal Moon Lotus',
-    shortTag: 'Special Support Edition',
+    shortTag: 'Special Edition',
     wrapLabel: 'Frosted Crystal Dome · Aurora Fireflies',
     meanings: ['Clarity', 'Stillness', 'Eternal Light'],
     meaningText: 'A pearl-cyan lotus floating inside a frosted crystal bell jar surrounded by gentle drifting aurora fireflies.'
   },
   'altin-safak-kiraz-cicegi': {
     name: 'Golden Dawn Sakura',
-    shortTag: 'Special Support Edition',
+    shortTag: 'Special Edition',
     wrapLabel: 'Pearl-Gold Filigree Pedestal',
     meanings: ['Renewal', 'Refinement', 'Golden Moments'],
     meaningText: 'Sculptural brushed pearl-gold branches carrying softly glowing sakura blossoms and drifting luminous petals.'

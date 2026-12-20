@@ -22,13 +22,6 @@ import {
   handleUnlockGift,
   handleUpdateGift
 } from './routes/gifts.js';
-import {
-  handleCreateCheckout,
-  handleGetPaymentConfig,
-  handleMockCompleteCheckout,
-  handlePaymentWebhook
-} from './routes/payments.js';
-import { handleIyzicoCallback } from './routes/iyzico.js';
 
 export const SESSION_COOKIE_NAME = 'bk_session';
 
@@ -45,18 +38,17 @@ function isTrustedOrigin(request, env, url) {
   return allowed.has(normalized);
 }
 
-const EXTERNAL_CALLBACK_RE = /^\/api\/(?:payments\/webhook(?:\/|$)|payments\/iyzico\/callback$|auth\/callback\/)/;
+const EXTERNAL_CALLBACK_RE = /^\/api\/auth\/callback\//;
 
 /**
  * Optional first-line gate using a platform rate-limit binding (for example the
  * free Cloudflare Workers Rate Limiting API: env.API_RATE_LIMITER.limit({ key })).
  * It runs before any database access, so floods are refused without D1 writes.
- * Server-to-server payment webhooks are exempt. Fails open if the binding errors.
+ * Fails open if the binding errors.
  */
-async function passesEdgeRateLimit(request, env, path) {
+async function passesEdgeRateLimit(request, env) {
   const limiter = env?.API_RATE_LIMITER;
   if (!limiter || typeof limiter.limit !== 'function') return true;
-  if (path === '/api/payments/webhook' || path.startsWith('/api/payments/webhook/')) return true;
   try {
     const { success } = await limiter.limit({ key: getClientIp(request) });
     return success !== false;
@@ -72,7 +64,6 @@ export function createApiApp({
   rateLimiter = null,
   env = {},
   oauthFetch = null,
-  paymentFetch = null,
   turnstileFetch = null,
   extraRoutes = null,
   indexHtml = null
@@ -102,7 +93,7 @@ export function createApiApp({
         const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : '/';
         const method = request.method.toUpperCase();
 
-        if (path.startsWith('/api/') && !(await passesEdgeRateLimit(request, env, path))) {
+        if (path.startsWith('/api/') && !(await passesEdgeRateLimit(request, env))) {
           return jsonResponse({ error: 'rate_limited', retryAfterSec: 60 }, { status: 429, headers: { 'Retry-After': '60' } });
         }
 
@@ -142,7 +133,6 @@ export function createApiApp({
           rateLimiter: activeRateLimiter,
           env,
           oauthFetch,
-          paymentFetch,
           turnstileFetch,
           session: sessionInfo?.session ?? null,
           user: sessionInfo?.user ?? null,
@@ -191,37 +181,6 @@ export function createApiApp({
         if (myGiftMatch) {
           if (method !== 'GET') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
           return await handleGetMyGift(request, myGiftMatch[1], ctx);
-        }
-
-        if (path === '/api/payments/config') {
-          if (method !== 'GET') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
-          return await handleGetPaymentConfig(request, ctx);
-        }
-
-        if (path === '/api/payments/checkout') {
-          if (method !== 'POST') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
-          return await handleCreateCheckout(request, ctx);
-        }
-
-        if (path === '/api/payments/webhook') {
-          if (method !== 'POST') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
-          return await handlePaymentWebhook(request, null, ctx);
-        }
-
-        const webhookMatch = path.match(/^\/api\/payments\/webhook\/([^/]+)$/);
-        if (webhookMatch) {
-          if (method !== 'POST') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
-          return await handlePaymentWebhook(request, webhookMatch[1], ctx);
-        }
-
-        if (path === '/api/payments/iyzico/callback') {
-          if (method !== 'POST' && method !== 'GET') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
-          return await handleIyzicoCallback(request, ctx);
-        }
-
-        if (path === '/api/payments/mock-complete') {
-          if (method !== 'POST') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
-          return await handleMockCompleteCheckout(request, ctx);
         }
 
         if (path === '/api/gifts') {

@@ -1,11 +1,10 @@
 import { CUSTOM_BUILDER_LIMITS } from '../../shared/catalog.js';
-import { hasEntitlement } from '../state/authState.js';
 import { getTray } from '../state/giftTray.js';
 import { t } from '../i18n/index.js';
 import { localizeBouquet } from '../i18n/catalogLocale.js';
 import { clearAndAppend, el } from './dom.js';
 
-export function createBouquetPreviewModal({ onAddBouquet, onOpenSupport } = {}) {
+export function createBouquetPreviewModal({ onAddBouquet } = {}) {
   let activeScene = null;
   let activeBouquet = null;
   let activeMood = 'golden';
@@ -31,14 +30,6 @@ export function createBouquetPreviewModal({ onAddBouquet, onOpenSupport } = {}) 
     text: t('preview.addToTray'),
     onClick: () => {
       if (!activeBouquet) return;
-      const lockedPremium = activeBouquet.tier === 'premium' && !hasEntitlement(activeBouquet.id);
-      if (lockedPremium && onOpenSupport) {
-        const target = activeBouquet;
-        const trigger = openerEl;
-        dialog.close();
-        onOpenSupport(target, trigger);
-        return;
-      }
       const res = onAddBouquet?.(activeBouquet.id);
       if (res?.ok) statusEl.textContent = t('shop.addedToast', { title: activeBouquet.nameTr });
       else if (res?.reason === 'tray_full') statusEl.textContent = t('builder.trayFull');
@@ -163,15 +154,8 @@ export function createBouquetPreviewModal({ onAddBouquet, onOpenSupport } = {}) 
     statusEl.textContent = '';
 
     const isPremium = bouquet.tier === 'premium';
-    const ownedPremium = isPremium && hasEntitlement(bouquet.id);
-    const lockedPremium = isPremium && !ownedPremium;
-    tierBadge.textContent = ownedPremium
-      ? `${t('shop.unlockedBadge')} · ${t('preview.premiumBadge')}`
-      : isPremium
-        ? `✦ ${t('preview.premiumBadge')} · ${t('shop.supportPrice', { price: bouquet.priceTry })}`
-        : t('preview.freeBadge');
-    tierBadge.classList.toggle('is-premium', lockedPremium);
-    tierBadge.classList.toggle('is-unlocked', ownedPremium);
+    tierBadge.textContent = isPremium ? `✦ ${t('preview.premiumBadge')}` : t('preview.freeBadge');
+    tierBadge.classList.toggle('is-premium', isPremium);
     const loc = localizeBouquet(bouquet);
     headingEl.textContent = loc.name;
     botanicalEl.textContent = bouquet.botanicalName;
@@ -180,8 +164,8 @@ export function createBouquetPreviewModal({ onAddBouquet, onOpenSupport } = {}) 
     piecesVal.textContent = String(bouquet.pieceCount);
     clearAndAppend(chipsRow, ...loc.meanings.map((m) => el('span', { className: 'meaning-chip', text: m })));
     clearAndAppend(swatchRow, ...bouquet.swatches.map((hex) => el('span', { className: 'shop-swatch', style: `background:${hex}`, 'aria-hidden': 'true' })));
-    addBtn.textContent = lockedPremium ? `✦ ${t('shop.unlockBtn')} (₺${bouquet.priceTry})` : t('preview.addToTray');
-    addBtn.disabled = !lockedPremium && getTray().length >= CUSTOM_BUILDER_LIMITS.maxBouquetsPerGift;
+    addBtn.textContent = t('preview.addToTray');
+    addBtn.disabled = getTray().length >= CUSTOM_BUILDER_LIMITS.maxBouquetsPerGift;
 
     dialog.showModal();
     teardownScene();

@@ -7,9 +7,7 @@ import {
   FREE_MAIN_FLOWER_IDS,
   FREE_WRAP_IDS,
   MOODS,
-  getBouquetById,
-  getFlowerById,
-  isPremiumBouquetId
+  getFlowerById
 } from './catalog.js';
 
 const SINGLE_LINE_CONTROL_RE = /[\u0000-\u001F\u007F]/;
@@ -201,26 +199,3 @@ export const abuseReportSchema = z.object({
   reason: z.enum(['harassment', 'spam', 'inappropriate', 'other']),
   details: multiLineText(500).default('')
 }).strict();
-
-export function extractRequiredPremiumBouquetIds(gift) {
-  const required = new Set();
-  const bouquets = Array.isArray(gift?.bouquets) ? gift.bouquets : [];
-  for (const item of bouquets) {
-    if (item?.kind === 'catalog' && isPremiumBouquetId(item.bouquetId)) {
-      const bouquet = getBouquetById(item.bouquetId);
-      if (bouquet?.tier === 'premium') required.add(bouquet.id);
-    }
-  }
-  return [...required];
-}
-
-export function validateGiftEntitlements(gift, ownedBouquetIds = []) {
-  const ownedSet = new Set(ownedBouquetIds);
-  const requiredPremiumIds = extractRequiredPremiumBouquetIds(gift);
-  const missingPremiumIds = requiredPremiumIds.filter((id) => !ownedSet.has(id));
-  return {
-    ok: missingPremiumIds.length === 0,
-    requiredPremiumIds,
-    missingPremiumIds
-  };
-}

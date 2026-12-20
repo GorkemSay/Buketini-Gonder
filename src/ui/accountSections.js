@@ -1,7 +1,5 @@
-import { CURATED_BOUQUETS } from '../../shared/catalog.js';
 import { getOAuthStartUrl } from '../api/authClient.js';
 import { getLocale, t } from '../i18n/index.js';
-import { localizeBouquet } from '../i18n/catalogLocale.js';
 import { el } from './dom.js';
 import { createAppleLogo, createGoogleLogo } from './oauthIcons.js';
 
@@ -177,47 +175,6 @@ export function createGiftListSection({ gifts, onEdit, onOpenLive, onShare, onDe
 
   const grid = el('div', { className: 'account-gift-list' },
     ...gifts.map((gift) => createGiftCard(gift, { onEdit, onOpenLive, onShare, onDelete }))
-  );
-  section.appendChild(grid);
-  return section;
-}
-
-export function createUnlockedGallerySection({ entitlements, onReuse, onNavigate }) {
-  const unlocked = CURATED_BOUQUETS.filter((b) => b.tier === 'premium' && entitlements.includes(b.id));
-  const section = el('section', { className: 'account-section' },
-    el('h2', { className: 'font-serif-display account-section-title', text: t('account.unlockedHeading') })
-  );
-
-  if (unlocked.length === 0) {
-    section.appendChild(
-      el('div', { className: 'account-empty-card glass-panel' },
-        el('p', { className: 'account-muted', text: t('account.unlockedEmptyBody') }),
-        el('button', {
-          type: 'button',
-          className: 'btn-ghost-action',
-          text: t('account.exploreSupportBtn'),
-          onClick: () => onNavigate?.('/dukkan?filter=support')
-        })
-      )
-    );
-    return section;
-  }
-
-  const grid = el('div', { className: 'account-unlocked-grid' },
-    ...unlocked.map((bouquet) => {
-      const loc = localizeBouquet(bouquet);
-      return el('article', { className: 'account-unlocked-card glass-panel' },
-        el('span', { className: 'tier-badge is-premium', text: t('tiers.premium') }),
-        el('h3', { className: 'font-serif-display account-gift-title', text: loc.name }),
-        el('p', { className: 'account-muted', text: loc.meaningText || loc.shortTag }),
-        el('button', {
-          type: 'button',
-          className: 'btn-primary-action',
-          text: t('account.reuseInNewGift'),
-          onClick: () => onReuse?.(bouquet)
-        })
-      );
-    })
   );
   section.appendChild(grid);
   return section;

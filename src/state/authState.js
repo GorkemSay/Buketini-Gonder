@@ -6,7 +6,6 @@ let authState = {
   loaded: false,
   authenticated: false,
   user: null,
-  entitlements: [],
   devMockAuthEnabled: false,
   apiOffline: false
 };
@@ -21,8 +20,7 @@ function notify() {
 export function getAuthState() {
   return {
     ...authState,
-    user: authState.user ? { ...authState.user } : null,
-    entitlements: [...authState.entitlements]
+    user: authState.user ? { ...authState.user } : null
   };
 }
 
@@ -31,7 +29,6 @@ export function setAuthSnapshot(data = {}, { apiOffline = false } = {}) {
     loaded: true,
     authenticated: Boolean(data.authenticated && data.user),
     user: data.user ? { ...data.user } : null,
-    entitlements: Array.isArray(data.entitlements) ? [...data.entitlements] : [],
     devMockAuthEnabled: Boolean(data.devMockAuthEnabled),
     apiOffline: Boolean(apiOffline)
   };
@@ -43,15 +40,11 @@ export async function refreshAuth() {
   const res = await fetchAuthMe();
   if (res.networkError || !res.ok) {
     return setAuthSnapshot(
-      { authenticated: false, user: null, entitlements: [], devMockAuthEnabled: false },
+      { authenticated: false, user: null, devMockAuthEnabled: false },
       { apiOffline: res.networkError }
     );
   }
   return setAuthSnapshot(res.data || {}, { apiOffline: false });
-}
-
-export function hasEntitlement(bouquetId) {
-  return authState.entitlements.includes(bouquetId);
 }
 
 export function onAuthChange(listener) {

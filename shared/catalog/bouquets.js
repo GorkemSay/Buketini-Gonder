@@ -193,7 +193,7 @@ export const CURATED_BOUQUETS = Object.freeze([
   },
   {
     id: 'isiltili-gece-laleleri', tier: 'premium', nameTr: 'Işıltılı Gece Laleleri',
-    botanicalName: 'Tulipa noctis · LED Koleksiyon', shortTagTr: 'Özel Destek Edisyonu',
+    botanicalName: 'Tulipa noctis · LED Koleksiyon', shortTagTr: 'Özel Edisyon',
     occasions: ['support', 'partner'], defaultMood: 'starlight',
     wrapId: 'velvet-obsidian-luminous', wrapLabelTr: 'Kadife Obsidiyen · Işıltılı Saten Fiyonk', pieceCount: 248,
     swatches: ['#f08fb3', '#ffbd69', '#1e1c24', '#d4b47c'],
@@ -206,12 +206,11 @@ export const CURATED_BOUQUETS = Object.freeze([
       { id: 'pin-2', label: 'Işıltılı Fiyonk', text: 'Koleksiyon serisine özel imza dokunuş.' },
       { id: 'pin-3', label: 'Gece Yaprağı', text: 'Ücretsiz tasarlayıcıda bulunmayan özel kristal doku.' }
     ],
-    priceTry: 19, priceUsdCents: 99,
     exclusiveFeatures: ['amber-led-hearts', 'obsidian-velvet-wrap', 'luminous-satin-bow', 'bloom-shader']
   },
   {
     id: 'kehribar-kalpli-zambaklar', tier: 'premium', nameTr: 'Kehribar Kalpli Zambaklar',
-    botanicalName: 'Lilium orientalis · LED Koleksiyon', shortTagTr: 'Özel Destek Edisyonu',
+    botanicalName: 'Lilium orientalis · LED Koleksiyon', shortTagTr: 'Özel Edisyon',
     occasions: ['support', 'partner', 'mother'], defaultMood: 'starlight',
     wrapId: 'velvet-obsidian-luminous', wrapLabelTr: 'Kadife Obsidiyen · Işıltılı Saten Fiyonk', pieceCount: 264,
     swatches: ['#d63c78', '#ffb347', '#1e1c24', '#f4d3b8'],
@@ -224,12 +223,11 @@ export const CURATED_BOUQUETS = Object.freeze([
       { id: 'pin-2', label: 'Fuşya Taç Yaprak', text: 'Yalnızca özel edisyonda yer alan yarı saydam malzeme.' },
       { id: 'pin-3', label: 'Obsidiyen Kaide', text: 'Her bakışta zamansız bir sahne.' }
     ],
-    priceTry: 29, priceUsdCents: 149,
     exclusiveFeatures: ['micro-brick-petals', 'amber-led-hearts', 'obsidian-velvet-wrap', 'bloom-shader']
   },
   {
     id: 'kristal-ay-niluferi', tier: 'premium', nameTr: 'Kristal Ay Nilüferi',
-    botanicalName: 'Nelumbo luna · Kristal Fanus', shortTagTr: 'Özel Destek Edisyonu',
+    botanicalName: 'Nelumbo luna · Kristal Fanus', shortTagTr: 'Özel Edisyon',
     occasions: ['support', 'mother', 'friend'], defaultMood: 'starlight',
     wrapId: 'frosted-crystal-dome', wrapLabelTr: 'Buzlu Kristal Fanus · Aurora Ateşböcekleri', pieceCount: 286,
     swatches: ['#8fe3f0', '#e6f7fb', '#cbe7f0', '#c8b6ff'],
@@ -242,12 +240,11 @@ export const CURATED_BOUQUETS = Object.freeze([
       { id: 'pin-2', label: 'Cam Fanus', text: 'Toz tutmayan zamansız bir hatıra koruyucu.' },
       { id: 'pin-3', label: 'Aurora Işığı', text: 'Huzuru görselleştiren yumuşak parıltı.' }
     ],
-    priceTry: 39, priceUsdCents: 199,
     exclusiveFeatures: ['iridescent-crystal-petals', 'frosted-bell-jar-dome', 'aurora-fireflies']
   },
   {
     id: 'altin-safak-kiraz-cicegi', tier: 'premium', nameTr: 'Altın Şafak Kiraz Çiçeği',
-    botanicalName: 'Prunus serrulata · Altın Bonsai', shortTagTr: 'Özel Destek Edisyonu',
+    botanicalName: 'Prunus serrulata · Altın Bonsai', shortTagTr: 'Özel Edisyon',
     occasions: ['support', 'partner', 'mother'], defaultMood: 'golden',
     wrapId: 'pearl-gold-filigree', wrapLabelTr: 'İnci-Altın Filigran Kaide', pieceCount: 298,
     swatches: ['#f6c8d4', '#d4b47c', '#ffdda6', '#6b4c3f'],
@@ -260,7 +257,6 @@ export const CURATED_BOUQUETS = Object.freeze([
       { id: 'pin-2', label: 'Işıklı Sakura', text: 'Kısa anların sonsuz güzelliğine.' },
       { id: 'pin-3', label: 'Filigran Kaide', text: 'Koleksiyon serisine özel heykelsi taban.' }
     ],
-    priceTry: 49, priceUsdCents: 249,
     exclusiveFeatures: ['brushed-pearl-gold-branches', 'filigree-base', 'falling-luminous-petals']
   }
 ]);

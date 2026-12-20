@@ -43,17 +43,13 @@ test('Security: static DOM XSS sink audit across src/', () => {
   }
 });
 
-test('Security: XSS payloads, premium bypass, anti-clone, PIN throttle, and invalid webhook rejection', async (t) => {
+test('Security: XSS payloads, anti-clone, PIN throttle, unsigned cookies, and removed payment routes', async (t) => {
   const srv = await startLocalServer({
     dbPath: ':memory:',
     port: 0,
     env: {
       NODE_ENV: 'development',
-      SESSION_SECRET: 'dummy-security-suite-salt',
-      PAYMENT_PROVIDER: 'lemonsqueezy',
-      PAYMENT_API_KEY: 'dummy-payment-api-key',
-      PAYMENT_SECRET_KEY: 'dummy-payment-secret-val',
-      PAYMENT_WEBHOOK_SECRET: 'dummy-webhook-secret-val'
+      SESSION_SECRET: 'dummy-security-suite-salt'
     }
   });
   t.after(async () => { await srv.close(); });
@@ -70,7 +66,7 @@ test('Security: XSS payloads, premium bypass, anti-clone, PIN throttle, and inva
       ...(rawBody !== undefined ? { body: rawBody } : body !== undefined ? { body: JSON.stringify(body) } : {})
     });
 
-  // Create authenticated unentitled user
+  // Create an authenticated user
   const { user } = await srv.app.repo.findOrCreateOAuthUser({
     provider: 'google',
     providerAccountId: 'sec-user-1',
@@ -102,18 +98,12 @@ test('Security: XSS payloads, premium bypass, anti-clone, PIN throttle, and inva
   assert.ok(xssGet.headers.get('content-security-policy')?.includes("script-src 'self'"));
   assert.ok(xssGet.headers.get('content-security-policy')?.includes("frame-ancestors 'none'"));
 
-  // 2. Premium entitlement bypass rejected for ALL 4 premium bouquets + PATCH + unsigned cookie
+  // 2. Special editions are free for everyone; an unsigned session cookie is still refused
   const premiumIds = ['isiltili-gece-laleleri', 'kehribar-kalpli-zambaklar', 'kristal-ay-niluferi', 'altin-safak-kiraz-cicegi'];
   for (const pid of premiumIds) {
     const premPayload = makeGift({ bouquets: [{ kind: 'catalog', bouquetId: pid, title: 'Prem', personalNote: 'x' }] });
-    assert.equal((await api('/api/gifts', { method: 'POST', body: premPayload, ip: '198.51.100.11' })).status, 403);
-    assert.equal((await api('/api/gifts', { method: 'POST', body: premPayload, ip: '198.51.100.12', cookie: userCookie })).status, 403);
+    assert.equal((await api('/api/gifts', { method: 'POST', body: premPayload, ip: '198.51.100.11' })).status, 201);
   }
-  assert.equal((await api(`/api/gifts/${xssSlug}`, {
-    method: 'PATCH',
-    body: { bouquets: [{ kind: 'catalog', bouquetId: 'kristal-ay-niluferi', title: 'Bypass', personalNote: 'x' }] },
-    cookie: userCookie
-  })).status, 403);
   assert.equal((await api(`/api/gifts/${xssSlug}`, {
     method: 'PATCH',
     body: { locale: 'en' },
@@ -152,14 +142,10 @@ test('Security: XSS payloads, premium bypass, anti-clone, PIN throttle, and inva
   assert.equal(throttled.status, 429);
   assert.ok(Number(throttled.headers.get('retry-after')) >= 1);
 
-  // 5. Invalid webhook signatures rejected across all 3 providers with zero entitlements granted
-  const fakeWh = JSON.stringify({ meta: { event_name: 'order_created', custom_data: { user_id: user.id, bouquet_id: 'kristal-ay-niluferi' } }, data: { id: 'f1', attributes: { status: 'paid' } } });
-  assert.equal((await api('/api/payments/webhook/lemonsqueezy', { method: 'POST', rawBody: fakeWh, headers: { 'x-signature': 'deadbeef' } })).status, 401);
-  assert.equal((await api('/api/payments/webhook/paddle', { method: 'POST', rawBody: fakeWh, headers: { 'paddle-signature': 'ts=100;h1=deadbeef' } })).status, 401);
-  // iyzico webhooks are refused outright unless iyzico is the active provider
-  // (signature checks with iyzico active are covered in tests/iyzico.test.mjs).
-  assert.equal((await api('/api/payments/webhook/iyzico', { method: 'POST', rawBody: fakeWh, headers: { 'x-iyz-signature-v3': 'deadbeef' } })).status, 404);
-  assert.equal((await srv.app.repo.listUserEntitlements(user.id)).length, 0);
+  // 5. Payment routes are gone: nothing to forge a webhook or checkout against
+  for (const path of ['/api/payments/webhook/paddle', '/api/payments/webhook/iyzico', '/api/payments/checkout', '/api/payments/iyzico/callback']) {
+    assert.equal((await api(path, { method: 'POST', rawBody: '{}', ip: '198.51.100.17' })).status, 404);
+  }
 });
 
 test('Security: public-safety scanner catches forbidden paths and leaked secrets', () => {

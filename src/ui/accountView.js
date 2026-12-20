@@ -1,29 +1,18 @@
-import { getBouquetById } from '../../shared/catalog.js';
 import { devMockLogin, fetchMyGifts, logoutSession } from '../api/authClient.js';
 import { deleteGift } from '../api/giftsClient.js';
-import { completeMockCheckout } from '../api/paymentsClient.js';
 import { loadPublicConfig } from '../utils/turnstileClient.js';
 import { t } from '../i18n/index.js';
-import { getAuthState, hasEntitlement, refreshAuth, setAuthSnapshot } from '../state/authState.js';
-import { clearEditingSession } from '../state/giftDraft.js';
-import { addToTray, createCatalogTrayItem, getTray } from '../state/giftTray.js';
-import {
-  createGiftListSection,
-  createSignInCard,
-  createUnlockedGallerySection
-} from './accountSections.js';
+import { getAuthState, refreshAuth, setAuthSnapshot } from '../state/authState.js';
+import { getTray } from '../state/giftTray.js';
+import { createGiftListSection, createSignInCard } from './accountSections.js';
 import { clearAndAppend, el } from './dom.js';
 import { createShareModal } from './shareModal.js';
 
-export function mountAccountView(container, { query = {}, onNavigate, rootClassTarget } = {}) {
+export function mountAccountView(container, { onNavigate, rootClassTarget } = {}) {
   let disposed = false;
   let gifts = [];
   let loading = true;
   let activeShareSlug = '';
-  let checkoutConfirmedBouquet = null;
-  const checkoutNoticeKey = query.checkout_failed === '1'
-    ? 'support.checkoutFailedBanner'
-    : query.checkout_pending === '1' ? 'support.checkoutPendingBanner' : '';
   let authProviders = { google: false, apple: false };
   const statusEl = el('p', { className: 'builder-status account-status', role: 'status', 'aria-live': 'polite' });
   const shareModal = createShareModal({
@@ -56,7 +45,7 @@ export function mountAccountView(container, { query = {}, onNavigate, rootClassT
     await logoutSession();
     if (disposed) return;
     const prev = getAuthState();
-    setAuthSnapshot({ authenticated: false, user: null, entitlements: [], devMockAuthEnabled: prev.devMockAuthEnabled });
+    setAuthSnapshot({ authenticated: false, user: null, devMockAuthEnabled: prev.devMockAuthEnabled });
     gifts = [];
     setStatus('');
     render();
@@ -72,17 +61,6 @@ export function mountAccountView(container, { query = {}, onNavigate, rootClassT
     gifts = gifts.filter((g) => g.slug !== slug);
     setStatus(t('account.deletedStatus'));
     render();
-  }
-
-  function handleReusePremium(bouquet) {
-    clearEditingSession();
-    const res = addToTray(createCatalogTrayItem(bouquet.id));
-    if (!res.ok) {
-      setStatus(t('builder.trayFull'), true);
-      return;
-    }
-    setStatus(t('account.reusedToast', { title: bouquet.nameTr }));
-    onNavigate?.('/studyo');
   }
 
   function createProfileBar(auth) {
@@ -158,17 +136,6 @@ export function mountAccountView(container, { query = {}, onNavigate, rootClassT
 
     clearAndAppend(container, el('div', { className: 'page-container account-container' },
       header,
-      checkoutConfirmedBouquet
-        ? el('div', { className: 'account-confirm-banner glass-panel', role: 'status' },
-            el('span', {
-              text: checkoutConfirmedBouquet.nameTr
-                ? t('support.thankYouBody', { title: checkoutConfirmedBouquet.nameTr })
-                : t('support.returnConfirmedBanner')
-            })
-          )
-        : checkoutNoticeKey
-          ? el('div', { className: 'account-confirm-banner glass-panel', role: 'status' }, el('span', { text: t(checkoutNoticeKey) }))
-          : null,
       createProfileBar(auth),
       statusEl,
       createGiftListSection({
@@ -182,11 +149,6 @@ export function mountAccountView(container, { query = {}, onNavigate, rootClassT
         },
         onDelete: handleDeleteGift,
         onNavigate
-      }),
-      createUnlockedGallerySection({
-        entitlements: auth.entitlements,
-        onReuse: handleReusePremium,
-        onNavigate
       })
     ));
   }
@@ -194,18 +156,9 @@ export function mountAccountView(container, { query = {}, onNavigate, rootClassT
   async function loadDashboard() {
     loading = true;
     render();
-    let [auth, pubCfg] = await Promise.all([refreshAuth(), loadPublicConfig()]);
+    const [auth, pubCfg] = await Promise.all([refreshAuth(), loadPublicConfig()]);
     if (disposed) return;
     authProviders = pubCfg?.authProviders || { google: false, apple: false };
-    if (auth.authenticated && query.mock_checkout === '1' && query.bouquetId && !hasEntitlement(query.bouquetId)) {
-      await completeMockCheckout(query.bouquetId, query.checkoutId || '');
-      auth = await refreshAuth();
-      if (disposed) return;
-    }
-    if (auth.authenticated && (query.checkout_success === '1' || query.mock_checkout === '1')) {
-      const targetId = query.bouquet || query.bouquetId || '';
-      checkoutConfirmedBouquet = getBouquetById(targetId) || { nameTr: '' };
-    }
     if (auth.authenticated) {
       const res = await fetchMyGifts();
       if (disposed) return;

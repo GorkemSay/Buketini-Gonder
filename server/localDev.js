@@ -77,7 +77,6 @@ export async function startLocalServer({
   host = '127.0.0.1',
   env = loadLocalEnv(),
   oauthFetch = null,
-  paymentFetch = null,
   turnstileFetch = null,
   extraRoutes = null
 } = {}) {
@@ -90,7 +89,7 @@ export async function startLocalServer({
   const schemaSql = readFileSync(SCHEMA_PATH, 'utf8');
   db.exec(schemaSql);
 
-  const app = createApiApp({ db, env, oauthFetch, paymentFetch, turnstileFetch, extraRoutes });
+  const app = createApiApp({ db, env, oauthFetch, turnstileFetch, extraRoutes });
   const targetPort = port !== null ? port : Number(env.API_PORT || 8788);
 
   const server = http.createServer(async (req, res) => {

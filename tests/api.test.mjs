@@ -61,7 +61,7 @@ async function createSessionCookie(app, providerAccountId, email) {
   return { user, cookie: `${SESSION_COOKIE_NAME}=${encodeURIComponent(signedToken)}` };
 }
 
-test('full HTTP gift CRUD, security headers, entitlements, PIN throttle, and reports', async (t) => {
+test('full HTTP gift CRUD, security headers, free special editions, PIN throttle, and reports', async (t) => {
   const srv = await startLocalServer({
     dbPath: ':memory:',
     port: 0,
@@ -137,13 +137,12 @@ test('full HTTP gift CRUD, security headers, entitlements, PIN throttle, and rep
   assert.equal((await apiFetch('/api/gifts', { method: 'POST', rawBody: '{bad-json' })).status, 400);
   assert.equal((await apiFetch('/api/gifts', { method: 'POST', rawBody: 'x'.repeat(70 * 1024) })).status, 413);
 
-  // 4. Premium entitlement enforcement
+  // 4. Special editions are free: anyone (signed in or not) can send them
   const premGift = makeSampleGift({
-    bouquets: [{ kind: 'catalog', bouquetId: 'kristal-ay-niluferi', title: 'Kristal Nilüfer', personalNote: 'Destek' }]
+    bouquets: [{ kind: 'catalog', bouquetId: 'kristal-ay-niluferi', title: 'Kristal Nilüfer', personalNote: 'Hediye' }]
   });
-  assert.equal((await apiFetch('/api/gifts', { method: 'POST', body: premGift, cookie: owner.cookie })).status, 403);
-  await srv.app.repo.grantEntitlement({ userId: owner.user.id, bouquetId: 'kristal-ay-niluferi' });
   assert.equal((await apiFetch('/api/gifts', { method: 'POST', body: premGift, cookie: owner.cookie })).status, 201);
+  assert.equal((await apiFetch('/api/gifts', { method: 'POST', body: premGift, ip: '10.0.3.1' })).status, 201);
 
   // 5. PIN-locked gift + leak-free GET + brute-force 429 throttle
   const lockedPayload = makeSampleGift({ lock: { secret: '2026', hint: 'Tanışma yılı' } });
@@ -170,11 +169,11 @@ test('full HTTP gift CRUD, security headers, entitlements, PIN throttle, and rep
   assert.equal(unlocked.status, 200);
   assert.equal((await unlocked.json()).gift.letter.paragraphs[0], 'Çok gizli ve özel bir mektup.');
 
-  // 6. Owner-only PATCH & DELETE + entitlement re-check on PATCH
+  // 6. Owner-only PATCH & DELETE
   assert.equal((await apiFetch(`/api/gifts/${created.slug}`, { method: 'PATCH', body: { locale: 'en' } })).status, 401);
   assert.equal((await apiFetch(`/api/gifts/${created.slug}`, { method: 'PATCH', body: { locale: 'en' }, cookie: other.cookie })).status, 403);
-  const unownedPremPatch = { bouquets: [{ kind: 'catalog', bouquetId: 'altin-safak-kiraz-cicegi', title: 'Altın', personalNote: 'x' }] };
-  assert.equal((await apiFetch(`/api/gifts/${created.slug}`, { method: 'PATCH', body: unownedPremPatch, cookie: owner.cookie })).status, 403);
+  const premPatch = { bouquets: [{ kind: 'catalog', bouquetId: 'altin-safak-kiraz-cicegi', title: 'Altın', personalNote: 'x' }] };
+  assert.equal((await apiFetch(`/api/gifts/${created.slug}`, { method: 'PATCH', body: premPatch, cookie: owner.cookie })).status, 200);
   assert.equal((await apiFetch(`/api/gifts/${created.slug}`, { method: 'PATCH', body: { locale: 'en' }, cookie: owner.cookie })).status, 200);
   assert.equal((await apiFetch(`/api/gifts/${created.slug}`, { method: 'DELETE', cookie: other.cookie })).status, 403);
   assert.equal((await apiFetch(`/api/gifts/${created.slug}`, { method: 'DELETE', cookie: owner.cookie })).status, 200);

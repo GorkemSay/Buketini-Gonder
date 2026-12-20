@@ -117,3 +117,18 @@ test('Hardening: legacy 100k-round locks still open and are upgraded on unlock',
   const again = await post(app, `/api/gifts/${slug}/unlock`, { secret: 'eski-sifre' });
   assert.equal(again.status, 200);
 });
+
+test('Hardening: edge rate-limit gate refuses floods before any database work', async () => {
+  let blocked = true;
+  const app = makeApp({ API_RATE_LIMITER: { async limit() { return { success: !blocked }; } } });
+  const res = await app.fetch(new Request(`${BASE}/api/gifts/AAAAAAAAAAAAAAAAAAAAAA`));
+  assert.equal(res.status, 429);
+  assert.equal(res.headers.get('retry-after'), '60');
+
+  blocked = false;
+  assert.equal((await app.fetch(new Request(`${BASE}/api/gifts/AAAAAAAAAAAAAAAAAAAAAA`))).status, 404);
+
+  // A broken binding fails open rather than taking the site down.
+  const broken = makeApp({ API_RATE_LIMITER: { async limit() { throw new Error('boom'); } } });
+  assert.equal((await broken.fetch(new Request(`${BASE}/api/health`))).status, 200);
+});

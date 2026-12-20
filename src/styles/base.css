@@ -213,6 +213,14 @@ p, li {
   cursor: not-allowed;
 }
 
+a.btn-ghost-action,
+a.btn-primary-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
 .btn-ghost-action {
   appearance: none;
   border: 1px solid var(--line-subtle);

@@ -140,11 +140,6 @@ export function mountStudioView(container, { editSlug = null, onNavigate, rootCl
       shareModal.open(`${origin}/g/${targetSlug}`, targetSlug, triggerEl);
       return;
     }
-    if (apiRes.status === 403 && apiRes.data?.error === 'premium_entitlement_required') {
-      statusEl.textContent = t('studio.premiumRequired');
-      statusEl.classList.add('is-error');
-      return;
-    }
     if (apiRes.status === 403 && String(apiRes.data?.error || '').startsWith('turnstile_')) {
       statusEl.textContent = t('common.errorGeneric');
       statusEl.classList.add('is-error');

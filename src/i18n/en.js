@@ -65,7 +65,7 @@ export const en = {
   },
   tiers: {
     free: 'Free',
-    premium: 'Special Support Bouquet'
+    premium: 'Special Edition'
   },
   common: {
     loading: 'Loading…',
@@ -110,7 +110,7 @@ export const en = {
     defaultCustomTitle: 'My Custom Bouquet',
     defaultPersonalNote: 'I picked every flower and color with you in mind—a little keepsake that never wilts.',
     loadingPreview: 'Preparing 3D bouquet…',
-    exclusiveNote: 'Glowing LED and crystal editions are exclusively available in Support Bouquets.'
+    exclusiveNote: 'Glowing LED and crystal editions live in the Bouquet Shop\'s Special Editions section, free for everyone.'
   },
   tray: {
     title: 'Gift Tray ({count}/{max})',
@@ -121,7 +121,7 @@ export const en = {
     stemCount: '{count} stems',
     catalogBadge: 'Curated',
     customBadge: 'Custom',
-    supportBadge: 'Support',
+    supportBadge: 'Special',
     goStudio: 'Continue to Gift Studio'
   },
   landing: {
@@ -149,14 +149,11 @@ export const en = {
     filterPartner: 'Partner',
     filterMother: 'Mother',
     filterSisterFriend: 'Sister / Friend',
-    filterSupport: 'Special Support',
+    filterSupport: 'Special Editions',
     previewBtn: '3D Preview',
     addBtn: 'Add to Tray',
-    unlockBtn: 'Support & Unlock',
-    unlockedBadge: '✓ Unlocked',
     addedToast: '"{title}" added to your gift tray.',
-    supportPrice: '₺{price} Support',
-    supportNote: 'Special support editions help keep the platform free for everyone.',
+    supportNote: 'Every bouquet is free for everyone. If you like the project, a one-time contribution helps keep it running.',
     builderCardTitle: 'Create Your Dream Bouquet',
     builderCardBody: 'Build from scratch with 28 free LEGO flowers, 5 wraps, and custom satin ribbon colors.',
     builderCardCta: 'Open Builder'
@@ -164,7 +161,7 @@ export const en = {
   preview: {
     close: 'Close preview',
     addToTray: 'Add to Gift Tray',
-    premiumBadge: 'Special Support Edition',
+    premiumBadge: 'Special Edition',
     freeBadge: 'Free Collection',
     exclusiveFeatures: 'Exclusive Parts'
   },
@@ -215,7 +212,6 @@ export const en = {
     addMoreBouquet: '+ Add Bouquet',
     trayStripTitle: 'Bouquets in Tray ({count}/{max})',
     shareBtn: 'Share & QR',
-    premiumRequired: 'Unlock the corresponding Support Edition to share premium bouquets.',
     editingBanner: 'Editing saved gift',
     saveChangesBtn: 'Save Changes',
     updatedStatus: 'Gift changes saved!',
@@ -287,9 +283,9 @@ export const en = {
   },
   account: {
     title: 'My Account & Gifts',
-    subtitle: 'Manage your sent gifts, view open counts, and reuse unlocked support bouquets in one tap.',
+    subtitle: 'Manage your sent gifts, view open counts, and share links and QR codes from one place.',
     signInHeading: 'Sign In to Your Account',
-    signInBody: 'Sign in to edit your sent gifts anytime, re-download QR codes, and keep your unlocked support bouquets.',
+    signInBody: 'Sign in to edit your sent gifts anytime and re-download QR codes.',
     googleBtn: 'Sign in with Google',
     appleBtn: 'Sign in with Apple',
     devLoginBtn: 'Local Test Sign-In (Dev)',
@@ -310,40 +306,7 @@ export const en = {
     deleteGift: 'Delete',
     confirmDelete: 'Confirm Delete',
     deletedStatus: 'Gift permanently deleted.',
-    unlockedHeading: 'My Unlocked Support Bouquets',
-    unlockedEmptyBody: 'All core bouquets and the custom builder are always free. Explore special editions if you would like to support the project.',
-    exploreSupportBtn: 'Explore Support Bouquets',
-    reuseInNewGift: 'Use in New Gift',
-    reusedToast: '"{title}" added to your gift tray.',
     apiOfflineNote: 'Local API server is currently unreachable. You can sign in once it is running.',
     oauthComingSoon: 'Google and Apple sign-in are coming soon. You can use all free bouquets and Gift Studio without signing in.'
-  },
-  support: {
-    title: 'Special Support Bouquet',
-    whyHeading: 'Why Special Support Bouquets?',
-    whyBody: '12 classic bouquets and the 28-flower Custom Builder are free for everyone forever. Exclusive LED and crystal support editions help cover hosting costs ad-free.',
-    oneTimeBadge: 'One-Time · No Subscription',
-    sslBadge: '256-bit SSL Secure Checkout',
-    permanentBadge: 'Unlocked Permanently on Your Account',
-    providerIyzico: 'iyzico Protected Checkout',
-    providerLemon: 'Lemon Squeezy Secure Checkout',
-    providerPaddle: 'Paddle Secure Checkout',
-    providerMock: 'Local Test Checkout (Dev)',
-    providerGeneric: 'Secure Hosted Checkout',
-    unlockCta: 'Continue to Secure Checkout (₺{price})',
-    unlockCtaUsd: 'Continue to Secure Checkout (${usd} · ~₺{price})',
-    mockCompleteCta: 'Complete Test Checkout & Unlock',
-    ownedReadyNote: 'This special edition is unlocked on your account. Reuse it across as many gifts as you like.',
-    signInToUnlock: 'Sign in first so this special bouquet stays permanently unlocked on your account.',
-    checkoutRedirecting: 'Redirecting to secure checkout…',
-    notConfiguredNote: 'Live checkout provider is not active yet. You can enjoy all free bouquets and the builder without limits.',
-    thankYouTitle: 'Thank you so much for your support!',
-    thankYouBody: '"{title}" is now permanently unlocked on your account. You can use it in any gift forever.',
-    addAndGoStudio: 'Add to Tray & Go to Studio',
-    goAccount: 'Go to My Account',
-    returnConfirmedBanner: 'Payment confirmed! Your special support bouquet is now permanently unlocked.',
-    checkoutPendingBanner: 'Your payment is being checked. The bouquet unlocks automatically once it is confirmed; refresh in a few minutes.',
-    checkoutFailedBanner: 'The payment was not approved, so the bouquet was not unlocked. You can try again any time.',
-    close: 'Close support dialog'
   }
 };

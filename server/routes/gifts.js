@@ -2,8 +2,7 @@ import {
   abuseReportSchema,
   createGiftSchema,
   unlockGiftSchema,
-  updateGiftSchema,
-  validateGiftEntitlements
+  updateGiftSchema
 } from '../../shared/schemas.js';
 import { generateGiftSlug, hashSecret, lockHashNeedsUpgrade, sha256Hex, verifySecret } from '../security/crypto.js';
 import { readLimitedText } from '../security/body.js';
@@ -27,12 +26,6 @@ async function readJsonBody(request) {
   } catch {
     return { errorResponse: jsonResponse({ error: 'invalid_json' }, { status: 400 }) };
   }
-}
-
-async function getOwnedBouquetIds(repo, user) {
-  if (!user) return [];
-  const rows = await repo.listUserEntitlements(user.id);
-  return rows.map((row) => row.bouquet_id);
 }
 
 function toPublicGiftResponse(row) {
@@ -92,15 +85,6 @@ export async function handleCreateGift(request, ctx) {
   const parsed = createGiftSchema.safeParse(stripTurnstileFields(data));
   if (!parsed.success) {
     return jsonResponse({ error: 'validation_failed', issues: parsed.error.issues }, { status: 400 });
-  }
-
-  const ownedIds = await getOwnedBouquetIds(ctx.repo, ctx.user);
-  const ent = validateGiftEntitlements(parsed.data, ownedIds);
-  if (!ent.ok) {
-    return jsonResponse(
-      { error: 'premium_entitlement_required', missingPremiumIds: ent.missingPremiumIds },
-      { status: 403 }
-    );
   }
 
   let lockSalt = null;
@@ -213,15 +197,6 @@ export async function handleUpdateGift(request, slug, ctx) {
   const fullParsed = createGiftSchema.safeParse(merged);
   if (!fullParsed.success) {
     return jsonResponse({ error: 'validation_failed', issues: fullParsed.error.issues }, { status: 400 });
-  }
-
-  const ownedIds = await getOwnedBouquetIds(ctx.repo, ctx.user);
-  const ent = validateGiftEntitlements(fullParsed.data, ownedIds);
-  if (!ent.ok) {
-    return jsonResponse(
-      { error: 'premium_entitlement_required', missingPremiumIds: ent.missingPremiumIds },
-      { status: 403 }
-    );
   }
 
   const updateFields = {

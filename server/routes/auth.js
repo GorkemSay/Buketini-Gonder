@@ -186,9 +186,8 @@ export async function handleAuthCallback(request, provider, ctx) {
 
 export async function handleAuthMe(_request, ctx) {
   const devMockAuthEnabled = isDevMockAuthEnabled(ctx.env);
-  if (!ctx.user) return jsonResponse({ authenticated: false, user: null, entitlements: [], devMockAuthEnabled });
-  const entRows = await ctx.repo.listUserEntitlements(ctx.user.id);
-  return jsonResponse({ authenticated: true, user: serializeUser(ctx.user), entitlements: entRows.map((r) => r.bouquet_id), devMockAuthEnabled });
+  if (!ctx.user) return jsonResponse({ authenticated: false, user: null, devMockAuthEnabled });
+  return jsonResponse({ authenticated: true, user: serializeUser(ctx.user), devMockAuthEnabled });
 }
 
 export async function handleAuthLogout(request, ctx) {
@@ -214,8 +213,7 @@ export async function handleDevLogin(request, ctx) {
 
   const { user } = await ctx.repo.findOrCreateOAuthUser({ provider: 'dev', providerAccountId, email, displayName });
   const sessionCookie = await createSessionCookieForUser(user.id, request, ctx);
-  const entRows = await ctx.repo.listUserEntitlements(user.id);
-  return jsonResponse({ authenticated: true, user: serializeUser(user), entitlements: entRows.map((r) => r.bouquet_id) }, { headers: { 'Set-Cookie': sessionCookie } });
+  return jsonResponse({ authenticated: true, user: serializeUser(user) }, { headers: { 'Set-Cookie': sessionCookie } });
 }
 
 const SLUG_RE = /^[A-Za-z0-9_-]{8,64}$/;

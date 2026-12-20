@@ -65,7 +65,7 @@ export const tr = {
   },
   tiers: {
     free: 'Ücretsiz',
-    premium: 'Özel Destek Buketi'
+    premium: 'Özel Edisyon'
   },
   common: {
     loading: 'Yükleniyor…',
@@ -110,7 +110,7 @@ export const tr = {
     defaultCustomTitle: 'Özel Buketim',
     defaultPersonalNote: 'Her çiçeği ve rengi seni düşünerek tek tek seçtim; hiç solmayan küçük bir hatıra.',
     loadingPreview: '3B buket hazırlanıyor…',
-    exclusiveNote: 'Özel LED/kristal edisyonlar yalnızca Destek Buketleri bölümünde yer alır.'
+    exclusiveNote: 'Özel LED/kristal edisyonlar Buket Dükkanı\'ndaki Özel Edisyonlar bölümünde, herkese ücretsiz.'
   },
   tray: {
     title: 'Hediye Sepeti ({count}/{max})',
@@ -121,7 +121,7 @@ export const tr = {
     stemCount: '{count} sap',
     catalogBadge: 'Hazır',
     customBadge: 'Özel',
-    supportBadge: 'Destek',
+    supportBadge: 'Özel',
     goStudio: 'Hediye Stüdyosuna Geç'
   },
   landing: {
@@ -149,14 +149,11 @@ export const tr = {
     filterPartner: 'Sevgili / Eş',
     filterMother: 'Anne',
     filterSisterFriend: 'Kız Kardeş / Arkadaş',
-    filterSupport: 'Özel Destek',
+    filterSupport: 'Özel Edisyonlar',
     previewBtn: '3B Önizle',
     addBtn: 'Sepete Ekle',
-    unlockBtn: 'Destek Ol & Aç',
-    unlockedBadge: '✓ Açıldı',
     addedToast: '"{title}" hediye sepetine eklendi.',
-    supportPrice: '₺{price} Destek',
-    supportNote: 'Özel destek edisyonları platformun herkes için ücretsiz kalmasına katkı sağlar.',
+    supportNote: 'Tüm buketler herkes için ücretsiz. Beğendiysen projeyi tek seferlik bir destekle ayakta tutabilirsin.',
     builderCardTitle: 'Hayalindeki Buketi Kendin Oluştur',
     builderCardBody: '28 ücretsiz LEGO çiçeği, 5 sargı ve özel saten kurdele renkleriyle sıfırdan tasarla.',
     builderCardCta: 'Tasarlayıcıyı Aç'
@@ -164,7 +161,7 @@ export const tr = {
   preview: {
     close: 'Önizlemeyi kapat',
     addToTray: 'Hediye Sepetine Ekle',
-    premiumBadge: 'Özel Destek Edisyonu',
+    premiumBadge: 'Özel Edisyon',
     freeBadge: 'Ücretsiz Koleksiyon',
     exclusiveFeatures: 'Özel Parçalar'
   },
@@ -215,7 +212,6 @@ export const tr = {
     addMoreBouquet: '+ Buket Ekle',
     trayStripTitle: 'Sepetteki Buketler ({count}/{max})',
     shareBtn: 'Paylaş & QR',
-    premiumRequired: 'Özel Destek buketlerini paylaşmak için ilgili edisyona sahip olmalısın.',
     editingBanner: 'Mevcut hediye düzenleniyor',
     saveChangesBtn: 'Değişiklikleri Kaydet',
     updatedStatus: 'Hediye değişiklikleri kaydedildi!',
@@ -287,9 +283,9 @@ export const tr = {
   },
   account: {
     title: 'Hesabım & Hediyelerim',
-    subtitle: 'Gönderdiğin hediyeleri yönet, açılma sayılarını gör ve açılmış özel destek buketlerini tek dokunuşla yeniden kullan.',
+    subtitle: 'Gönderdiğin hediyeleri yönet, açılma sayılarını gör ve bağlantılarını ve QR kodlarını tek yerden paylaş.',
     signInHeading: 'Hesabına Giriş Yap',
-    signInBody: 'Gönderdiğin hediyeleri dilediğin zaman düzenlemek, QR kodlarını yeniden indirmek ve özel destek buketlerini saklamak için giriş yap.',
+    signInBody: 'Gönderdiğin hediyeleri dilediğin zaman düzenlemek ve QR kodlarını yeniden indirmek için giriş yap.',
     googleBtn: 'Google ile Giriş Yap',
     appleBtn: 'Apple ile Giriş Yap',
     devLoginBtn: 'Yerel Test Girişi (Geliştirme)',
@@ -310,40 +306,7 @@ export const tr = {
     deleteGift: 'Sil',
     confirmDelete: 'Silmeyi Onayla',
     deletedStatus: 'Hediye kalıcı olarak silindi.',
-    unlockedHeading: 'Açılmış Özel Destek Buketlerim',
-    unlockedEmptyBody: 'Tüm temel buketler ve kendi buketini tasarlama aracı her zaman ücretsizdir. Platforma destek olmak istersen özel edisyonları keşfedebilirsin.',
-    exploreSupportBtn: 'Özel Destek Buketlerini Keşfet',
-    reuseInNewGift: 'Yeni Hediyede Kullan',
-    reusedToast: '"{title}" hediye sepetine eklendi.',
     apiOfflineNote: 'Yerel API sunucusuna şu an ulaşılamıyor. Sunucu çalıştığında giriş yapabilirsin.',
     oauthComingSoon: 'Google ve Apple ile giriş yakında aktif olacak. Tüm ücretsiz buketleri ve Hediye Stüdyosunu giriş yapmadan kullanabilirsin.'
-  },
-  support: {
-    title: 'Özel Destek Buketi',
-    whyHeading: 'Neden Özel Destek Buketleri Var?',
-    whyBody: '12 klasik buket ve 28 çiçeklik Kendi Buketini Tasarla aracı herkes için her zaman ücretsizdir. Özel LED ve kristal destek buketleri, sunucu giderlerini reklamsız karşılamamıza yardımcı olur.',
-    oneTimeBadge: 'Tek Seferlik · Abonelik Yok',
-    sslBadge: '256-bit SSL Güvenli Ödeme',
-    permanentBadge: 'Hesabında Kalıcı Olarak Açılır',
-    providerIyzico: 'iyzico Korumalı Ödeme',
-    providerLemon: 'Lemon Squeezy Güvenli Ödeme',
-    providerPaddle: 'Paddle Güvenli Ödeme',
-    providerMock: 'Yerel Test Ödemesi (Geliştirme)',
-    providerGeneric: 'Güvenli Harici Ödeme',
-    unlockCta: 'Güvenli Ödemeye Geç (₺{price})',
-    unlockCtaUsd: 'Güvenli Ödemeye Geç (${usd} · ~₺{price})',
-    mockCompleteCta: 'Test Ödemesini Tamamla & Aç',
-    ownedReadyNote: 'Bu özel edisyon hesabında açık. Dilediğin kadar hediyede yeniden kullanabilirsin.',
-    signInToUnlock: 'Özel buketin hesabında kalıcı olarak saklanması için önce giriş yapmalısın.',
-    checkoutRedirecting: 'Güvenli ödeme sayfasına yönlendiriliyorsun…',
-    notConfiguredNote: 'Canlı ödeme sağlayıcısı henüz etkinleştirilmedi. Tüm ücretsiz buketleri ve tasarlayıcıyı sınırsız kullanabilirsin.',
-    thankYouTitle: 'Desteğin için çok teşekkürler!',
-    thankYouBody: '"{title}" hesabında kalıcı olarak açıldı. Artık her hediyede sınırsızca kullanabilirsin.',
-    addAndGoStudio: 'Sepete Ekle & Stüdyoya Git',
-    goAccount: 'Hesabıma Git',
-    returnConfirmedBanner: 'Ödemen onaylandı! Özel destek buketin hesabında kalıcı olarak açıldı.',
-    checkoutPendingBanner: 'Ödemen kontrol ediliyor. Onaylandığında buket hesabında otomatik açılacak; birkaç dakika sonra sayfayı yenileyebilirsin.',
-    checkoutFailedBanner: 'Ödeme onaylanmadı, buket açılmadı. Dilersen tekrar deneyebilirsin.',
-    close: 'Destek penceresini kapat'
   }
 };

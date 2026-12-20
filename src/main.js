@@ -4,12 +4,13 @@ import './styles/shop.css';
 import './styles/studio.css';
 import './styles/recipient.css';
 import './styles/account.css';
-import './styles/support.css';
+import './styles/dialogs.css';
 import { getLocale, onLocaleChange, setLocale, SUPPORTED_LOCALES, t } from './i18n/index.js';
 import { getCurrentRoute, navigate, onRouteChange } from './router.js';
 import { onAuthChange, refreshAuth } from './state/authState.js';
 import { getTray, onTrayChange } from './state/giftTray.js';
 import { createCrestLogo } from './ui/crestLogo.js';
+import { SUPPORT_PAGE_URL } from './utils/supportLink.js';
 import { el } from './ui/dom.js';
 import { mountLandingView } from './ui/landingView.js';
 import { mountShopView } from './ui/shopView.js';
@@ -24,9 +25,6 @@ const NAV_ITEMS = [
   { routeName: 'studio', path: '/studyo', labelKey: 'nav.studio', showCount: true },
   { routeName: 'account', path: '/hesabim', labelKey: 'nav.account', showAuthDot: true }
 ];
-
-// Public Kreosus creator page: one-time or monthly support, paid out in TRY.
-const SUPPORT_PAGE_URL = 'https://kreosus.com/gorkemsay';
 
 function mountApp() {
   const root = document.getElementById('app');
@@ -149,7 +147,7 @@ function mountApp() {
         rootClassTarget: shell
       });
     } else if (route.name === 'account') {
-      activeView = mountAccountView(outlet, { query: route.query, onNavigate: navigate, rootClassTarget: shell });
+      activeView = mountAccountView(outlet, { onNavigate: navigate, rootClassTarget: shell });
     } else if (route.name === 'gift') {
       activeView = mountRecipientView(outlet, { slug: route.slug, onNavigate: navigate, rootClassTarget: shell });
     } else {
