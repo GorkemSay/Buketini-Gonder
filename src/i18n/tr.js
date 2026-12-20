@@ -205,6 +205,29 @@ export const tr = {
     previewGift: 'Hediyeyi Önizle',
     readyStatus: 'Tüm alanlar geçerli — önizlemeye hazır.',
     invalidStatus: 'Lütfen eksik veya geçersiz alanları kontrol et.',
-    addMoreBouquet: '+ Buket Ekle'
+    addMoreBouquet: '+ Buket Ekle',
+    shareBtn: 'Paylaş & QR'
+  },
+  share: {
+    title: 'Hediyeyi Paylaş & QR Kod',
+    subtitle: 'Bağlantıyı kopyalayabilir veya cihazına kaydetmek için QR kodunu indirebilirsin.',
+    copyLink: 'Bağlantıyı Kopyala',
+    copied: 'Bağlantı kopyalandı!',
+    downloadQr: 'QR Kodunu İndir (PNG)',
+    openGift: 'Hediyeyi Aç',
+    close: 'Paylaşım penceresini kapat',
+    privacyNote: 'Bağlantı önizlemeleri özel isim ve mektup içermez.'
+  },
+  recipient: {
+    lockPrompt: 'Bu hediye bir şifre / gizli kelime ile korunuyor.',
+    lockHintPrefix: 'İpucu:',
+    lockPlaceholder: 'PIN veya gizli kelimeyi girin',
+    lockUnlockBtn: 'Kilidi Aç',
+    lockError: 'Şifre eşleşmedi. Lütfen tekrar deneyin.',
+    closePinNote: 'Notu kapat',
+    notFoundTitle: 'Hediye bulunamadı',
+    notFoundBody: 'Bu bağlantı süresi dolmuş veya henüz kaydedilmemiş olabilir.',
+    backHome: 'Ana Sayfaya Dön',
+    footerTag: 'Buketini Gönder · Cam Sera Konservatuvarı'
   }
 };

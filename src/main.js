@@ -2,6 +2,7 @@ import './styles/base.css';
 import './styles/builder.css';
 import './styles/shop.css';
 import './styles/studio.css';
+import './styles/recipient.css';
 import { getLocale, t } from './i18n/index.js';
 import { getCurrentRoute, navigate, onRouteChange } from './router.js';
 import { getTray, onTrayChange } from './state/giftTray.js';
@@ -11,6 +12,7 @@ import { mountLandingView } from './ui/landingView.js';
 import { mountShopView } from './ui/shopView.js';
 import { mountCustomBuilderView } from './ui/customBuilderView.js';
 import { mountStudioView } from './ui/studioView.js';
+import { mountRecipientView } from './ui/recipientView.js';
 
 const NAV_ITEMS = [
   { routeName: 'shop', path: '/dukkan', labelKey: 'nav.shop' },
@@ -99,6 +101,7 @@ function mountApp() {
   function renderRoute(route) {
     activeView?.dispose?.();
     activeView = null;
+    header.hidden = route.name === 'gift';
     for (const link of navLinks) {
       if (link.dataset.route === route.name) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
@@ -120,7 +123,7 @@ function mountApp() {
     } else if (route.name === 'account') {
       activeView = mountPlaceholder(outlet, 'routes.accountPlaceholderTitle', 'routes.accountPlaceholderBody');
     } else if (route.name === 'gift') {
-      activeView = mountPlaceholder(outlet, 'routes.giftPlaceholderTitle', 'routes.giftPlaceholderBody');
+      activeView = mountRecipientView(outlet, { slug: route.slug, onNavigate: navigate, rootClassTarget: shell });
     } else {
       activeView = mountLandingView(outlet, { onNavigate: navigate, rootClassTarget: shell });
     }

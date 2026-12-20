@@ -15,6 +15,7 @@ import {
 } from '../state/giftDraft.js';
 import { createStudioEnvelopeSection } from './studioEnvelopeSection.js';
 import { createStudioBouquetSection } from './studioBouquetSection.js';
+import { createShareModal } from './shareModal.js';
 import { clearAndAppend, el } from './dom.js';
 
 export function mountStudioView(container, { onNavigate, rootClassTarget } = {}) {
@@ -35,6 +36,13 @@ export function mountStudioView(container, { onNavigate, rootClassTarget } = {})
     text: t('studio.previewGift'),
     onClick: () => handlePreviewGift()
   });
+  const shareBtn = el('button', {
+    type: 'button',
+    className: 'btn-ghost-action',
+    text: t('studio.shareBtn'),
+    onClick: (e) => handleShareGift(e.currentTarget)
+  });
+  const shareModal = createShareModal({ onOpenGift: () => onNavigate?.('/g/onizleme') });
 
   const stepHost = el('div', { className: 'studio-step-host' });
   const stepTabsRow = el('div', { className: 'chip-row studio-step-tabs', role: 'tablist' });
@@ -81,6 +89,7 @@ export function mountStudioView(container, { onNavigate, rootClassTarget } = {})
   function syncValidationStatus() {
     const res = buildValidatedGiftPayload(getGiftDraft(), getTray());
     previewBtn.disabled = !res.success;
+    shareBtn.disabled = !res.success;
     statusEl.textContent = res.success ? t('studio.readyStatus') : t('studio.invalidStatus');
     statusEl.classList.toggle('is-error', !res.success);
     return res;
@@ -91,6 +100,14 @@ export function mountStudioView(container, { onNavigate, rootClassTarget } = {})
     if (!res.success) return;
     saveLocalPreviewGift('onizleme', res.data);
     onNavigate?.('/g/onizleme');
+  }
+
+  function handleShareGift(triggerEl) {
+    const res = syncValidationStatus();
+    if (!res.success) return;
+    saveLocalPreviewGift('onizleme', res.data);
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    shareModal.open(`${origin}/g/onizleme`, 'onizleme', triggerEl);
   }
 
   async function ensureSceneAndLoad(item) {
@@ -226,7 +243,7 @@ export function mountStudioView(container, { onNavigate, rootClassTarget } = {})
       el('section', { className: 'stage-card glass-panel' },
         el('div', { className: 'preview-stage-box' }, stageEl, pinsLayer, loadingBadge)
       ),
-      el('div', { className: 'studio-publish-bar glass-panel' }, statusEl, previewBtn)
+      el('div', { className: 'studio-publish-bar glass-panel' }, statusEl, shareBtn, previewBtn)
     );
     const editorCol = el('div', { className: 'studio-editor-col' }, stepTabsRow, stepHost);
     const shell = el('div', { className: 'studio-container' },
@@ -248,6 +265,7 @@ export function mountStudioView(container, { onNavigate, rootClassTarget } = {})
     dispose() {
       disposed = true;
       unsubTray();
+      shareModal.dispose();
       scene?.dispose();
       scene = null;
     }
