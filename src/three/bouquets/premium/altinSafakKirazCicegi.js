@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createLegoBrick, getLegoMaterial, registerBuildable } from '../../legoMaterials.js';
 import { createPremiumCollectorBase } from '../../wrappers/index.js';
+import { createSculptedPetal, placeRadialRing } from '../../flowers/petalGeometries.js';
 
 function buildLuminousSakuraBlossom(scale = 1.0) {
   const blossom = new THREE.Group();
@@ -11,19 +12,17 @@ function buildLuminousSakuraBlossom(scale = 1.0) {
   heart.position.y = 0.028;
   blossom.add(heart);
 
-  for (let i = 0; i < 5; i += 1) {
-    const a = (i / 5) * Math.PI * 2;
-    const petal = createLegoBrick({
-      size: [0.13, 0.04, 0.17], color: '#F9C4D6', studs: [1, 1], studRadius: 0.026, castShadow: false,
+  placeRadialRing(blossom, {
+    count: 5, radius: 0.025, y: 0.015, tilt: 1.28, yawOffset: 0.15,
+    buildPetal: () => createSculptedPetal({
+      kind: 'notched', width: 0.15, length: 0.19, thickness: 0.018, cup: 0.026, arch: 0.015,
+      color: '#F9C4D6',
       matOpts: {
         emissive: '#FF9EC2', emissiveIntensity: 0.56,
         roughness: 0.14, clearcoat: 0.94, iridescence: 0.35
       }
-    });
-    petal.position.set(Math.cos(a) * 0.135, 0.015, Math.sin(a) * 0.135);
-    petal.rotation.set(0.14, -a + Math.PI / 2, 0);
-    blossom.add(petal);
-  }
+    })
+  });
   blossom.scale.setScalar(scale);
   return blossom;
 }

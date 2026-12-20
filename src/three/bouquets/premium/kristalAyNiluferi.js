@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { createLegoBrick, getLegoMaterial, registerBuildable } from '../../legoMaterials.js';
+import { getLegoMaterial, registerBuildable } from '../../legoMaterials.js';
 import { createPremiumCollectorBase } from '../../wrappers/index.js';
+import { createSculptedPetal, placeRadialRing } from '../../flowers/petalGeometries.js';
 
 function buildCrystalLotus(scale = 1.0) {
   const lotus = new THREE.Group();
@@ -29,24 +30,21 @@ function buildCrystalLotus(scale = 1.0) {
     emissive: '#B6B4FF', emissiveIntensity: 0.44, opacity: 0.88, transparent: true
   };
 
-  // 3 concentric crystal petal bowls
+  // 3 concentric sculpted crystal petal bowls with exact Y-pivot symmetry
   const rings = [
-    { count: 6, r: 0.24, y: 0.18, w: 0.18, d: 0.34, tilt: -0.78, col: '#E8FBFF', opts: innerCrystalOpts, phase: 0 },
-    { count: 8, r: 0.39, y: 0.11, w: 0.21, d: 0.40, tilt: -0.40, col: '#CBEFF7', opts: outerCrystalOpts, phase: Math.PI / 8 },
-    { count: 10, r: 0.52, y: 0.03, w: 0.22, d: 0.42, tilt: -0.10, col: '#E5E2FA', opts: outerCrystalOpts, phase: 0.12 }
+    { count: 6, r: 0.14, y: 0.12, w: 0.20, l: 0.38, tilt: 0.48, col: '#E8FBFF', opts: innerCrystalOpts, phase: 0 },
+    { count: 8, r: 0.19, y: 0.08, w: 0.23, l: 0.46, tilt: 0.86, col: '#CBEFF7', opts: outerCrystalOpts, phase: Math.PI / 8 },
+    { count: 10, r: 0.23, y: 0.04, w: 0.24, l: 0.50, tilt: 1.22, col: '#E5E2FA', opts: outerCrystalOpts, phase: 0.12 }
   ];
 
   for (const ring of rings) {
-    for (let i = 0; i < ring.count; i += 1) {
-      const a = (i / ring.count) * Math.PI * 2 + ring.phase;
-      const p = createLegoBrick({
-        size: [ring.w, 0.048, ring.d], color: ring.col, studs: [2, 2], studRadius: 0.022,
-        matOpts: ring.opts, castShadow: false
-      });
-      p.position.set(Math.cos(a) * ring.r, ring.y, Math.sin(a) * ring.r);
-      p.rotation.set(ring.tilt, -a + Math.PI / 2, 0);
-      lotus.add(p);
-    }
+    placeRadialRing(lotus, {
+      count: ring.count, radius: ring.r, y: ring.y, tilt: ring.tilt, yawOffset: ring.phase,
+      buildPetal: (i) => createSculptedPetal({
+        kind: 'pointed', width: ring.w, length: ring.l, thickness: 0.024, cup: 0.055, arch: -0.02,
+        color: ring.col, stud: ring.count === 8 && i % 2 === 0, studRadius: 0.020, matOpts: ring.opts
+      })
+    });
   }
 
   lotus.scale.setScalar(scale);

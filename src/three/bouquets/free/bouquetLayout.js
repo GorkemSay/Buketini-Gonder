@@ -67,12 +67,28 @@ export function addLeafCollar(root, {
   root.add(collarGroup);
 }
 
+const UP = new THREE.Vector3(0, 1, 0);
+
+export function orientAlongAxis(obj, fromPos, toPos, twistRad = 0) {
+  const dir = toPos.clone().sub(fromPos).normalize();
+  const qAlign = new THREE.Quaternion().setFromUnitVectors(UP, dir);
+  const qTwist = new THREE.Quaternion().setFromAxisAngle(UP, twistRad);
+  obj.quaternion.copy(qAlign).multiply(qTwist);
+}
+
 export function addFoliageRing(root, foliageId, placements = []) {
+  const tipR = foliageId === 'fern' ? 0.72 : 0.84;
   for (let i = 0; i < placements.length; i += 1) {
     const pl = placements[i];
-    const sprig = createFoliageSprig(foliageId, { scale: pl.scale ?? 0.95, length: pl.length ?? 1.25 });
-    sprig.position.set(...pl.pos);
-    if (pl.rot) sprig.rotation.set(...pl.rot);
+    const a = Math.atan2(pl.pos[2], pl.pos[0]);
+    const basePos = new THREE.Vector3(Math.cos(a) * 0.22, 0.68, Math.sin(a) * 0.22);
+    const tipPos = new THREE.Vector3(Math.cos(a) * tipR, 1.94, Math.sin(a) * tipR);
+    const sprig = createFoliageSprig(foliageId, {
+      scale: Math.min(0.90, pl.scale ?? 0.88),
+      length: basePos.distanceTo(tipPos)
+    });
+    sprig.position.copy(basePos);
+    orientAlongAxis(sprig, basePos, tipPos, -a + Math.PI * 0.5);
     registerBuildable(sprig, pl.order ?? (0.36 + (i / Math.max(1, placements.length)) * 0.12));
     root.add(sprig);
   }
@@ -81,13 +97,23 @@ export function addFoliageRing(root, foliageId, placements = []) {
 export function placeFlowers(root, items = []) {
   for (let i = 0; i < items.length; i += 1) {
     const item = items[i];
+    const rawR = Math.hypot(item.pos[0], item.pos[2]);
+    const a = Math.atan2(item.pos[2], item.pos[0]);
+    const clampedR = Math.min(0.86, rawR);
+    const x = rawR > 0.001 ? Math.cos(a) * clampedR : 0;
+    const z = rawR > 0.001 ? Math.sin(a) * clampedR : 0;
+    const headY = Math.max(1.98, item.pos[1]);
+    const headPos = new THREE.Vector3(x, headY, z);
+    const anchorPos = new THREE.Vector3(x * 0.16, 0.30, z * 0.16);
+
+    const scale = item.scale ?? 1.0;
     const flower = createFreeFlower(item.id, {
       variant: item.variant,
-      scale: item.scale ?? 1.0,
-      stemLength: item.stemLength ?? 1.5
+      scale,
+      stemLength: headPos.distanceTo(anchorPos) / Math.max(0.5, scale)
     });
-    flower.position.set(...item.pos);
-    if (item.rot) flower.rotation.set(...item.rot);
+    flower.position.copy(headPos);
+    orientAlongAxis(flower, anchorPos, headPos, -a + (item.rot?.[1] ?? 0));
     registerBuildable(flower, item.order ?? (0.48 + (i / Math.max(1, items.length)) * 0.42));
     root.add(flower);
   }
@@ -104,9 +130,19 @@ export function buildCuratedFreeBouquet({
   pins = []
 }) {
   const group = new THREE.Group();
-  const wrapper = createFreeWrapper(wrapId, { ribbonHex, ...wrapOptions });
+  const safeWrap = {
+    ...wrapOptions,
+    yTop: Math.min(wrapOptions.yTop ?? 1.82, 1.84),
+    backFlare: Math.min(wrapOptions.backFlare ?? 0.48, 0.52)
+  };
+  const wrapper = createFreeWrapper(wrapId, { ribbonHex, ...safeWrap });
   group.add(wrapper.group);
-  addLeafCollar(group, collar);
+  addLeafCollar(group, {
+    count: 14,
+    y: 1.72,
+    ...collar,
+    radius: Math.min(0.86, collar.radius ?? 0.84)
+  });
   if (foliage.length > 0) addFoliageRing(group, foliageId, foliage);
   placeFlowers(group, flowers);
   return { group, lights: [], pins };

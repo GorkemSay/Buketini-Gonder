@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { createLegoBrick, getLegoMaterial, registerBuildable } from '../../legoMaterials.js';
 import { createPremiumCollectorBase } from '../../wrappers/index.js';
+import { addLeafCollar, orientAlongAxis } from '../free/bouquetLayout.js';
 
-function buildGlowingLegoTulip(scale = 1.0) {
+function buildGlowingLegoTulip(scale = 1.0, stemLength = 1.18) {
   const tulip = new THREE.Group();
 
   const stemMat = getLegoMaterial('#277C43', { roughness: 0.22, clearcoat: 0.75 });
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.046, 1.18, 12), stemMat);
-  stem.position.y = -0.64;
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.044, stemLength, 12), stemMat);
+  stem.position.y = -stemLength * 0.5;
   stem.castShadow = true;
   tulip.add(stem);
 
@@ -54,7 +55,7 @@ function buildGlowingLegoTulip(scale = 1.0) {
       matOpts: { emissive: '#FF8A68', emissiveIntensity: 0.56, roughness: 0.16, clearcoat: 0.92 }
     });
     lower.position.set(Math.cos(a) * (r * 0.92), 0.15, Math.sin(a) * (r * 0.92));
-    lower.rotation.set(-0.10, -a + Math.PI / 2, 0);
+    lower.rotation.set(-0.10, -a + Math.PI / 2, 0, 'YXZ');
     tulip.add(lower);
 
     const upper = createLegoBrick({
@@ -78,25 +79,27 @@ export function createIsiltiliGeceLaleleriBouquet() {
   });
   root.add(wrapper.group);
 
-  const moss = createLegoBrick({ size: [1.15, 0.14, 1.15], color: '#1A5230', studs: [4, 4], studRadius: 0.055 });
-  moss.position.y = 1.12;
-  registerBuildable(moss, 0.28);
-  root.add(moss);
+  addLeafCollar(root, {
+    count: 14, radius: 0.82, y: 1.70,
+    primary: '#185A34', secondary: '#217142', accent: '#2C8A52'
+  });
 
-  const specs = [{ p: [0.0, 2.52, 0.0], r: [0.02, 0.3, -0.02], sc: 1.02 }];
+  const specs = [{ p: [0.0, 2.52, 0.0], yaw: 0.3, sc: 1.02 }];
   for (let i = 0; i < 4; i += 1) {
     const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-    specs.push({ p: [Math.cos(a) * 0.50, 2.38, Math.sin(a) * 0.50], r: [Math.sin(a) * 0.12, a, -Math.cos(a) * 0.12], sc: 0.99 });
+    specs.push({ p: [Math.cos(a) * 0.48, 2.38, Math.sin(a) * 0.48], yaw: a, sc: 0.99 });
   }
   for (let i = 0; i < 8; i += 1) {
     const a = (i / 8) * Math.PI * 2 + 0.18;
-    specs.push({ p: [Math.cos(a) * 0.94, 2.16 + (i % 2 === 0 ? 0.08 : -0.04), Math.sin(a) * 0.94], r: [Math.sin(a) * 0.20, a, -Math.cos(a) * 0.20], sc: 0.95 });
+    specs.push({ p: [Math.cos(a) * 0.82, 2.16 + (i % 2 === 0 ? 0.08 : -0.04), Math.sin(a) * 0.82], yaw: a, sc: 0.95 });
   }
 
   specs.forEach((t, idx) => {
-    const tulip = buildGlowingLegoTulip(t.sc);
-    tulip.position.set(...t.p);
-    tulip.rotation.set(...t.r);
+    const headPos = new THREE.Vector3(...t.p);
+    const anchorPos = new THREE.Vector3(t.p[0] * 0.16, 0.38, t.p[2] * 0.16);
+    const tulip = buildGlowingLegoTulip(t.sc, Math.min(1.65, headPos.distanceTo(anchorPos)));
+    tulip.position.copy(headPos);
+    orientAlongAxis(tulip, anchorPos, headPos, t.yaw);
     registerBuildable(tulip, 0.40 + (idx / specs.length) * 0.50);
     root.add(tulip);
   });

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createLegoBrick, getLegoMaterial, registerBuildable } from '../../legoMaterials.js';
 import { createPremiumCollectorBase } from '../../wrappers/index.js';
+import { addLeafCollar, orientAlongAxis } from '../free/bouquetLayout.js';
 
 function buildRadiantLegoLily(scale = 1.0) {
   const lily = new THREE.Group();
@@ -98,32 +99,27 @@ export function createKehribarKalpliZambaklarBouquet() {
   });
   root.add(wrapper.group);
 
-  for (let i = 0; i < 14; i += 1) {
-    const a = (i / 14) * Math.PI * 2;
-    const leaf = createLegoBrick({
-      size: [0.18, 0.62, 0.065], color: i % 2 === 0 ? '#1C6F42' : '#258250',
-      studs: [1, 1], studRadius: 0.032
-    });
-    leaf.position.set(Math.cos(a) * 0.96, 1.58, Math.sin(a) * 0.96);
-    leaf.rotation.set(Math.sin(a) * 0.42, -a + Math.PI / 2, -Math.cos(a) * 0.42);
-    registerBuildable(leaf, 0.32 + (i / 14) * 0.10);
-    root.add(leaf);
-  }
+  addLeafCollar(root, {
+    count: 14, radius: 0.84, y: 1.72,
+    primary: '#185A34', secondary: '#227244', accent: '#2E8B55'
+  });
 
   const specs = [
-    { p: [0.0, 2.62, -0.04], r: [0.08, 0.18, 0.0], sc: 1.02 },
-    { p: [0.54, 2.22, 0.72], r: [0.50, -0.24, -0.28], sc: 0.95 },
-    { p: [-0.58, 2.20, 0.68], r: [0.48, 0.24, 0.30], sc: 0.94 },
-    { p: [-0.98, 2.10, -0.06], r: [0.10, 0.44, 0.56], sc: 0.88 },
-    { p: [0.98, 2.12, -0.08], r: [0.10, -0.44, -0.56], sc: 0.88 },
-    { p: [-0.52, 2.18, -0.78], r: [-0.50, 0.20, 0.26], sc: 0.90 },
-    { p: [0.54, 2.20, -0.76], r: [-0.48, -0.20, -0.26], sc: 0.90 }
+    { p: [0.0, 2.62, -0.04], yaw: 0.18, sc: 1.02 },
+    { p: [0.50, 2.24, 0.64], yaw: -0.24, sc: 0.95 },
+    { p: [-0.52, 2.22, 0.62], yaw: 0.24, sc: 0.94 },
+    { p: [-0.82, 2.14, -0.06], yaw: 0.44, sc: 0.88 },
+    { p: [0.82, 2.16, -0.08], yaw: -0.44, sc: 0.88 },
+    { p: [-0.48, 2.20, -0.68], yaw: 0.20, sc: 0.90 },
+    { p: [0.50, 2.22, -0.66], yaw: -0.20, sc: 0.90 }
   ];
 
   specs.forEach((l, idx) => {
+    const headPos = new THREE.Vector3(...l.p);
+    const anchorPos = new THREE.Vector3(l.p[0] * 0.16, 0.40, l.p[2] * 0.16);
     const lily = buildRadiantLegoLily(l.sc);
-    lily.position.set(...l.p);
-    lily.rotation.set(...l.r);
+    lily.position.copy(headPos);
+    orientAlongAxis(lily, anchorPos, headPos, l.yaw);
     registerBuildable(lily, 0.46 + (idx / specs.length) * 0.46);
     root.add(lily);
   });
