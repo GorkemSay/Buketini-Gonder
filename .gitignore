@@ -41,3 +41,10 @@ DEPLOYMENT_PRIVATE_GUIDE.md
 *.db
 .local-db/
 coverage/
+
+# Internal planning & AI-agent notes (kept locally, not published)
+AGENTS.md
+CLAUDE.md
+HANDOFF_CONTEXT.md
+IMPLEMENTATION_PLAN.md
+.claude/
