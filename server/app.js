@@ -36,6 +36,7 @@ export function createApiApp({
   env = {},
   oauthFetch = null,
   paymentFetch = null,
+  turnstileFetch = null,
   extraRoutes = null
 } = {}) {
   const repository = repo || createRepository(db);
@@ -74,6 +75,7 @@ export function createApiApp({
           env,
           oauthFetch,
           paymentFetch,
+          turnstileFetch,
           session: sessionInfo?.session ?? null,
           user: sessionInfo?.user ?? null,
           url

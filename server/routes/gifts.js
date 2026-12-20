@@ -8,6 +8,7 @@ import {
 import { generateGiftSlug, hashSecret, sha256Hex, verifySecret } from '../security/crypto.js';
 import { getClientIp } from '../security/rateLimit.js';
 import { jsonResponse } from '../security/headers.js';
+import { extractTurnstileToken, stripTurnstileFields, verifyTurnstile } from '../security/turnstile.js';
 
 const MAX_BODY_BYTES = 64 * 1024;
 const SLUG_RE = /^[A-Za-z0-9_-]{8,64}$/;
@@ -81,7 +82,16 @@ export async function handleCreateGift(request, ctx) {
   const { data, errorResponse } = await readJsonBody(request);
   if (errorResponse) return errorResponse;
 
-  const parsed = createGiftSchema.safeParse(data);
+  const tsRes = await verifyTurnstile(request, {
+    env: ctx.env,
+    token: extractTurnstileToken(request, data),
+    expectedAction: 'create_gift',
+    clientIp: ip,
+    turnstileFetch: ctx.turnstileFetch || fetch
+  });
+  if (!tsRes.ok) return jsonResponse({ error: tsRes.error }, { status: tsRes.status });
+
+  const parsed = createGiftSchema.safeParse(stripTurnstileFields(data));
   if (!parsed.success) {
     return jsonResponse({ error: 'validation_failed', issues: parsed.error.issues }, { status: 400 });
   }
@@ -252,7 +262,16 @@ export async function handleCreateReport(request, ctx) {
   const { data, errorResponse } = await readJsonBody(request);
   if (errorResponse) return errorResponse;
 
-  const parsed = abuseReportSchema.safeParse(data);
+  const tsRes = await verifyTurnstile(request, {
+    env: ctx.env,
+    token: extractTurnstileToken(request, data),
+    expectedAction: 'report_gift',
+    clientIp: ip,
+    turnstileFetch: ctx.turnstileFetch || fetch
+  });
+  if (!tsRes.ok) return jsonResponse({ error: tsRes.error }, { status: tsRes.status });
+
+  const parsed = abuseReportSchema.safeParse(stripTurnstileFields(data));
   if (!parsed.success) {
     return jsonResponse({ error: 'validation_failed', issues: parsed.error.issues }, { status: 400 });
   }
