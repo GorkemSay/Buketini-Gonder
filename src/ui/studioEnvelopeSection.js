@@ -1,0 +1,179 @@
+import { t } from '../i18n/index.js';
+import { el } from './dom.js';
+
+function textField(labelText, value, { maxLength, placeholder, onInput, id }) {
+  return el(
+    'div',
+    { className: 'studio-field' },
+    el('label', { for: id, className: 'builder-label', text: labelText }),
+    el('input', {
+      id, type: 'text', className: 'builder-input',
+      maxlength: String(maxLength), value: value || '', placeholder: placeholder || '',
+      onInput: (e) => onInput(e.target.value)
+    })
+  );
+}
+
+export function createStudioEnvelopeSection({ draft, trayCount, onPatch, onMoodChange }) {
+  // Live mini wax-seal envelope preview
+  const previewDelivery = el('span', { className: 'mini-env-delivery', text: draft.envelope.deliveryTag });
+  const previewPostage = el('span', { className: 'mini-env-postage', text: draft.envelope.postageText || `${Math.max(1, trayCount)} Buket` });
+  const previewAddress = el('span', { className: 'font-serif-display mini-env-address', text: draft.envelope.addressedTo });
+  const previewSeal = el('span', { className: 'mini-env-seal', text: `♡ ${draft.envelope.sealLabel || 'Aç'}` });
+  const letterCountEl = el('span', {
+    className: 'builder-hint',
+    text: t('studio.charCount', { count: (draft.letter.paragraphsText || '').length, max: 4000 })
+  });
+
+  const envPreview = el(
+    'div',
+    { className: 'mini-envelope-preview' },
+    el('div', { className: 'mini-env-top' }, previewDelivery, previewPostage),
+    previewAddress,
+    previewSeal
+  );
+
+  const patchEnv = (key, val) => {
+    onPatch({ envelope: { [key]: val } });
+    if (key === 'deliveryTag') previewDelivery.textContent = val;
+    if (key === 'postageText') previewPostage.textContent = val.trim() || `${Math.max(1, trayCount)} Buket`;
+    if (key === 'addressedTo') previewAddress.textContent = val;
+    if (key === 'sealLabel') previewSeal.textContent = `♡ ${val || 'Aç'}`;
+  };
+
+  const lockDetails = el(
+    'div',
+    { className: 'studio-lock-fields', hidden: !draft.lock.enabled },
+    textField(t('studio.lockSecret'), draft.lock.secret, {
+      id: 'stLockSecret', maxLength: 32, placeholder: '1234',
+      onInput: (v) => onPatch({ lock: { secret: v } })
+    }),
+    textField(t('studio.lockHint'), draft.lock.hint, {
+      id: 'stLockHint', maxLength: 120,
+      onInput: (v) => onPatch({ lock: { hint: v } })
+    })
+  );
+
+  const lockCheckbox = el('input', {
+    id: 'stLockToggle',
+    type: 'checkbox',
+    checked: Boolean(draft.lock.enabled),
+    onChange: (e) => {
+      const enabled = e.target.checked;
+      lockDetails.hidden = !enabled;
+      onPatch({ lock: { enabled } });
+    }
+  });
+
+  const snowCheck = el('input', {
+    id: 'stDefaultSnow',
+    type: 'checkbox',
+    checked: Boolean(draft.atmosphere.defaultSnow),
+    onChange: (e) => onPatch({ atmosphere: { defaultSnow: e.target.checked } })
+  });
+
+  const chimesCheck = el('input', {
+    id: 'stDefaultChimes',
+    type: 'checkbox',
+    checked: Boolean(draft.atmosphere.defaultChimes),
+    onChange: (e) => onPatch({ atmosphere: { defaultChimes: e.target.checked } })
+  });
+
+  const moodButtons = ['morning', 'golden', 'starlight'].map((m) =>
+    el('button', {
+      type: 'button',
+      className: `choice-chip${draft.atmosphere.defaultMood === m ? ' is-active' : ''}`,
+      'aria-pressed': String(draft.atmosphere.defaultMood === m),
+      dataset: { mood: m },
+      text: t(`moods.${m}`),
+      onClick: () => {
+        for (const b of moodButtons) {
+          const active = b.dataset.mood === m;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        }
+        onPatch({ atmosphere: { defaultMood: m } });
+        onMoodChange?.(m);
+      }
+    })
+  );
+
+  const bodyArea = el('textarea', {
+    id: 'stLetterBody',
+    className: 'builder-input studio-textarea',
+    rows: '6',
+    maxlength: '4000',
+    value: draft.letter.paragraphsText || '',
+    onInput: (e) => {
+      const val = e.target.value;
+      letterCountEl.textContent = t('studio.charCount', { count: val.length, max: 4000 });
+      onPatch({ letter: { paragraphsText: val } });
+    }
+  });
+
+  return el(
+    'div',
+    { className: 'studio-sections' },
+    el('section', { className: 'studio-card glass-panel' },
+      el('h3', { className: 'studio-section-title', text: t('studio.envelopeHeading') }),
+      envPreview,
+      el('div', { className: 'studio-fields-grid' },
+        textField(t('studio.recipientName'), draft.envelope.recipientName, {
+          id: 'stRecipient', maxLength: 60, onInput: (v) => patchEnv('recipientName', v)
+        }),
+        textField(t('studio.addressedTo'), draft.envelope.addressedTo, {
+          id: 'stAddressedTo', maxLength: 80, onInput: (v) => patchEnv('addressedTo', v)
+        }),
+        textField(t('studio.deliveryTag'), draft.envelope.deliveryTag, {
+          id: 'stDeliveryTag', maxLength: 40, onInput: (v) => patchEnv('deliveryTag', v)
+        }),
+        textField(t('studio.postageText'), draft.envelope.postageText, {
+          id: 'stPostage', maxLength: 40, placeholder: `${Math.max(1, trayCount)} Buket`,
+          onInput: (v) => patchEnv('postageText', v)
+        }),
+        textField(t('studio.sealLabel'), draft.envelope.sealLabel, {
+          id: 'stSeal', maxLength: 16, onInput: (v) => patchEnv('sealLabel', v)
+        })
+      )
+    ),
+    el('section', { className: 'studio-card glass-panel' },
+      el('h3', { className: 'studio-section-title', text: t('studio.letterHeading') }),
+      el('div', { className: 'studio-fields-grid' },
+        textField(t('studio.letterDate'), draft.letter.dateLabel, {
+          id: 'stLetterDate', maxLength: 60, onInput: (v) => onPatch({ letter: { dateLabel: v } })
+        }),
+        textField(t('studio.letterGreeting'), draft.letter.greeting, {
+          id: 'stLetterGreeting', maxLength: 100, onInput: (v) => onPatch({ letter: { greeting: v } })
+        })
+      ),
+      el('div', { className: 'studio-field' },
+        el('div', { className: 'builder-section-head' },
+          el('label', { for: 'stLetterBody', className: 'builder-label', text: t('studio.letterBody') }),
+          letterCountEl
+        ),
+        bodyArea
+      ),
+      el('div', { className: 'studio-fields-grid' },
+        textField(t('studio.letterClosing'), draft.letter.closing, {
+          id: 'stLetterClosing', maxLength: 80, onInput: (v) => onPatch({ letter: { closing: v } })
+        }),
+        textField(t('studio.letterSignature'), draft.letter.signature, {
+          id: 'stLetterSignature', maxLength: 80, onInput: (v) => onPatch({ letter: { signature: v } })
+        })
+      )
+    ),
+    el('section', { className: 'studio-card glass-panel' },
+      el('h3', { className: 'studio-section-title', text: t('studio.atmosphereHeading') }),
+      el('div', { className: 'chip-row' }, ...moodButtons),
+      el('div', { className: 'studio-toggles-row' },
+        el('label', { for: 'stDefaultSnow', className: 'studio-check-label' }, snowCheck, el('span', { text: `❄ ${t('moods.snow')}` })),
+        el('label', { for: 'stDefaultChimes', className: 'studio-check-label' }, chimesCheck, el('span', { text: `♪ ${t('moods.chimes')}` }))
+      )
+    ),
+    el('section', { className: 'studio-card glass-panel' },
+      el('h3', { className: 'studio-section-title', text: t('studio.lockHeading') }),
+      el('label', { for: 'stLockToggle', className: 'studio-check-label' }, lockCheckbox, el('span', { text: t('studio.lockToggle') })),
+      lockDetails
+    )
+  );
+}

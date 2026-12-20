@@ -78,7 +78,11 @@ export function createCustomTrayItem(recipe, { title, personalNote } = {}) {
     title: (title || fallbackTitle).trim().slice(0, 80) || fallbackTitle,
     personalNote: (personalNote || 'Sana özel özenle seçtiğim LEGO çiçeklerden oluşuyor.').trim().slice(0, 800),
     secretPs: '',
-    pins: [],
+    pins: [
+      { id: 'pin-1', label: 'Taç Çiçek', text: 'Bu buketin kalbindeki en özel anlam.' },
+      { id: 'pin-2', label: 'Yan Detay', text: 'Özenle seçtiğim her renk senin için.' },
+      { id: 'pin-3', label: 'Küçük Not', text: 'Hiç solmayan güzel bir hatıra.' }
+    ],
     recipe: validRecipe
   });
 }
@@ -109,6 +113,20 @@ export function addToTray(item) {
   trayItems = [...trayItems, parsed.data];
   persistAndNotify();
   return { ok: true, count: trayItems.length };
+}
+
+export function updateTrayItem(index, patch) {
+  if (index < 0 || index >= trayItems.length || !patch || typeof patch !== 'object') {
+    return { ok: false, reason: 'invalid_index' };
+  }
+  const merged = { ...trayItems[index], ...patch };
+  const parsed = giftBouquetItemSchema.safeParse(merged);
+  if (!parsed.success) {
+    return { ok: false, reason: 'invalid_item', error: parsed.error };
+  }
+  trayItems = trayItems.map((item, i) => (i === index ? parsed.data : item));
+  persistAndNotify();
+  return { ok: true, item: parsed.data };
 }
 
 export function removeFromTray(index) {
