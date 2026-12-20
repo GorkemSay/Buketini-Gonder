@@ -184,18 +184,24 @@ export function createBouquetPreviewModal({ onAddBouquet, onOpenSupport } = {}) 
     dialog.showModal();
     teardownScene();
 
-    const [{ createConservatoryScene }, { loadCatalogBouquet }] = await Promise.all([
-      import('../three/sceneManager.js'),
-      import('../three/bouquets/index.js')
-    ]);
-    if (!dialog.open || activeBouquet?.id !== bouquet.id) return;
+    try {
+      const [{ createConservatoryScene }, { loadCatalogBouquet }] = await Promise.all([
+        import('../three/sceneManager.js'),
+        import('../three/bouquets/index.js')
+      ]);
+      if (!dialog.open || activeBouquet?.id !== bouquet.id) return;
 
-    activeScene = createConservatoryScene(stageEl, {
-      initialMood: bouquet.defaultMood,
-      onLoadingChange: (loading) => { loadingBadge.hidden = !loading; }
-    });
-    applyMood(bouquet.defaultMood);
-    await activeScene.loadBouquet(() => loadCatalogBouquet(bouquet.id));
+      activeScene = createConservatoryScene(stageEl, {
+        initialMood: bouquet.defaultMood,
+        onLoadingChange: (loading) => { loadingBadge.hidden = !loading; }
+      });
+      applyMood(bouquet.defaultMood);
+      await activeScene.loadBouquet(() => loadCatalogBouquet(bouquet.id));
+    } catch {
+      loadingBadge.hidden = true;
+      statusEl.textContent = t('stage.webglError');
+      statusEl.classList.add('is-error');
+    }
   }
 
   return {

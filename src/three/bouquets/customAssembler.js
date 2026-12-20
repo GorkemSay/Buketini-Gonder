@@ -3,10 +3,18 @@ import { customBouquetRecipeSchema } from '../../../shared/schemas.js';
 import { getFlowerById, getWrapById } from '../../../shared/catalog.js';
 import { registerBuildable } from '../legoMaterials.js';
 import { createFreeWrapper } from '../wrappers/index.js';
-import { createFreeFlower } from '../flowers/index.js';
-import { addFoliageRing, addLeafCollar } from './free/bouquetLayout.js';
+import { createFoliageSprig, createFreeFlower } from '../flowers/index.js';
+import { addLeafCollar } from './free/bouquetLayout.js';
 
 const GOLDEN_ANGLE = 2.399963229728653;
+const UP = new THREE.Vector3(0, 1, 0);
+
+function orientAlongAxis(obj, fromPos, toPos, twistRad = 0) {
+  const dir = toPos.clone().sub(fromPos).normalize();
+  const qAlign = new THREE.Quaternion().setFromUnitVectors(UP, dir);
+  const qTwist = new THREE.Quaternion().setFromAxisAngle(UP, twistRad);
+  obj.quaternion.copy(qAlign).multiply(qTwist);
+}
 
 const WIDE_BLOOM_SCALE = Object.freeze({
   'stargazer-lily': 0.80,
@@ -127,74 +135,77 @@ export function assembleCustomBouquet(recipe) {
   const group = new THREE.Group();
   const wrapper = createFreeWrapper(parsed.wrapId, {
     ribbonHex: parsed.ribbonHex,
-    baseR: 0.52, waistR: 0.39, topR: 1.76, yTop: 1.92, backFlare: 0.58, sheets: 20
+    baseR: 0.52, waistR: 0.39, topR: 1.74, yTop: 1.82, backFlare: 0.48, sheets: 20
   });
   group.add(wrapper.group);
 
-  addLeafCollar(group, { count: 14, radius: 0.94, y: 1.66 });
-  const foliagePlacements = [0, 1, 2, 3, 4].map((i) => {
+  addLeafCollar(group, { count: 14, radius: 0.84, y: 1.72 });
+  const tipRadius = parsed.foliageId === 'fern' ? 0.72 : 0.84;
+  for (let i = 0; i < 5; i += 1) {
     const a = (i / 5) * Math.PI * 2 + angleOffset * 0.25;
-    return {
-      pos: [Math.cos(a) * 0.88, 0.92, Math.sin(a) * 0.88],
-      rot: [Math.sin(a) * 0.34, -a, -Math.cos(a) * 0.40],
-      scale: 0.92,
-      order: 0.36 + i * 0.024
-    };
-  });
-  addFoliageRing(group, parsed.foliageId, foliagePlacements);
+    const basePos = new THREE.Vector3(Math.cos(a) * 0.22, 0.68, Math.sin(a) * 0.22);
+    const tipPos = new THREE.Vector3(Math.cos(a) * tipRadius, 1.94, Math.sin(a) * tipRadius);
+    const sprig = createFoliageSprig(parsed.foliageId, { scale: 0.88, length: basePos.distanceTo(tipPos) });
+    sprig.position.copy(basePos);
+    orientAlongAxis(sprig, basePos, tipPos, -a + Math.PI * 0.5);
+    registerBuildable(sprig, 0.36 + i * 0.024);
+    group.add(sprig);
+  }
 
   const mainQueue = interleaveStems(parsed.mainFlowers);
   const fillerQueue = interleaveStems(parsed.fillers);
   const placedMain = [];
   const placedFiller = [];
 
-  // Main flowers: Vogel golden-angle phyllotaxis dome
+  // Main flowers: Vogel golden-angle phyllotaxis dome with exact waist-converging stems
   for (let i = 0; i < mainQueue.length; i += 1) {
     const stem = mainQueue[i];
     const isCrown = i === 0;
     const t = mainQueue.length <= 1 ? 0 : i / (mainQueue.length - 1);
-    const radius = isCrown ? 0 : 0.34 + Math.sqrt(t) * 0.62;
+    const radius = isCrown ? 0 : 0.30 + Math.sqrt(t) * 0.56;
     const angle = angleOffset + i * GOLDEN_ANGLE;
     const x = Math.cos(angle) * radius;
     const z = Math.sin(angle) * radius;
-    const y = isCrown ? 2.34 : 2.30 - Math.pow(radius / 0.96, 1.35) * 0.44;
-    const tilt = radius * 0.48;
+    const y = isCrown ? 2.42 : 2.38 - Math.pow(radius / 0.86, 1.35) * 0.38;
     const baseScale = WIDE_BLOOM_SCALE[stem.flowerId] ?? 0.98;
     const scale = isCrown ? Math.min(1.06, baseScale * 1.06) : baseScale;
     const order = 0.48 + (i / Math.max(1, mainQueue.length)) * 0.34;
 
+    const headPos = new THREE.Vector3(x, y, z);
+    const anchorPos = new THREE.Vector3(x * 0.16, 0.28, z * 0.16);
     const flower = createFreeFlower(stem.flowerId, {
       variant: stem.variantId,
       scale,
-      stemLength: Math.max(1.4, y - 0.14)
+      stemLength: headPos.distanceTo(anchorPos)
     });
-    flower.position.set(x, y, z);
-    flower.rotation.set(Math.sin(angle) * tilt, -angle + (isCrown ? 0.12 : 0), -Math.cos(angle) * tilt);
+    flower.position.copy(headPos);
+    orientAlongAxis(flower, anchorPos, headPos, -angle + (isCrown ? 0.12 : 0));
     const ex = buildDeterministicExplode(flower.position, order, i);
     registerBuildable(flower, order, ex.offset, ex.rot);
     group.add(flower);
     placedMain.push({ pos: [x, y, z], stem });
   }
 
-  // Filler stems: interstitial outer/mid pockets
+  // Filler stems: interstitial outer/mid pockets with exact waist-converging stems
   for (let j = 0; j < fillerQueue.length; j += 1) {
     const stem = fillerQueue[j];
     const angle = angleOffset + Math.PI * 0.5 + j * GOLDEN_ANGLE;
     const frac = fillerQueue.length <= 1 ? 0.5 : j / (fillerQueue.length - 1);
-    const radius = 0.48 + (j % 2 === 0 ? 0.18 : 0.42) * (0.85 + frac * 0.15);
-    const x = Math.cos(angle) * Math.min(0.94, radius);
-    const z = Math.sin(angle) * Math.min(0.94, radius);
-    const y = 2.12 - (Math.hypot(x, z) / 0.96) * 0.16;
-    const tilt = Math.hypot(x, z) * 0.44;
+    const radius = Math.min(0.84, 0.42 + (j % 2 === 0 ? 0.16 : 0.38) * (0.85 + frac * 0.15));
+    const x = Math.cos(angle) * radius;
+    const z = Math.sin(angle) * radius;
+    const y = 2.18 - (Math.hypot(x, z) / 0.86) * 0.16;
     const order = 0.82 + (j / Math.max(1, fillerQueue.length)) * 0.10;
 
+    const headPos = new THREE.Vector3(x, y, z);
+    const anchorPos = new THREE.Vector3(x * 0.16, 0.30, z * 0.16);
     const flower = createFreeFlower(stem.flowerId, {
       variant: stem.variantId,
       scale: 0.92,
-      stemLength: Math.max(1.4, y - 0.16)
+      stemLength: headPos.distanceTo(anchorPos)
     });
-    flower.position.set(x, y, z);
-    flower.rotation.set(Math.sin(angle) * tilt, -angle, -Math.cos(angle) * tilt);
+    flower.position.copy(headPos);
+    orientAlongAxis(flower, anchorPos, headPos, -angle);
     const ex = buildDeterministicExplode(flower.position, order, mainQueue.length + j);
     registerBuildable(flower, order, ex.offset, ex.rot);
     group.add(flower);
