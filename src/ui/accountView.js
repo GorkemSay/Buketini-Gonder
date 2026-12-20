@@ -13,7 +13,7 @@ export function mountAccountView(container, { onNavigate, rootClassTarget } = {}
   let gifts = [];
   let loading = true;
   let activeShareSlug = '';
-  let authProviders = { google: false, apple: false };
+  let authProviders = { google: false };
   const statusEl = el('p', { className: 'builder-status account-status', role: 'status', 'aria-live': 'polite' });
   const shareModal = createShareModal({
     onOpenGift: (targetPath) => { if (activeShareSlug) onNavigate?.(targetPath || `/m/${activeShareSlug}`); }
@@ -158,7 +158,7 @@ export function mountAccountView(container, { onNavigate, rootClassTarget } = {}
     render();
     const [auth, pubCfg] = await Promise.all([refreshAuth(), loadPublicConfig()]);
     if (disposed) return;
-    authProviders = pubCfg?.authProviders || { google: false, apple: false };
+    authProviders = pubCfg?.authProviders || { google: false };
     if (auth.authenticated) {
       const res = await fetchMyGifts();
       if (disposed) return;

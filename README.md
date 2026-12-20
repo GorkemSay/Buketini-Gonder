@@ -36,7 +36,7 @@ Buketini Gönder ("send your bouquet") is a free web gift platform. Pick or desi
 - ✉️ **Gift studio.** Combine up to 4 bouquets in one gift and edit the envelope, an opening letter, a personal note per bouquet, a hidden secret note and up to 5 ✦ pins attached to the 3D flowers.
 - 🔒 **Optional PIN lock** with a hint, so only the intended person can open the gift.
 - 🔗 **Private sharing.** An unguessable link, a downloadable QR code, and an optional "surprise link" mode whose previews never mention a bouquet.
-- 👤 **Accounts (optional).** Sign in with Google or Apple to edit or delete sent gifts and see how often they were opened.
+- 👤 **Accounts (optional).** Sign in with Google to edit or delete sent gifts and see how often they were opened.
 
 **For the recipient**
 
@@ -157,13 +157,13 @@ Each 3D flower and each curated bouquet lives in its own small module, under `sr
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/api/health` | Health check |
-| `GET` | `/api/public-config` | Public settings (Turnstile site key, enabled sign-in providers) |
+| `GET` | `/api/public-config` | Public settings (Turnstile site key, whether Google sign-in is enabled) |
 | `POST` | `/api/gifts` | Create a gift (Turnstile protected) |
 | `GET` | `/api/gifts/:slug` | Open a gift. Locked gifts return only the envelope and hint. |
 | `POST` | `/api/gifts/:slug/unlock` | Unlock a PIN-protected gift (throttled) |
 | `PATCH` / `DELETE` | `/api/gifts/:slug` | Edit or delete a gift (owner only) |
 | `GET` | `/api/me/gifts`, `/api/me/gifts/:slug` | The signed-in user's gifts |
-| `GET` | `/api/auth/google`, `/api/auth/apple` | Start OAuth sign-in |
+| `GET` | `/api/auth/google` | Start Google sign-in |
 | `GET` | `/api/auth/me` · `POST /api/auth/logout` | Session info and sign-out |
 | `POST` | `/api/reports` | Report an abusive gift (Turnstile protected) |
 
@@ -188,7 +188,7 @@ To deploy your own copy:
 1. Create a D1 database and apply [`db/schema.sql`](db/schema.sql).
 2. Write a local, gitignored `wrangler.jsonc` that binds the database as `DB` and serves `dist/` as `ASSETS`. Optionally add a rate-limit binding named `API_RATE_LIMITER`.
 3. Add a small Worker entry that hands `/api/*` to `createApiApp({ db: env.DB, env })` from `server/app.js` and serves `/g/:slug` and `/m/:slug` through `createGiftHtmlResponse` from `server/seo/metaTags.js`.
-4. Set `APP_URL`, and add `SESSION_SECRET`, the Turnstile keys/hostnames and any OAuth credentials as secrets. See [docs/ENVIRONMENT_CONTRACT.md](docs/ENVIRONMENT_CONTRACT.md).
+4. Set `APP_URL`, and add `SESSION_SECRET`, the Turnstile keys/hostnames and (optionally) `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` as secrets. See [docs/ENVIRONMENT_CONTRACT.md](docs/ENVIRONMENT_CONTRACT.md).
 5. Run `npm run build`, then deploy with Wrangler.
 
 ## Contributing

@@ -1,7 +1,7 @@
 import { getOAuthStartUrl } from '../api/authClient.js';
 import { getLocale, t } from '../i18n/index.js';
 import { el } from './dom.js';
-import { createAppleLogo, createGoogleLogo } from './oauthIcons.js';
+import { createGoogleLogo } from './oauthIcons.js';
 
 function formatDateTr(iso) {
   if (!iso) return '';
@@ -15,7 +15,7 @@ function formatDateTr(iso) {
 
 export function createSignInCard({
   devMockAuthEnabled,
-  authProviders = { google: false, apple: false },
+  authProviders = { google: false },
   trayCount,
   apiOffline,
   onDevLogin,
@@ -23,8 +23,6 @@ export function createSignInCard({
   statusEl
 }) {
   const googleEnabled = Boolean(authProviders?.google);
-  const appleEnabled = Boolean(authProviders?.apple);
-  const noneConfigured = !googleEnabled && !appleEnabled;
 
   const googleBtn = googleEnabled
     ? el('a', { href: getOAuthStartUrl('google', '/hesabim'), className: 'account-oauth-btn account-oauth-google' },
@@ -32,20 +30,14 @@ export function createSignInCard({
     : el('button', { type: 'button', disabled: true, 'aria-disabled': 'true', className: 'account-oauth-btn account-oauth-google is-disabled' },
         createGoogleLogo(), el('span', { text: t('account.googleBtn') }));
 
-  const appleBtn = appleEnabled
-    ? el('a', { href: getOAuthStartUrl('apple', '/hesabim'), className: 'account-oauth-btn account-oauth-apple' },
-        createAppleLogo(), el('span', { text: t('account.appleBtn') }))
-    : el('button', { type: 'button', disabled: true, 'aria-disabled': 'true', className: 'account-oauth-btn account-oauth-apple is-disabled' },
-        createAppleLogo(), el('span', { text: t('account.appleBtn') }));
-
   return el(
     'section',
     { className: 'account-signin-card glass-panel' },
     el('h2', { className: 'font-serif-display account-section-title', text: t('account.signInHeading') }),
     el('p', { className: 'account-muted', text: t('account.signInBody') }),
     apiOffline ? el('p', { className: 'builder-status is-error', text: t('account.apiOfflineNote') }) : null,
-    el('div', { className: 'account-oauth-row' }, googleBtn, appleBtn),
-    noneConfigured && !apiOffline
+    el('div', { className: 'account-oauth-row' }, googleBtn),
+    !googleEnabled && !apiOffline
       ? el('p', { className: 'account-draft-note', text: t('account.oauthComingSoon') })
       : null,
     devMockAuthEnabled

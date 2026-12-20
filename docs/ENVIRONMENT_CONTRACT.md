@@ -16,10 +16,6 @@ This document defines the platform-agnostic runtime environment variables, HTTP 
 | `SESSION_SECRET` | Required for auth | **Required** (32+ random bytes) | HMAC-SHA256 signing key for `bk_session` and `bk_oauth_state` cookies. |
 | `GOOGLE_CLIENT_ID` | Optional | Required for Google login | Google OAuth 2.0 Client ID. |
 | `GOOGLE_CLIENT_SECRET` | Optional | Required for Google login | Google OAuth 2.0 Client Secret. |
-| `APPLE_CLIENT_ID` | Optional | Required for Apple login | Apple Services ID (`client_id`). |
-| `APPLE_TEAM_ID` | Optional | Required for Apple login | Apple Developer Team ID. |
-| `APPLE_KEY_ID` | Optional | Required for Apple login | Sign in with Apple Key ID. |
-| `APPLE_PRIVATE_KEY` | Optional | Required for Apple login | Sign in with Apple `.p8` private key (secret store only). |
 | `DEV_MOCK_AUTH` | `false` (`true` for local mock) | **Ignored / blocked** | Enables `POST /api/auth/dev-login` only when `NODE_ENV !== 'production'`. |
 | `TURNSTILE_SITE_KEY` | Optional | Required for bot widget | Public Turnstile widget site key. |
 | `TURNSTILE_SECRET_KEY` | Optional (skipped if empty) | **Required** (fails closed `503`) | Server-side Siteverify secret key. |
@@ -27,10 +23,9 @@ This document defines the platform-agnostic runtime environment variables, HTTP 
 
 ## 2. OAuth Callback URLs
 
-Register these exact redirect URIs with your OAuth providers:
+Register this exact redirect URI on your Google OAuth client (Google is the only sign-in provider):
 
 - **Google:** `https://<your-domain>/api/auth/callback/google`
-- **Apple (form_post):** `https://<your-domain>/api/auth/callback/apple`
 
 ## 3. Bot Protection (Turnstile) Contract
 

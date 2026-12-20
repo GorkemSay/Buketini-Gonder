@@ -38,7 +38,6 @@ function isTrustedOrigin(request, env, url) {
   return allowed.has(normalized);
 }
 
-const EXTERNAL_CALLBACK_RE = /^\/api\/auth\/callback\//;
 
 /**
  * Optional first-line gate using a platform rate-limit binding (for example the
@@ -108,15 +107,13 @@ export function createApiApp({
             shareOrigin: normalizeShareOrigin(env?.SHARE_ORIGIN || ''),
             turnstileSiteKey: String(env?.TURNSTILE_SITE_KEY || '').trim(),
             authProviders: {
-              google: Boolean(env?.GOOGLE_CLIENT_ID),
-              apple: Boolean(env?.APPLE_CLIENT_ID)
+              google: Boolean(env?.GOOGLE_CLIENT_ID)
             }
           });
         }
 
         const isMutating = method === 'POST' || method === 'PATCH' || method === 'DELETE';
-        const isExternalCallback = EXTERNAL_CALLBACK_RE.test(path);
-        if (isMutating && !isExternalCallback && request.headers.get('cookie') && !isTrustedOrigin(request, env, url)) {
+        if (isMutating && request.headers.get('cookie') && !isTrustedOrigin(request, env, url)) {
           return jsonResponse({ error: 'invalid_origin' }, { status: 403 });
         }
 
@@ -144,16 +141,14 @@ export function createApiApp({
           if (handled) return handled;
         }
 
-        if (path === '/api/auth/google' || path === '/api/auth/apple') {
+        if (path === '/api/auth/google') {
           if (method !== 'GET') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
-          return await handleAuthStart(request, path.split('/').pop(), ctx);
+          return await handleAuthStart(request, 'google', ctx);
         }
 
         const callbackMatch = path.match(/^\/api\/auth\/callback\/([^/]+)$/);
         if (callbackMatch) {
-          if (method !== 'GET' && method !== 'POST') {
-            return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
-          }
+          if (method !== 'GET') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
           return await handleAuthCallback(request, callbackMatch[1], ctx);
         }
 

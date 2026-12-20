@@ -288,7 +288,6 @@ export const en = {
     signInHeading: 'Sign In to Your Account',
     signInBody: 'Sign in to edit your sent gifts anytime and re-download QR codes.',
     googleBtn: 'Sign in with Google',
-    appleBtn: 'Sign in with Apple',
     devLoginBtn: 'Local Test Sign-In (Dev)',
     devLoginHint: 'Visible only on the local development server.',
     draftSafeNote: 'Your Studio draft and gift tray stay safely saved in your browser while signing in.',
@@ -308,6 +307,6 @@ export const en = {
     confirmDelete: 'Confirm Delete',
     deletedStatus: 'Gift permanently deleted.',
     apiOfflineNote: 'Local API server is currently unreachable. You can sign in once it is running.',
-    oauthComingSoon: 'Google and Apple sign-in are coming soon. You can use all free bouquets and Gift Studio without signing in.'
+    oauthComingSoon: 'Google sign-in is coming soon. You can use every bouquet and the Gift Studio without signing in.'
   }
 };

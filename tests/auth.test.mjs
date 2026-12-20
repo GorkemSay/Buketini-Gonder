@@ -20,33 +20,23 @@ function getCookiePair(res, name) {
   return null;
 }
 
-test('OAuth PKCE Google & Apple flows, signed cookies, logout, dev-login guard, and /api/me/gifts', async (t) => {
+test('OAuth PKCE Google flow, signed cookies, logout, dev-login guard, and /api/me/gifts', async (t) => {
   const capturedTokenCalls = [];
   const oauthFetch = async (url, init) => {
     const params = new URLSearchParams(init.body);
     capturedTokenCalls.push({ url, params });
-    if (url.includes('googleapis.com')) {
-      return new Response(JSON.stringify({
-        id_token: makeFakeJwt({
-          iss: 'https://accounts.google.com',
-          aud: 'dummy-google-client',
-          exp: Math.floor(Date.now() / 1000) + 3600,
-          sub: 'google-sub-123',
-          email: 'ada@example.com',
-          email_verified: true,
-          name: 'Ada Lovelace',
-          picture: 'https://example.com/ada.png'
-        })
-      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
-    }
+    assert.ok(url.includes('googleapis.com'));
+    const second = params.get('code') === 'gcode2';
     return new Response(JSON.stringify({
       id_token: makeFakeJwt({
-        iss: 'https://appleid.apple.com',
-        aud: 'dummy-apple-client',
+        iss: 'https://accounts.google.com',
+        aud: 'dummy-google-client',
         exp: Math.floor(Date.now() / 1000) + 3600,
-        sub: 'apple-sub-456',
-        email: 'appleuser@example.com',
-        email_verified: true
+        sub: second ? 'google-sub-456' : 'google-sub-123',
+        email: second ? 'ece@example.com' : 'ada@example.com',
+        email_verified: true,
+        name: second ? 'Ece Yılmaz' : 'Ada Lovelace',
+        picture: 'https://example.com/ada.png'
       })
     }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   };
@@ -60,7 +50,6 @@ test('OAuth PKCE Google & Apple flows, signed cookies, logout, dev-login guard, 
       SESSION_SECRET: TEST_SECRET,
       GOOGLE_CLIENT_ID: 'dummy-google-client',
       GOOGLE_CLIENT_SECRET: 'dummy-google-val',
-      APPLE_CLIENT_ID: 'dummy-apple-client',
       DEV_MOCK_AUTH: 'false'
     }
   });
@@ -135,29 +124,22 @@ test('OAuth PKCE Google & Apple flows, signed cookies, logout, dev-login guard, 
   assert.equal(gifts[0].recipientName, 'Deniz');
   assert.equal(gifts[0].bouquetCount, 1);
 
-  // 6. Apple OAuth form_post callback
-  const aStart = await req('/api/auth/apple?returnTo=/studyo');
-  assert.equal(aStart.status, 302);
-  const aLoc = new URL(aStart.headers.get('location'));
-  assert.equal(aLoc.origin, 'https://appleid.apple.com');
-  assert.equal(aLoc.searchParams.get('response_mode'), 'form_post');
-  const aStateCookie = getCookiePair(aStart, 'bk_oauth_state');
-  const form = new URLSearchParams({
-    code: 'acode1',
-    state: aLoc.searchParams.get('state'),
-    user: JSON.stringify({ name: { firstName: 'Ece', lastName: 'Yılmaz' }, email: 'appleuser@example.com' })
+  // 6. A second Google account gets its own session; Apple sign-in no longer exists
+  const bStart = await req('/api/auth/google?returnTo=/studyo');
+  const bLoc = new URL(bStart.headers.get('location'));
+  const bStateCookie = getCookiePair(bStart, 'bk_oauth_state');
+  const bCb = await req(`/api/auth/callback/google?code=gcode2&state=${encodeURIComponent(bLoc.searchParams.get('state'))}`, {
+    headers: { cookie: bStateCookie.pair }
   });
-  const aCb = await req('/api/auth/callback/apple', {
-    method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: aStateCookie.pair },
-    body: form.toString()
-  });
-  assert.equal(aCb.status, 302);
-  assert.equal(aCb.headers.get('location'), '/studyo');
-  const appleSession = getCookiePair(aCb, 'bk_session');
-  const aMe = await (await req('/api/auth/me', { headers: { cookie: appleSession.pair } })).json();
-  assert.equal(aMe.authenticated, true);
-  assert.equal(aMe.user.displayName, 'Ece Yılmaz');
+  assert.equal(bCb.status, 302);
+  assert.equal(bCb.headers.get('location'), '/studyo');
+  const otherSession = getCookiePair(bCb, 'bk_session');
+  const bMe = await (await req('/api/auth/me', { headers: { cookie: otherSession.pair } })).json();
+  assert.equal(bMe.authenticated, true);
+  assert.equal(bMe.user.displayName, 'Ece Yılmaz');
+  assert.equal((await req('/api/auth/apple')).status, 404);
+  assert.equal((await req('/api/auth/callback/apple?code=x&state=y')).status, 404);
+  assert.equal((await req('/api/auth/callback/google', { method: 'POST' })).status, 405);
 
   // 6b. Owner-only GET /api/me/gifts/:slug returns locked gift without incrementing openCount
   const lockedGiftRes = await req('/api/gifts', {
@@ -175,7 +157,7 @@ test('OAuth PKCE Google & Apple flows, signed cookies, logout, dev-login guard, 
   assert.equal(lockedGiftRes.status, 201);
   const { slug: lockedSlug } = await lockedGiftRes.json();
   assert.equal((await req(`/api/me/gifts/${lockedSlug}`)).status, 401);
-  assert.equal((await req(`/api/me/gifts/${lockedSlug}`, { headers: { cookie: appleSession.pair } })).status, 403);
+  assert.equal((await req(`/api/me/gifts/${lockedSlug}`, { headers: { cookie: otherSession.pair } })).status, 403);
   const ownerEditRes = await req(`/api/me/gifts/${lockedSlug}`, { headers: { cookie: sessionCookie.pair } });
   assert.equal(ownerEditRes.status, 200);
   const ownerEditData = await ownerEditRes.json();

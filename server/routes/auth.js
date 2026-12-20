@@ -13,8 +13,7 @@ const SESSION_COOKIE_NAME = 'bk_session';
 const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 const OAUTH_STATE_MAX_AGE_SECONDS = 600;
 const TOKEN_ENDPOINTS = Object.freeze({
-  google: 'https://oauth2.googleapis.com/token',
-  apple: 'https://appleid.apple.com/auth/token'
+  google: 'https://oauth2.googleapis.com/token'
 });
 
 const getSessionSecret = (env) => (typeof env?.SESSION_SECRET === 'string' && env.SESSION_SECRET.trim() ? env.SESSION_SECRET : null);
@@ -22,9 +21,6 @@ const getSessionSecret = (env) => (typeof env?.SESSION_SECRET === 'string' && en
 function getProviderConfig(provider, env = {}) {
   if (provider === 'google' && env.GOOGLE_CLIENT_ID) {
     return { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET || '' };
-  }
-  if (provider === 'apple' && env.APPLE_CLIENT_ID) {
-    return { clientId: env.APPLE_CLIENT_ID, clientSecret: env.APPLE_CLIENT_SECRET || '' };
   }
   return null;
 }
@@ -63,27 +59,16 @@ async function createSessionCookieForUser(userId, request, ctx) {
   });
 }
 
-async function readCallbackParams(request, url) {
-  if (request.method.toUpperCase() !== 'POST') {
-    return {
-      code: url.searchParams.get('code') || '',
-      state: url.searchParams.get('state') || '',
-      error: url.searchParams.get('error') || '',
-      userJson: ''
-    };
-  }
-  if (!(request.headers.get('content-type') || '').toLowerCase().includes('application/x-www-form-urlencoded')) {
-    return { code: '', state: '', error: 'invalid_content_type', userJson: '' };
-  }
-  const { text, tooLarge } = await readLimitedText(request, 16 * 1024);
-  if (tooLarge) return { code: '', state: '', error: 'payload_too_large', userJson: '' };
-  const form = new URLSearchParams(text);
-  return { code: form.get('code') || '', state: form.get('state') || '', error: form.get('error') || '', userJson: form.get('user') || '' };
+function readCallbackParams(url) {
+  return {
+    code: url.searchParams.get('code') || '',
+    state: url.searchParams.get('state') || '',
+    error: url.searchParams.get('error') || ''
+  };
 }
 
 const VALID_ISSUERS = Object.freeze({
-  google: new Set(['https://accounts.google.com', 'accounts.google.com']),
-  apple: new Set(['https://appleid.apple.com'])
+  google: new Set(['https://accounts.google.com', 'accounts.google.com'])
 });
 
 function validateIdTokenClaims(provider, claims, expectedClientId) {
@@ -100,21 +85,13 @@ function validateIdTokenClaims(provider, claims, expectedClientId) {
   return true;
 }
 
-function extractIdentity(provider, tokenData, appleUserJson, expectedClientId) {
+function extractIdentity(provider, tokenData, expectedClientId) {
   const claims = decodeJwtPayload(tokenData?.id_token);
   if (!validateIdTokenClaims(provider, claims, expectedClientId)) return null;
   const providerAccountId = typeof claims.sub === 'string' && claims.sub ? claims.sub : '';
-  let email = typeof claims.email === 'string' ? claims.email : null;
+  const email = typeof claims.email === 'string' ? claims.email : null;
   const emailVerified = claims.email_verified === true || claims.email_verified === 'true';
-  let displayName = typeof claims.name === 'string' ? claims.name : '';
-  if (provider === 'apple' && appleUserJson) {
-    try {
-      const parsed = JSON.parse(appleUserJson);
-      if (!email && typeof parsed?.email === 'string') email = parsed.email;
-      const fullName = [parsed?.name?.firstName, parsed?.name?.lastName].filter(Boolean).join(' ').trim();
-      if (!displayName && fullName) displayName = fullName;
-    } catch { /* ignore malformed optional Apple user payload */ }
-  }
+  const displayName = typeof claims.name === 'string' ? claims.name : '';
   return {
     providerAccountId,
     email,
@@ -138,7 +115,7 @@ export async function handleAuthStart(request, provider, ctx) {
   const signedState = await signValue(encodeBase64UrlJson({ provider, state, codeVerifier, returnTo }), secret);
   const secure = shouldUseSecureCookies(request, ctx.env);
   const stateCookie = buildCookieHeader(OAUTH_STATE_COOKIE_NAME, signedState, {
-    maxAge: OAUTH_STATE_MAX_AGE_SECONDS, httpOnly: true, secure, sameSite: provider === 'apple' && secure ? 'None' : 'Lax', path: '/api/auth'
+    maxAge: OAUTH_STATE_MAX_AGE_SECONDS, httpOnly: true, secure, sameSite: 'Lax', path: '/api/auth'
   });
   return redirectResponse(buildProviderAuthUrl(provider, { clientId: config.clientId, redirectUri, state, codeChallenge }), [stateCookie]);
 }
@@ -150,9 +127,8 @@ export async function handleAuthCallback(request, provider, ctx) {
   const config = getProviderConfig(provider, ctx.env);
   if (!config) return jsonResponse({ error: 'oauth_provider_not_configured' }, { status: 503 });
 
-  const secure = shouldUseSecureCookies(request, ctx.env);
-  const clearedState = clearCookie(OAUTH_STATE_COOKIE_NAME, request, ctx.env, '/api/auth', provider === 'apple' && secure ? 'None' : 'Lax');
-  const params = await readCallbackParams(request, ctx.url);
+  const clearedState = clearCookie(OAUTH_STATE_COOKIE_NAME, request, ctx.env, '/api/auth', 'Lax');
+  const params = readCallbackParams(ctx.url);
   if (params.error) return jsonResponse({ error: 'oauth_denied' }, { status: 400, headers: { 'Set-Cookie': clearedState } });
 
   const cookies = parseCookies(request.headers.get('cookie'));
@@ -177,7 +153,7 @@ export async function handleAuthCallback(request, provider, ctx) {
   });
   if (!tokenRes.ok) return jsonResponse({ error: 'oauth_token_exchange_failed' }, { status: 502, headers: { 'Set-Cookie': clearedState } });
 
-  const identity = extractIdentity(provider, await tokenRes.json(), params.userJson, config.clientId);
+  const identity = extractIdentity(provider, await tokenRes.json(), config.clientId);
   if (!identity || !identity.providerAccountId) return jsonResponse({ error: 'oauth_identity_missing' }, { status: 502, headers: { 'Set-Cookie': clearedState } });
 
   const { user } = await ctx.repo.findOrCreateOAuthUser({ provider, ...identity });

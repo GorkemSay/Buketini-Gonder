@@ -7,7 +7,7 @@ import { bytesToBase64Url, randomTokenBase64Url, timingSafeEqualHex } from './cr
 const ENCODER = new TextEncoder();
 const DECODER = new TextDecoder();
 
-export const OAUTH_PROVIDERS = Object.freeze(['google', 'apple']);
+export const OAUTH_PROVIDERS = Object.freeze(['google']);
 export const OAUTH_STATE_COOKIE_NAME = 'bk_oauth_state';
 
 function bytesToHex(bytes) {
@@ -141,19 +141,6 @@ export function buildProviderAuthUrl(provider, { clientId, redirectUri, state, c
       prompt: 'select_account'
     });
     return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
-  }
-  if (provider === 'apple') {
-    const params = new URLSearchParams({
-      client_id: clientId,
-      redirect_uri: redirectUri,
-      response_type: 'code',
-      response_mode: 'form_post',
-      scope: 'name email',
-      state,
-      code_challenge: codeChallenge,
-      code_challenge_method: 'S256'
-    });
-    return `https://appleid.apple.com/auth/authorize?${params.toString()}`;
   }
   throw new Error(`Unsupported OAuth provider: ${provider}`);
 }

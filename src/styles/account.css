@@ -87,17 +87,6 @@
   box-shadow: 0 6px 16px rgba(47, 36, 29, 0.12);
 }
 
-.account-oauth-apple {
-  background: #1d1a18;
-  color: #fffaf5;
-  border: 1px solid rgba(29, 26, 24, 0.9);
-  box-shadow: 0 4px 12px rgba(29, 26, 24, 0.18);
-}
-
-.account-oauth-apple:hover {
-  background: #2b2623;
-  box-shadow: 0 6px 16px rgba(29, 26, 24, 0.24);
-}
 
 .oauth-provider-icon {
   width: 18px;

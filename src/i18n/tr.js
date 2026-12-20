@@ -288,7 +288,6 @@ export const tr = {
     signInHeading: 'Hesabına Giriş Yap',
     signInBody: 'Gönderdiğin hediyeleri dilediğin zaman düzenlemek ve QR kodlarını yeniden indirmek için giriş yap.',
     googleBtn: 'Google ile Giriş Yap',
-    appleBtn: 'Apple ile Giriş Yap',
     devLoginBtn: 'Yerel Test Girişi (Geliştirme)',
     devLoginHint: 'Yalnızca yerel geliştirme sunucusunda görünür.',
     draftSafeNote: 'Giriş yaparken Stüdyodaki taslağın ve hediye sepetin tarayıcında güvende kalır.',
@@ -308,6 +307,6 @@ export const tr = {
     confirmDelete: 'Silmeyi Onayla',
     deletedStatus: 'Hediye kalıcı olarak silindi.',
     apiOfflineNote: 'Yerel API sunucusuna şu an ulaşılamıyor. Sunucu çalıştığında giriş yapabilirsin.',
-    oauthComingSoon: 'Google ve Apple ile giriş yakında aktif olacak. Tüm ücretsiz buketleri ve Hediye Stüdyosunu giriş yapmadan kullanabilirsin.'
+    oauthComingSoon: 'Google ile giriş yakında aktif olacak. Tüm buketleri ve Hediye Stüdyosunu giriş yapmadan kullanabilirsin.'
   }
 };
