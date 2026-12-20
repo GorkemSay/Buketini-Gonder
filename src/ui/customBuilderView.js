@@ -93,7 +93,7 @@ export function mountCustomBuilderView(container, { rootClassTarget = null, onNa
       initialMood: activeMood,
       onLoadingChange: (loading) => { loadingBadge.hidden = !loading; }
     });
-    scene.loadBouquet(() => import('../three/bouquets/customAssembler.js').then((m) => m.assembleCustomBouquet(recipe)));
+    scene.loadBouquet(() => import('../three/bouquets/customAssembler.js').then((m) => m.assembleCustomBouquet(recipe, { allowEmptyPreview: true })));
   })();
 
   function applyMoodClass(mood) {
@@ -162,7 +162,7 @@ export function mountCustomBuilderView(container, { rootClassTarget = null, onNa
   function schedulePreviewLoad(nextRecipe) {
     if (buildTimer) clearTimeout(buildTimer);
     buildTimer = setTimeout(() => {
-      scene?.loadBouquet(() => import('../three/bouquets/customAssembler.js').then((m) => m.assembleCustomBouquet(nextRecipe)));
+      scene?.loadBouquet(() => import('../three/bouquets/customAssembler.js').then((m) => m.assembleCustomBouquet(nextRecipe, { allowEmptyPreview: true })));
     }, 60);
   }
 
@@ -171,7 +171,7 @@ export function mountCustomBuilderView(container, { rootClassTarget = null, onNa
       recipe = next;
       statusMessage = '';
       const check = customBouquetRecipeSchema.safeParse(recipe);
-      if (check.success) schedulePreviewLoad(check.data);
+      schedulePreviewLoad(recipe);
       syncUI(check.success);
     },
     onTitleChange: (val) => { customTitle = val; statusMessage = ''; },
@@ -188,7 +188,7 @@ export function mountCustomBuilderView(container, { rootClassTarget = null, onNa
       customTitle = '';
       statusMessage = '';
       schedulePreviewLoad(recipe);
-      syncUI(true);
+      syncUI();
     }
   });
 
@@ -198,7 +198,7 @@ export function mountCustomBuilderView(container, { rootClassTarget = null, onNa
   }
 
   const unsubTray = onTrayChange(() => syncUI());
-  syncUI(true);
+  syncUI();
   schedulePreviewLoad(recipe);
 
   function dispose() {

@@ -78,7 +78,7 @@ test('hosted checkout, signed webhooks (Lemon Squeezy, Paddle, iyzico), idempote
   });
   assert.equal(chkRes.status, 201);
   const chk = await chkRes.json();
-  assert.equal(chk.amountMinor, 699);
+  assert.equal(chk.amountMinor, 199);
   assert.equal(chk.currency, 'USD');
   assert.equal(chk.checkoutUrl, 'https://checkout.lemonsqueezy.com/buy/test');
 
@@ -95,7 +95,7 @@ test('hosted checkout, signed webhooks (Lemon Squeezy, Paddle, iyzico), idempote
   // 3. Lemon Squeezy signed webhook + replay idempotency
   const lsPayload = JSON.stringify({
     meta: { event_name: 'order_created', custom_data: { user_id: buyer.user.id, bouquet_id: 'kristal-ay-niluferi' } },
-    data: { id: 'ord_1001', attributes: { status: 'paid', total: 699, currency: 'USD', order_number: 1001 } }
+    data: { id: 'ord_1001', attributes: { status: 'paid', total: 199, currency: 'USD', order_number: 1001 } }
   });
   assert.equal((await api('/api/payments/webhook', { method: 'POST', rawBody: lsPayload })).status, 401);
   const lsSig = await hmacSha256Hex(lsPayload, 'dummy-webhook-secret-val');
@@ -129,7 +129,7 @@ test('hosted checkout, signed webhooks (Lemon Squeezy, Paddle, iyzico), idempote
       id: 'txn_1',
       status: 'completed',
       custom_data: { user_id: buyer.user.id, bouquet_id: 'altin-safak-kiraz-cicegi' },
-      details: { totals: { total: '799', currency_code: 'USD' } }
+      details: { totals: { total: '249', currency_code: 'USD' } }
     }
   });
   const staleTs = Math.floor(Date.now() / 1000) - 900;
@@ -148,7 +148,7 @@ test('hosted checkout, signed webhooks (Lemon Squeezy, Paddle, iyzico), idempote
     paymentId: 'iyz_pay_77',
     paymentConversationId: `${buyer.user.id}:isiltili-gece-laleleri:nonce1`,
     status: 'SUCCESS',
-    paidPrice: '149.00',
+    paidPrice: '19.00',
     currency: 'TRY'
   };
   const iyzRaw = JSON.stringify(iyzPayloadObj);

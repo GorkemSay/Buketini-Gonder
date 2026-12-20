@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { customBouquetRecipeSchema } from '../../../shared/schemas.js';
-import { getFlowerById, getWrapById } from '../../../shared/catalog.js';
+import { FREE_FOLIAGE_IDS, FREE_WRAP_IDS, getFlowerById, getWrapById } from '../../../shared/catalog.js';
 import { registerBuildable } from '../legoMaterials.js';
 import { createFreeWrapper } from '../wrappers/index.js';
 import { createFoliageSprig, createFreeFlower } from '../flowers/index.js';
@@ -123,12 +123,35 @@ export function extractCustomSwatches(recipe) {
   return colors.slice(0, 5);
 }
 
+function normalizePreviewRecipe(recipe) {
+  const safeList = (arr) =>
+    Array.isArray(arr)
+      ? arr.filter((e) => e && typeof e.flowerId === 'string' && getFlowerById(e.flowerId)?.tier === 'free' && Number(e.count) > 0)
+        .map((e) => ({ flowerId: e.flowerId, variantId: e.variantId, count: Math.min(15, Math.floor(Number(e.count))) }))
+      : [];
+  const wrapId = FREE_WRAP_IDS.includes(recipe?.wrapId) ? recipe.wrapId : 'blush-tissue';
+  const foliageId = FREE_FOLIAGE_IDS.includes(recipe?.foliageId) ? recipe.foliageId : 'eucalyptus';
+  const ribbonHex = typeof recipe?.ribbonHex === 'string' && /^#[0-9a-fA-F]{6}$/.test(recipe.ribbonHex)
+    ? recipe.ribbonHex
+    : '#bf6350';
+  return {
+    mainFlowers: safeList(recipe?.mainFlowers),
+    fillers: safeList(recipe?.fillers),
+    foliageId,
+    wrapId,
+    ribbonHex
+  };
+}
+
 /**
  * Deterministically assembles a validated free custom bouquet recipe into a lush,
  * zero-clipping 360° LEGO bouquet with auto-generated 3D pin anchors.
+ * When allowEmptyPreview is true, 0 stems renders ONLY the empty wrapper + ribbon bow.
  */
-export function assembleCustomBouquet(recipe) {
-  const parsed = customBouquetRecipeSchema.parse(recipe);
+export function assembleCustomBouquet(recipe, { allowEmptyPreview = false } = {}) {
+  const parsed = allowEmptyPreview
+    ? normalizePreviewRecipe(recipe)
+    : customBouquetRecipeSchema.parse(recipe);
   const seed = hashRecipe(parsed);
   const angleOffset = ((seed % 360) * Math.PI) / 180;
 
@@ -138,6 +161,22 @@ export function assembleCustomBouquet(recipe) {
     baseR: 0.52, waistR: 0.39, topR: 1.74, yTop: 1.82, backFlare: 0.48, sheets: 20
   });
   group.add(wrapper.group);
+
+  const mainQueue = interleaveStems(parsed.mainFlowers);
+  const fillerQueue = interleaveStems(parsed.fillers);
+  if (allowEmptyPreview && mainQueue.length + fillerQueue.length === 0) {
+    const wrapDef = getWrapById(parsed.wrapId);
+    return {
+      group,
+      lights: [],
+      pins: [],
+      meta: {
+        pieceCount: 0,
+        swatches: [wrapDef?.hex, parsed.ribbonHex].filter(Boolean),
+        totalStems: 0
+      }
+    };
+  }
 
   addLeafCollar(group, { count: 14, radius: 0.84, y: 1.72 });
   const tipRadius = parsed.foliageId === 'fern' ? 0.72 : 0.84;
@@ -152,8 +191,6 @@ export function assembleCustomBouquet(recipe) {
     group.add(sprig);
   }
 
-  const mainQueue = interleaveStems(parsed.mainFlowers);
-  const fillerQueue = interleaveStems(parsed.fillers);
   const placedMain = [];
   const placedFiller = [];
 
@@ -236,8 +273,8 @@ export function assembleCustomBouquet(recipe) {
     lights: [],
     pins,
     meta: {
-      pieceCount: estimateCustomPieceCount(parsed),
-      swatches: extractCustomSwatches(parsed),
+      pieceCount: allowEmptyPreview ? 0 : estimateCustomPieceCount(parsed),
+      swatches: allowEmptyPreview ? [] : extractCustomSwatches(parsed),
       totalStems: mainQueue.length + fillerQueue.length
     }
   };

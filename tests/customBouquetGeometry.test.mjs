@@ -50,6 +50,16 @@ const TEST_RECIPES = [
   }
 ];
 
+test('Empty custom bouquet preview renders only the empty wrapper with zero flowers/stems', () => {
+  const empty = assembleCustomBouquet(
+    { mainFlowers: [], fillers: [], foliageId: 'eucalyptus', wrapId: 'blush-tissue', ribbonHex: '#bf6350' },
+    { allowEmptyPreview: true }
+  );
+  assert.equal(empty.group.children.length, 1);
+  assert.equal(empty.meta.totalStems, 0);
+  assert.equal(empty.pins.length, 0);
+});
+
 test('Custom bouquet stems and foliage stay strictly inside wrapping paper cone', () => {
   const v = new THREE.Vector3();
 

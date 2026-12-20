@@ -5,13 +5,8 @@ const STORAGE_KEY = 'buketini_gift_tray_v1';
 const subscribers = new Set();
 
 export const DEFAULT_CUSTOM_RECIPE = Object.freeze({
-  mainFlowers: Object.freeze([
-    Object.freeze({ flowerId: 'rose', variantId: 'blush', count: 3 }),
-    Object.freeze({ flowerId: 'tulip', variantId: 'pastel-pink', count: 3 })
-  ]),
-  fillers: Object.freeze([
-    Object.freeze({ flowerId: 'babys-breath', variantId: 'snow', count: 2 })
-  ]),
+  mainFlowers: Object.freeze([]),
+  fillers: Object.freeze([]),
   foliageId: 'eucalyptus',
   wrapId: 'blush-tissue',
   ribbonHex: '#bf6350'

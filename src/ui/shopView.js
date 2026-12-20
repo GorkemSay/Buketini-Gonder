@@ -32,8 +32,7 @@ function normalizeFilter(key) {
   return SHOP_FILTERS.some((f) => f.key === key) ? key : 'all';
 }
 
-export function mountShopView(container, { initialFilter = 'all', query = {}, onNavigate, rootClassTarget } = {}) {
-  let activeFilter = normalizeFilter(initialFilter);
+export function mountShopView(container, { query = {}, onNavigate, rootClassTarget } = {}) {
   let statusText = '';
 
   if (rootClassTarget) {
@@ -41,8 +40,7 @@ export function mountShopView(container, { initialFilter = 'all', query = {}, on
     rootClassTarget.classList.add('mode-golden');
   }
 
-  const filterBar = el('div', { className: 'chip-row shop-filter-bar', role: 'group', 'aria-label': t('shop.title') });
-  const supportNote = el('p', { className: 'shop-support-note', hidden: true, text: t('shop.supportNote') });
+  const supportNote = el('p', { className: 'shop-support-note', text: t('shop.supportNote') });
   const statusEl = el('p', { className: 'builder-status shop-status', role: 'status', 'aria-live': 'polite' });
   const gridEl = el('div', { className: 'shop-grid' });
 
@@ -120,17 +118,13 @@ export function mountShopView(container, { initialFilter = 'all', query = {}, on
             : isPremium
               ? `✦ ${t('shop.supportPrice', { price: bouquet.priceTry })}`
               : t('tiers.free')
-        }),
-        el('span', { className: 'shop-short-tag', text: bouquet.shortTagTr })
+        })
       ),
       el('div', { className: 'swatch-row' },
         ...bouquet.swatches.map((hex) => el('span', { className: 'shop-swatch', style: `background:${hex}`, 'aria-hidden': 'true' }))
       ),
       el('h3', { className: 'font-serif-display shop-card-title', text: bouquet.nameTr }),
       el('p', { className: 'shop-card-botanical', text: bouquet.botanicalName }),
-      el('div', { className: 'meaning-chips' },
-        ...bouquet.meaningsTr.map((m) => el('span', { className: 'meaning-chip', text: m }))
-      ),
       el('p', { className: 'shop-card-meta', text: `${bouquet.wrapLabelTr} · ${bouquet.pieceCount} parça` }),
       el('div', { className: 'shop-card-actions' }, previewBtn, primaryBtn)
     );
@@ -138,24 +132,8 @@ export function mountShopView(container, { initialFilter = 'all', query = {}, on
 
   function render() {
     const trayFull = getTray().length >= CUSTOM_BUILDER_LIMITS.maxBouquetsPerGift;
-    clearAndAppend(filterBar, ...SHOP_FILTERS.map((f) =>
-      el('button', {
-        type: 'button',
-        className: `choice-chip${activeFilter === f.key ? ' is-active' : ''}`,
-        'aria-pressed': String(activeFilter === f.key),
-        text: t(f.labelKey),
-        onClick: () => {
-          activeFilter = f.key;
-          statusText = '';
-          render();
-        }
-      })
-    ));
-    supportNote.hidden = activeFilter !== 'support';
     statusEl.textContent = statusText || (trayFull ? t('builder.trayFull') : '');
-
-    const list = filterShopBouquets(activeFilter);
-    clearAndAppend(gridEl, ...list.map((b) => renderCard(b, trayFull)), builderInvite);
+    clearAndAppend(gridEl, ...CURATED_BOUQUETS.map((b) => renderCard(b, trayFull)), builderInvite);
   }
 
   const page = el(
@@ -164,7 +142,6 @@ export function mountShopView(container, { initialFilter = 'all', query = {}, on
     el('header', { className: 'shop-header' },
       el('h1', { className: 'font-serif-display shop-title', text: t('shop.title') }),
       el('p', { className: 'shop-subtitle', text: t('shop.subtitle') }),
-      filterBar,
       supportNote,
       statusEl
     ),

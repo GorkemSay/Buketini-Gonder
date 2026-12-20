@@ -142,7 +142,7 @@ export const CURATED_BOUQUETS = Object.freeze([
       { id: 'pin-2', label: 'Işıltılı Fiyonk', text: 'Koleksiyon serisine özel imza dokunuş.' },
       { id: 'pin-3', label: 'Gece Yaprağı', text: 'Ücretsiz tasarlayıcıda bulunmayan özel kristal doku.' }
     ],
-    priceTry: 149, priceUsdCents: 499,
+    priceTry: 19, priceUsdCents: 99,
     exclusiveFeatures: ['amber-led-hearts', 'obsidian-velvet-wrap', 'luminous-satin-bow', 'bloom-shader']
   },
   {
@@ -160,7 +160,7 @@ export const CURATED_BOUQUETS = Object.freeze([
       { id: 'pin-2', label: 'Fuşya Taç Yaprak', text: 'Yalnızca özel edisyonda yer alan yarı saydam malzeme.' },
       { id: 'pin-3', label: 'Obsidiyen Kaide', text: 'Her bakışta zamansız bir sahne.' }
     ],
-    priceTry: 169, priceUsdCents: 599,
+    priceTry: 29, priceUsdCents: 149,
     exclusiveFeatures: ['micro-brick-petals', 'amber-led-hearts', 'obsidian-velvet-wrap', 'bloom-shader']
   },
   {
@@ -178,7 +178,7 @@ export const CURATED_BOUQUETS = Object.freeze([
       { id: 'pin-2', label: 'Cam Fanus', text: 'Toz tutmayan zamansız bir hatıra koruyucu.' },
       { id: 'pin-3', label: 'Aurora Işığı', text: 'Huzuru görselleştiren yumuşak parıltı.' }
     ],
-    priceTry: 199, priceUsdCents: 699,
+    priceTry: 39, priceUsdCents: 199,
     exclusiveFeatures: ['iridescent-crystal-petals', 'frosted-bell-jar-dome', 'aurora-fireflies']
   },
   {
@@ -196,7 +196,7 @@ export const CURATED_BOUQUETS = Object.freeze([
       { id: 'pin-2', label: 'Işıklı Sakura', text: 'Kısa anların sonsuz güzelliğine.' },
       { id: 'pin-3', label: 'Filigran Kaide', text: 'Koleksiyon serisine özel heykelsi taban.' }
     ],
-    priceTry: 219, priceUsdCents: 799,
+    priceTry: 49, priceUsdCents: 249,
     exclusiveFeatures: ['brushed-pearl-gold-branches', 'filigree-base', 'falling-luminous-petals']
   }
 ]);

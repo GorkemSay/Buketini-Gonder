@@ -450,15 +450,27 @@
 }
 
 .placeholder-card {
-  max-width: 560px;
+  max-width: 680px;
   margin: 36px auto;
   border-radius: 24px;
   padding: 32px;
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   align-items: center;
+}
+
+.placeholder-card .landing-cta-row,
+.account-empty-card .landing-cta-row {
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.placeholder-card .landing-cta-row > button {
+  flex: 0 1 auto;
 }
 
 .tray-slot.is-premium .tray-slot-badge {

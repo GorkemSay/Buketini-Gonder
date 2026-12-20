@@ -7,13 +7,6 @@ const SHOWCASE_OPTIONS = [
   { id: 'isiltili-gece-laleleri', mood: 'starlight', labelKey: 'landing.showcasePremium' }
 ];
 
-const OCCASION_LINKS = [
-  { filter: 'partner', labelKey: 'shop.filterPartner' },
-  { filter: 'mother', labelKey: 'shop.filterMother' },
-  { filter: 'sister-friend', labelKey: 'shop.filterSisterFriend' },
-  { filter: 'support', labelKey: 'shop.filterSupport' }
-];
-
 export function mountLandingView(container, { onNavigate, rootClassTarget } = {}) {
   let scene = null;
   let disposed = false;
@@ -73,15 +66,6 @@ export function mountLandingView(container, { onNavigate, rootClassTarget } = {}
           type: 'button', className: 'btn-ghost-action', text: t('landing.ctaBuilder'),
           onClick: () => onNavigate?.('/tasarla')
         })
-      ),
-      el('div', { className: 'landing-occasions' },
-        el('span', { className: 'landing-occasions-label', text: t('landing.occasionsHeading') }),
-        el('div', { className: 'chip-row' }, ...OCCASION_LINKS.map((item) =>
-          el('button', {
-            type: 'button', className: 'choice-chip', text: t(item.labelKey),
-            onClick: () => onNavigate?.(`/dukkan?filter=${item.filter}`)
-          })
-        ))
       )
     ),
     el('div', { className: 'landing-showcase glass-panel' },
