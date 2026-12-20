@@ -1,7 +1,9 @@
+import { getBouquetById } from '../../shared/catalog.js';
 import { devMockLogin, fetchMyGifts, logoutSession } from '../api/authClient.js';
 import { deleteGift } from '../api/giftsClient.js';
+import { completeMockCheckout } from '../api/paymentsClient.js';
 import { t } from '../i18n/index.js';
-import { getAuthState, refreshAuth, setAuthSnapshot } from '../state/authState.js';
+import { getAuthState, hasEntitlement, refreshAuth, setAuthSnapshot } from '../state/authState.js';
 import { clearEditingSession } from '../state/giftDraft.js';
 import { addToTray, createCatalogTrayItem, getTray } from '../state/giftTray.js';
 import {
@@ -12,11 +14,12 @@ import {
 import { clearAndAppend, el } from './dom.js';
 import { createShareModal } from './shareModal.js';
 
-export function mountAccountView(container, { onNavigate, rootClassTarget } = {}) {
+export function mountAccountView(container, { query = {}, onNavigate, rootClassTarget } = {}) {
   let disposed = false;
   let gifts = [];
   let loading = true;
   let activeShareSlug = '';
+  let checkoutConfirmedBouquet = null;
   const statusEl = el('p', { className: 'builder-status account-status', role: 'status', 'aria-live': 'polite' });
   const shareModal = createShareModal({
     onOpenGift: () => { if (activeShareSlug) onNavigate?.(`/g/${activeShareSlug}`); }
@@ -149,6 +152,15 @@ export function mountAccountView(container, { onNavigate, rootClassTarget } = {}
 
     clearAndAppend(container, el('div', { className: 'page-container account-container' },
       header,
+      checkoutConfirmedBouquet
+        ? el('div', { className: 'account-confirm-banner glass-panel', role: 'status' },
+            el('span', {
+              text: checkoutConfirmedBouquet.nameTr
+                ? t('support.thankYouBody', { title: checkoutConfirmedBouquet.nameTr })
+                : t('support.returnConfirmedBanner')
+            })
+          )
+        : null,
       createProfileBar(auth),
       statusEl,
       createGiftListSection({
@@ -174,8 +186,17 @@ export function mountAccountView(container, { onNavigate, rootClassTarget } = {}
   async function loadDashboard() {
     loading = true;
     render();
-    const auth = await refreshAuth();
+    let auth = await refreshAuth();
     if (disposed) return;
+    if (auth.authenticated && query.mock_checkout === '1' && query.bouquetId && !hasEntitlement(query.bouquetId)) {
+      await completeMockCheckout(query.bouquetId, query.checkoutId || '');
+      auth = await refreshAuth();
+      if (disposed) return;
+    }
+    if (auth.authenticated && (query.checkout_success === '1' || query.mock_checkout === '1')) {
+      const targetId = query.bouquet || query.bouquetId || '';
+      checkoutConfirmedBouquet = getBouquetById(targetId) || { nameTr: '' };
+    }
     if (auth.authenticated) {
       const res = await fetchMyGifts();
       if (disposed) return;

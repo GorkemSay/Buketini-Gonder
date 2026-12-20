@@ -1,7 +1,9 @@
 import { CURATED_BOUQUETS, CUSTOM_BUILDER_LIMITS } from '../../shared/catalog.js';
+import { hasEntitlement, onAuthChange, refreshAuth } from '../state/authState.js';
 import { addToTray, createCatalogTrayItem, getTray, onTrayChange } from '../state/giftTray.js';
 import { t } from '../i18n/index.js';
 import { createBouquetPreviewModal } from './previewModal.js';
+import { createSupportModal } from './supportModal.js';
 import { mountTrayBar } from './trayBar.js';
 import { clearAndAppend, el } from './dom.js';
 
@@ -30,7 +32,7 @@ function normalizeFilter(key) {
   return SHOP_FILTERS.some((f) => f.key === key) ? key : 'all';
 }
 
-export function mountShopView(container, { initialFilter = 'all', onNavigate, rootClassTarget } = {}) {
+export function mountShopView(container, { initialFilter = 'all', query = {}, onNavigate, rootClassTarget } = {}) {
   let activeFilter = normalizeFilter(initialFilter);
   let statusText = '';
 
@@ -54,7 +56,19 @@ export function mountShopView(container, { initialFilter = 'all', onNavigate, ro
     return res;
   }
 
-  const previewModal = createBouquetPreviewModal({ onAddBouquet: handleAdd });
+  const supportModal = createSupportModal({
+    onUnlocked: () => render(),
+    onAddAndGoStudio: (bouquet) => {
+      handleAdd(bouquet.id);
+      onNavigate?.('/studyo');
+    },
+    onNavigate
+  });
+
+  const previewModal = createBouquetPreviewModal({
+    onAddBouquet: handleAdd,
+    onOpenSupport: (bouquet, triggerEl) => supportModal.open(bouquet, triggerEl)
+  });
 
   const builderInvite = el(
     'article',
@@ -72,27 +86,40 @@ export function mountShopView(container, { initialFilter = 'all', onNavigate, ro
 
   function renderCard(bouquet, trayFull) {
     const isPremium = bouquet.tier === 'premium';
+    const ownedPremium = isPremium && hasEntitlement(bouquet.id);
+    const lockedPremium = isPremium && !ownedPremium;
     const previewBtn = el('button', {
       type: 'button',
       className: 'btn-ghost-action',
       text: t('shop.previewBtn'),
       onClick: (e) => previewModal.open(bouquet, e.currentTarget)
     });
-    const addBtn = el('button', {
-      type: 'button',
-      className: 'btn-primary-action',
-      disabled: trayFull,
-      text: t('shop.addBtn'),
-      onClick: () => handleAdd(bouquet.id)
-    });
+    const primaryBtn = lockedPremium
+      ? el('button', {
+          type: 'button',
+          className: 'btn-primary-action',
+          text: t('shop.unlockBtn'),
+          onClick: (e) => supportModal.open(bouquet, e.currentTarget)
+        })
+      : el('button', {
+          type: 'button',
+          className: 'btn-primary-action',
+          disabled: trayFull,
+          text: t('shop.addBtn'),
+          onClick: () => handleAdd(bouquet.id)
+        });
 
     return el(
       'article',
       { className: `shop-card glass-panel${isPremium ? ' is-premium' : ''}` },
       el('div', { className: 'shop-card-top' },
         el('span', {
-          className: `shop-tier-badge${isPremium ? ' is-premium' : ''}`,
-          text: isPremium ? `✦ ${t('shop.supportPrice', { price: bouquet.priceTry })}` : t('tiers.free')
+          className: `shop-tier-badge${ownedPremium ? ' is-unlocked' : isPremium ? ' is-premium' : ''}`,
+          text: ownedPremium
+            ? t('shop.unlockedBadge')
+            : isPremium
+              ? `✦ ${t('shop.supportPrice', { price: bouquet.priceTry })}`
+              : t('tiers.free')
         }),
         el('span', { className: 'shop-short-tag', text: bouquet.shortTagTr })
       ),
@@ -105,7 +132,7 @@ export function mountShopView(container, { initialFilter = 'all', onNavigate, ro
         ...bouquet.meaningsTr.map((m) => el('span', { className: 'meaning-chip', text: m }))
       ),
       el('p', { className: 'shop-card-meta', text: `${bouquet.wrapLabelTr} · ${bouquet.pieceCount} parça` }),
-      el('div', { className: 'shop-card-actions' }, previewBtn, addBtn)
+      el('div', { className: 'shop-card-actions' }, previewBtn, primaryBtn)
     );
   }
 
@@ -147,13 +174,17 @@ export function mountShopView(container, { initialFilter = 'all', onNavigate, ro
   clearAndAppend(container, page);
   const trayBar = mountTrayBar(container, { onGoStudio: () => onNavigate?.('/studyo') });
   const unsubTray = onTrayChange(() => render());
+  const unsubAuth = onAuthChange(() => render());
   render();
+  if (query?.checkout_success === '1') refreshAuth();
 
   return {
     dispose() {
       unsubTray();
+      unsubAuth();
       trayBar.dispose();
       previewModal.dispose();
+      supportModal.dispose();
     }
   };
 }

@@ -191,7 +191,7 @@ export function createUnlockedGallerySection({ entitlements, onReuse, onNavigate
       el('article', { className: 'account-unlocked-card glass-panel' },
         el('span', { className: 'tier-badge is-premium', text: t('tiers.premium') }),
         el('h3', { className: 'font-serif-display account-gift-title', text: bouquet.nameTr }),
-        el('p', { className: 'account-muted', text: bouquet.subtitleTr || bouquet.meaningTr }),
+        el('p', { className: 'account-muted', text: bouquet.meaningTextTr || bouquet.shortTagTr }),
         el('button', {
           type: 'button',
           className: 'btn-primary-action',

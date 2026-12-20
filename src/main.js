@@ -4,6 +4,7 @@ import './styles/shop.css';
 import './styles/studio.css';
 import './styles/recipient.css';
 import './styles/account.css';
+import './styles/support.css';
 import { getLocale, t } from './i18n/index.js';
 import { getCurrentRoute, navigate, onRouteChange } from './router.js';
 import { onAuthChange, refreshAuth } from './state/authState.js';
@@ -94,6 +95,7 @@ function mountApp() {
     if (route.name === 'shop') {
       activeView = mountShopView(outlet, {
         initialFilter: route.query.filter || 'all',
+        query: route.query,
         onNavigate: navigate,
         rootClassTarget: shell
       });
@@ -109,7 +111,7 @@ function mountApp() {
         rootClassTarget: shell
       });
     } else if (route.name === 'account') {
-      activeView = mountAccountView(outlet, { onNavigate: navigate, rootClassTarget: shell });
+      activeView = mountAccountView(outlet, { query: route.query, onNavigate: navigate, rootClassTarget: shell });
     } else if (route.name === 'gift') {
       activeView = mountRecipientView(outlet, { slug: route.slug, onNavigate: navigate, rootClassTarget: shell });
     } else {
