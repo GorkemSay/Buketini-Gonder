@@ -180,7 +180,7 @@ function mountResolvedGift(container, { slug, gift, onNavigate, rootClassTarget,
             : null,
           snowBtn, chimesBtn,
           el('button', { type: 'button', className: 'glass-pill icon-pill-btn', text: `✉ ${t('envelope.replayLetter')}`, onClick: () => replayEnvelope() }),
-          shareModal ? el('button', { type: 'button', className: 'glass-pill icon-pill-btn', text: t('studio.shareBtn'), onClick: (e) => shareModal.open(window.location.href, slug, e.currentTarget) }) : null
+          shareModal ? el('button', { type: 'button', className: 'glass-pill icon-pill-btn', text: t('studio.shareBtn'), onClick: (e) => shareModal.open('', slug, e.currentTarget) }) : null
         )
       )
     )

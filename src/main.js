@@ -106,6 +106,9 @@ function mountApp() {
     activeView?.dispose?.();
     activeView = null;
     header.hidden = route.name === 'gift';
+    document.title = route.name === 'gift'
+      ? (route.masked ? t('meta.surpriseTitle') : t('meta.giftTitle'))
+      : t('meta.title');
     for (const link of navLinks) {
       if (link.dataset.route === route.name) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');

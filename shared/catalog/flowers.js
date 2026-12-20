@@ -246,9 +246,9 @@ export const FOLIAGE = Object.freeze([
 ]);
 
 export const WRAPS = Object.freeze([
-  { id: 'blush-tissue', nameTr: 'Pudra Kâğıt', tier: 'free', hex: '#e8c4be' },
+  { id: 'blush-tissue', nameTr: 'Pudra Kağıt', tier: 'free', hex: '#e8c4be' },
   { id: 'cream-linen', nameTr: 'Krem Keten', tier: 'free', hex: '#efe5d8' },
-  { id: 'kraft-paper', nameTr: 'Kraft Kâğıt', tier: 'free', hex: '#c29c76' },
+  { id: 'kraft-paper', nameTr: 'Kraft Kağıt', tier: 'free', hex: '#c29c76' },
   { id: 'sage-matte', nameTr: 'Mat Adaçayı', tier: 'free', hex: '#889e8c' },
   { id: 'classic-charcoal', nameTr: 'Klasik Antrasit', tier: 'free', hex: '#44464b' },
   { id: 'velvet-obsidian-luminous', nameTr: 'Kadife Obsidiyen & Işıltılı Fiyonk', tier: 'premium', hex: '#1e1c24' },

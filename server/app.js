@@ -3,6 +3,7 @@ import { sha256Hex } from './security/crypto.js';
 import { jsonResponse, parseCookies } from './security/headers.js';
 import { verifySignedSessionToken } from './security/oauth.js';
 import { createMemoryRateLimiter } from './security/rateLimit.js';
+import { createGiftHtmlResponse, normalizeShareOrigin } from './seo/metaTags.js';
 import {
   handleAuthCallback,
   handleAuthLogout,
@@ -37,7 +38,8 @@ export function createApiApp({
   oauthFetch = null,
   paymentFetch = null,
   turnstileFetch = null,
-  extraRoutes = null
+  extraRoutes = null,
+  indexHtml = null
 } = {}) {
   const repository = repo || createRepository(db);
 
@@ -66,6 +68,18 @@ export function createApiApp({
         if (path === '/api/health') {
           if (method !== 'GET') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
           return jsonResponse({ ok: true, service: 'buketini-gonder' });
+        }
+
+        if (path === '/api/public-config') {
+          if (method !== 'GET') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
+          return jsonResponse({ shareOrigin: normalizeShareOrigin(env?.SHARE_ORIGIN || '') });
+        }
+
+        if (method === 'GET' && /^\/(?:m|g)\/[A-Za-z0-9_-]{1,64}$/.test(path) && indexHtml) {
+          const html = typeof indexHtml === 'function' ? await indexHtml() : indexHtml;
+          if (typeof html === 'string' && html.length > 0) {
+            return createGiftHtmlResponse(html, { masked: path.startsWith('/m/'), origin: url.origin });
+          }
         }
 
         const sessionInfo = await resolveSession(request);

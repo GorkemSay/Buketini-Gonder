@@ -54,7 +54,7 @@ export function mountStudioView(container, { editSlug = null, onNavigate, rootCl
     onClick: (e) => handleShareGift(e.currentTarget)
   });
   let lastPublishedSlug = 'onizleme';
-  const shareModal = createShareModal({ onOpenGift: () => onNavigate?.(`/g/${lastPublishedSlug}`) });
+  const shareModal = createShareModal({ onOpenGift: (targetPath) => onNavigate?.(targetPath || `/m/${lastPublishedSlug}`) });
 
   const stepHost = el('div', { className: 'studio-step-host' });
   const stepTabsRow = el('div', { className: 'chip-row studio-step-tabs', role: 'tablist' });

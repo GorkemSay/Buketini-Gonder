@@ -1,10 +1,12 @@
 import { createQrSvgElement, downloadQrPng } from '../utils/qrCode.js';
+import { buildGiftShareUrl, loadShareOrigin } from '../utils/shareUrl.js';
 import { t } from '../i18n/index.js';
 import { clearAndAppend, el } from './dom.js';
 
 export function createShareModal({ onOpenGift } = {}) {
   let currentUrl = '';
   let currentSlug = 'hediye';
+  let masked = true;
   let openerEl = null;
 
   const urlInput = el('input', {
@@ -15,6 +17,41 @@ export function createShareModal({ onOpenGift } = {}) {
   });
   const qrMount = el('div', { className: 'share-qr-frame' });
   const statusEl = el('p', { className: 'builder-status share-status', role: 'status', 'aria-live': 'polite' });
+  const maskHintEl = el('p', { className: 'share-mask-hint', text: t('share.maskHint') });
+
+  const maskToggleBtn = el('button', {
+    type: 'button',
+    role: 'switch',
+    'aria-checked': 'true',
+    className: 'studio-toggle-pill share-mask-toggle is-active',
+    text: `✉ ${t('share.maskToggle')}`,
+    onClick: () => {
+      masked = !masked;
+      syncShareUrl();
+    }
+  });
+
+  const previewCard = el(
+    'div',
+    { className: 'share-preview-card' },
+    el('span', { className: 'share-preview-label', text: t('share.previewCardLabel') }),
+    el('strong', { className: 'share-preview-title', text: t('share.previewCardTitle') }),
+    el('span', { className: 'share-preview-desc', text: t('share.previewCardDesc') })
+  );
+
+  function syncShareUrl() {
+    currentUrl = buildGiftShareUrl(currentSlug, { masked });
+    urlInput.value = currentUrl;
+    maskToggleBtn.classList.toggle('is-active', masked);
+    maskToggleBtn.setAttribute('aria-checked', String(masked));
+    maskHintEl.textContent = masked ? t('share.maskHint') : t('share.directHint');
+    previewCard.hidden = !masked;
+    try {
+      clearAndAppend(qrMount, createQrSvgElement(currentUrl, { size: 204 }));
+    } catch {
+      clearAndAppend(qrMount, el('span', { className: 'builder-hint', text: t('common.errorGeneric') }));
+    }
+  }
 
   const copyBtn = el('button', {
     type: 'button',
@@ -38,7 +75,8 @@ export function createShareModal({ onOpenGift } = {}) {
     onClick: () => {
       if (!currentUrl) return;
       try {
-        downloadQrPng(currentUrl, `buketini-gonder-${currentSlug}.png`);
+        const prefix = masked ? 'ozel-mesaj' : 'buketini-gonder';
+        downloadQrPng(currentUrl, `${prefix}-${currentSlug}.png`);
       } catch {
         statusEl.textContent = t('common.errorGeneric');
       }
@@ -51,7 +89,7 @@ export function createShareModal({ onOpenGift } = {}) {
     text: t('share.openGift'),
     onClick: () => {
       dialog.close();
-      onOpenGift?.();
+      onOpenGift?.(masked ? `/m/${currentSlug}` : `/g/${currentSlug}`);
     }
   });
 
@@ -70,6 +108,7 @@ export function createShareModal({ onOpenGift } = {}) {
     el('div', { className: 'share-body' },
       el('h2', { id: 'shareDialogTitle', className: 'font-serif-display preview-title', text: t('share.title') }),
       el('p', { className: 'preview-meaning-text', text: t('share.subtitle') }),
+      el('div', { className: 'share-mask-box' }, maskToggleBtn, maskHintEl, previewCard),
       qrMount,
       el('div', { className: 'share-url-row' }, urlInput, copyBtn),
       el('div', { className: 'share-actions-row' }, downloadBtn, onOpenGift ? openGiftBtn : null),
@@ -97,18 +136,16 @@ export function createShareModal({ onOpenGift } = {}) {
 
   document.body.appendChild(dialog);
 
-  function open(url, slug = 'hediye', triggerEl = null) {
-    currentUrl = url;
-    currentSlug = slug;
+  function open(_url, slug = 'hediye', triggerEl = null) {
+    currentSlug = slug || 'hediye';
+    masked = true;
     openerEl = triggerEl;
-    urlInput.value = url;
     statusEl.textContent = '';
-    try {
-      clearAndAppend(qrMount, createQrSvgElement(url, { size: 204 }));
-    } catch {
-      clearAndAppend(qrMount, el('span', { className: 'builder-hint', text: t('common.errorGeneric') }));
-    }
+    syncShareUrl();
     dialog.showModal();
+    loadShareOrigin().then((origin) => {
+      if (origin && dialog.open) syncShareUrl();
+    });
   }
 
   return {

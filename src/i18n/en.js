@@ -2,8 +2,9 @@ export const en = {
   meta: {
     title: 'Buketini Gönder — Glasshouse Conservatory',
     description: 'Send interactive 360° 3D LEGO flower bouquets and wax-sealed letters to the people you love.',
-    giftTitle: 'A Special Gift for You — Buketini Gönder',
-    giftDescription: 'Someone sent you an interactive 3D LEGO flower bouquet!'
+    giftTitle: 'A Special Gift for You',
+    giftDescription: 'Tap to open — a special surprise was prepared just for you.',
+    surpriseTitle: 'A Special Note for You'
   },
   brand: {
     name: 'Buketini Gönder',
@@ -247,7 +248,13 @@ export const en = {
     downloadQr: 'Download QR Code (PNG)',
     openGift: 'Open Gift',
     close: 'Close share modal',
-    privacyNote: 'Link previews never reveal private names or letters.'
+    privacyNote: 'Link previews never reveal private names or letters.',
+    maskToggle: 'Spoiler-Free Link (Hide Bouquet)',
+    maskHint: 'WhatsApp & iMessage link previews hide "bouquet" and personal names, showing only "A Special Note for You".',
+    directHint: 'Uses the direct /g/ gift link. Personal names and letters remain hidden from link previews.',
+    previewCardLabel: 'Link Preview',
+    previewCardTitle: 'A Special Note for You',
+    previewCardDesc: 'Tap to open — prepared just for you.'
   },
   recipient: {
     lockPrompt: 'This gift is protected with a PIN or secret word.',

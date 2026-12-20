@@ -2,8 +2,9 @@ export const tr = {
   meta: {
     title: 'Buketini Gönder — Cam Sera Konservatuvarı',
     description: 'Sevdiklerinize 360 derece incelenebilir, kişiselleştirilebilir 3B LEGO çiçek buketleri ve mühürlü mektup gönderin.',
-    giftTitle: 'Sana Özel Bir Hediye — Buketini Gönder',
-    giftDescription: 'Sana özel bir 3B LEGO buket hediyesi var!'
+    giftTitle: 'Sana Özel Bir Hediye',
+    giftDescription: 'Açmak için dokun — senin için özel bir sürpriz hazırlandı.',
+    surpriseTitle: 'Sana Özel Bir Mesaj Var'
   },
   brand: {
     name: 'Buketini Gönder',
@@ -11,7 +12,7 @@ export const tr = {
     tagline: 'Hiç solmayan 3B LEGO buketler ve mühürlü mektuplar'
   },
   nav: {
-    shop: 'Buket Dükkânı',
+    shop: 'Buket Dükkanı',
     builder: 'Kendi Buketini Tasarla',
     studio: 'Hediye Stüdyosu',
     account: 'Hesabım',
@@ -95,7 +96,7 @@ export const tr = {
     fillersHeading: 'Tamamlayıcı Çiçekler',
     fillersHint: 'En fazla 2 çeşit ekleyebilirsin',
     foliageHeading: 'Yeşillik',
-    wrapHeading: 'Sargı Kâğıdı',
+    wrapHeading: 'Sargı Kağıdı',
     ribbonHeading: 'Saten Kurdele Rengi',
     ribbonPickerLabel: 'Özel kurdele rengi seç',
     addStem: '{name} sapı ekle',
@@ -126,7 +127,7 @@ export const tr = {
     eyebrow: 'Hiç Solmayan 3B LEGO Çiçekler',
     heroTitle: 'Sevdiklerine cam sera içinde yaşayan bir buket gönder.',
     heroSubtitle: 'Mühürlü açılış mektubu, 360° incelenebilir 3B LEGO buketler, gökyüzü ışıkları, kar yağışı ve çan sesiyle tamamen ücretsiz kişiselleştir.',
-    ctaShop: 'Buket Dükkânını Keşfet',
+    ctaShop: 'Buket Dükkanını Keşfet',
     ctaBuilder: 'Kendi Buketini Tasarla',
     showcaseLabel: 'Canlı 3B Önizleme',
     showcaseFree: 'Pembe Zambak & Gül',
@@ -141,7 +142,7 @@ export const tr = {
     occasionsHeading: 'Kime Hediye Gönderiyorsun?'
   },
   shop: {
-    title: 'Buket Dükkânı',
+    title: 'Buket Dükkanı',
     subtitle: 'Her anı ve her alıcı için özenle hazırlanmış 3B LEGO buket koleksiyonu. Sepetine 1–4 buket ekleyebilirsin.',
     filterAll: 'Tümü',
     filterPartner: 'Sevgili / Eş',
@@ -205,7 +206,7 @@ export const tr = {
     pinTextPlaceholder: 'İğneye dokununca açılacak not…',
     focusPin: 'Odaklan',
     emptyTitle: 'Hediye sepetin henüz boş',
-    emptyBody: 'Stüdyoda özelleştirmek için Dükkândan bir buket seç veya kendi buketini tasarla.',
+    emptyBody: 'Stüdyoda özelleştirmek için Dükkandan bir buket seç veya kendi buketini tasarla.',
     startSample: 'Örnek Buketle Başla',
     previewGift: 'Hediyeyi Önizle',
     readyStatus: 'Tüm alanlar geçerli — önizlemeye hazır.',
@@ -247,7 +248,13 @@ export const tr = {
     downloadQr: 'QR Kodunu İndir (PNG)',
     openGift: 'Hediyeyi Aç',
     close: 'Paylaşım penceresini kapat',
-    privacyNote: 'Bağlantı önizlemeleri özel isim ve mektup içermez.'
+    privacyNote: 'Bağlantı önizlemeleri özel isim ve mektup içermez.',
+    maskToggle: 'Sürpriz Link Modu (Buketi Gizle)',
+    maskHint: 'WhatsApp ve iMessage önizlemesinde "buket" veya özel isim görünmez; sadece "Sana Özel Bir Mesaj Var" yazar.',
+    directHint: 'Doğrudan /g/ hediye bağlantısını kullanır. Özel isimler ve mektup önizlemede yine gizlidir.',
+    previewCardLabel: 'Paylaşım Önizlemesi',
+    previewCardTitle: 'Sana Özel Bir Mesaj Var',
+    previewCardDesc: 'Açmak için dokun — sadece senin için hazırlandı.'
   },
   recipient: {
     lockPrompt: 'Bu hediye bir şifre / gizli kelime ile korunuyor.',

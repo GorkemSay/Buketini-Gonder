@@ -9,6 +9,7 @@ This document defines the platform-agnostic runtime environment variables, HTTP 
 | Variable | Local Dev | Production | Description |
 | --- | --- | --- | --- |
 | `APP_URL` | `http://localhost:5173` | `https://<your-domain>` | Public base URL used for OAuth callbacks & checkout return URLs. |
+| `SHARE_ORIGIN` | Optional (empty) | Optional (`https://<neutral-domain>`) | Optional neutral secondary domain pointed at the same app so masked `/m/:slug` share links hide the brand domain. |
 | `NODE_ENV` | `development` | `production` | Enables strict security defaults (Secure cookies, disables dev mocks, enforces Turnstile). |
 | `API_PORT` | `8788` | N/A (serverless) | Local Node dev API listen port (`127.0.0.1`). |
 | `LOCAL_DB_PATH` | `.local-db/buketini-gonder.sqlite` | N/A | Local SQLite file path (gitignored). |

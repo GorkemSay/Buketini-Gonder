@@ -20,12 +20,13 @@ export function matchRoute(rawPath = '/') {
   if (cleaned === '/hesabim') {
     return { name: 'account', path: cleaned, params, query: Object.fromEntries(params.entries()) };
   }
-  const giftMatch = cleaned.match(/^\/g\/([A-Za-z0-9_-]{1,64})$/);
+  const giftMatch = cleaned.match(/^\/(g|m)\/([A-Za-z0-9_-]{1,64})$/);
   if (giftMatch) {
     return {
       name: 'gift',
       path: cleaned,
-      slug: giftMatch[1],
+      slug: giftMatch[2],
+      masked: giftMatch[1] === 'm',
       params,
       query: Object.fromEntries(params.entries())
     };

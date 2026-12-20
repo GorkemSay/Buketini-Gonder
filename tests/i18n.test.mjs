@@ -61,7 +61,7 @@ test('i18n: setLocale switches translations, percent formatting, and catalog loc
 
     assert.equal(setLocale('tr'), true);
     assert.equal(getLocale(), 'tr');
-    assert.equal(t('nav.shop'), 'Buket Dükkânı');
+    assert.equal(t('nav.shop'), 'Buket Dükkanı');
     assert.equal(formatPercent(75), '%75');
     assert.equal(localizeBouquet(CURATED_BOUQUETS[0]).name, 'Pembe Zambak & Gül');
   } finally {
@@ -81,4 +81,13 @@ test('i18n: English catalog maps cover every curated bouquet, flower, foliage, w
   for (const item of [...FOLIAGE, ...WRAPS, ...RIBBON_PALETTE]) {
     assert.ok(CATALOG_ITEMS_EN[item.id], `Missing CATALOG_ITEMS_EN entry for ${item.id}`);
   }
+});
+
+test('i18n: Turkish copy uses standard "a" (no circumflex â/Â)', () => {
+  const trFlat = flattenKeys(tr);
+  for (const [key, val] of trFlat.entries()) {
+    assert.equal(/[âÂ]/.test(val), false, `Circumflex a found in tr.${key}: ${val}`);
+  }
+  const catalogJson = JSON.stringify({ CURATED_BOUQUETS, FLOWERS, FOLIAGE, WRAPS, RIBBON_PALETTE });
+  assert.equal(/[âÂ]/.test(catalogJson), false, 'Circumflex a found in catalog data');
 });

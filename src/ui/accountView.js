@@ -22,7 +22,7 @@ export function mountAccountView(container, { query = {}, onNavigate, rootClassT
   let checkoutConfirmedBouquet = null;
   const statusEl = el('p', { className: 'builder-status account-status', role: 'status', 'aria-live': 'polite' });
   const shareModal = createShareModal({
-    onOpenGift: () => { if (activeShareSlug) onNavigate?.(`/g/${activeShareSlug}`); }
+    onOpenGift: (targetPath) => { if (activeShareSlug) onNavigate?.(targetPath || `/m/${activeShareSlug}`); }
   });
 
   if (rootClassTarget) {
