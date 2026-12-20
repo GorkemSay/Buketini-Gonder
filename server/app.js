@@ -60,7 +60,8 @@ async function passesEdgeRateLimit(request, env, path) {
   try {
     const { success } = await limiter.limit({ key: getClientIp(request) });
     return success !== false;
-  } catch {
+  } catch (err) {
+    console.warn('edge rate limiter unavailable:', err?.message || err);
     return true;
   }
 }
