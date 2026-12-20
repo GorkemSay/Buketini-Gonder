@@ -11,7 +11,8 @@ import { getCurrentRoute, navigate, onRouteChange } from './router.js';
 import { onAuthChange, refreshAuth } from './state/authState.js';
 import { getTray, onTrayChange } from './state/giftTray.js';
 import { createCrestLogo } from './ui/crestLogo.js';
-import { SUPPORT_PAGE_URL } from './utils/supportLink.js';
+import { SOURCE_REPO_URL, SUPPORT_PAGE_URL } from './utils/supportLink.js';
+import { mountPrivacyView } from './ui/privacyView.js';
 import { el } from './ui/dom.js';
 import { mountLandingView } from './ui/landingView.js';
 import { mountShopView } from './ui/shopView.js';
@@ -112,7 +113,18 @@ function mountApp() {
     )
   );
   const outlet = el('main');
-  shell.append(header, outlet);
+  const privacyLink = el('a', {
+    href: '/gizlilik',
+    text: t('nav.privacy'),
+    onClick: (e) => { e.preventDefault(); navigate('/gizlilik'); }
+  });
+  const sourceLink = el('a', { href: SOURCE_REPO_URL, target: '_blank', rel: 'noopener noreferrer', text: t('nav.source') });
+  const footer = el('footer', { className: 'site-footer' },
+    el('span', { text: `© ${new Date().getFullYear()} ${t('brand.name')}` }),
+    privacyLink,
+    sourceLink
+  );
+  shell.append(header, outlet, footer);
   root.replaceChildren(shell);
 
   let activeView = null;
@@ -121,6 +133,7 @@ function mountApp() {
     activeView?.dispose?.();
     activeView = null;
     header.hidden = route.name === 'gift';
+    footer.hidden = route.name === 'gift';
     document.title = route.name === 'gift'
       ? (route.masked ? t('meta.surpriseTitle') : t('meta.giftTitle'))
       : t('meta.title');
@@ -147,6 +160,8 @@ function mountApp() {
         onNavigate: navigate,
         rootClassTarget: shell
       });
+    } else if (route.name === 'privacy') {
+      activeView = mountPrivacyView(outlet, { rootClassTarget: shell });
     } else if (route.name === 'account') {
       activeView = mountAccountView(outlet, { onNavigate: navigate, rootClassTarget: shell });
     } else if (route.name === 'gift') {
@@ -167,6 +182,8 @@ function mountApp() {
       entry.labelSpan.textContent = t(entry.item.labelKey);
     }
     supportLabel.textContent = t('nav.supportProject');
+    privacyLink.textContent = t('nav.privacy');
+    sourceLink.textContent = t('nav.source');
     for (const btn of langButtons) {
       const active = btn.dataset.locale === code;
       btn.classList.toggle('is-active', active);

@@ -19,7 +19,9 @@ export const tr = {
     signIn: 'Giriş Yap',
     signOut: 'Çıkış Yap',
     supportProject: 'Projeyi Destekle',
-    langSwitchLabel: 'Dil seçimi'
+    langSwitchLabel: 'Dil seçimi',
+    privacy: 'Gizlilik Politikası',
+    source: 'Açık Kaynak'
   },
   moods: {
     morning: 'Sabah Sisi',
@@ -287,6 +289,7 @@ export const tr = {
     subtitle: 'Gönderdiğin hediyeleri yönet, açılma sayılarını gör ve bağlantılarını ve QR kodlarını tek yerden paylaş.',
     signInHeading: 'Hesabına Giriş Yap',
     signInBody: 'Gönderdiğin hediyeleri dilediğin zaman düzenlemek ve QR kodlarını yeniden indirmek için giriş yap.',
+    privacyNote: 'Giriş yaptığında adın ve e-posta adresin saklanır. Ayrıntılar için:',
     googleBtn: 'Google ile Giriş Yap',
     devLoginBtn: 'Yerel Test Girişi (Geliştirme)',
     devLoginHint: 'Yalnızca yerel geliştirme sunucusunda görünür.',

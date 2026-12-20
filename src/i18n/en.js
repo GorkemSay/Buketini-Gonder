@@ -19,7 +19,9 @@ export const en = {
     signIn: 'Sign In',
     signOut: 'Sign Out',
     supportProject: 'Support the Project',
-    langSwitchLabel: 'Language selector'
+    langSwitchLabel: 'Language selector',
+    privacy: 'Privacy Policy',
+    source: 'Open Source'
   },
   moods: {
     morning: 'Morning Mist',
@@ -287,6 +289,7 @@ export const en = {
     subtitle: 'Manage your sent gifts, view open counts, and share links and QR codes from one place.',
     signInHeading: 'Sign In to Your Account',
     signInBody: 'Sign in to edit your sent gifts anytime and re-download QR codes.',
+    privacyNote: 'When you sign in, your name and email address are stored. Details:',
     googleBtn: 'Sign in with Google',
     devLoginBtn: 'Local Test Sign-In (Dev)',
     devLoginHint: 'Visible only on the local development server.',

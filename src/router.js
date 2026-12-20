@@ -17,6 +17,9 @@ export function matchRoute(rawPath = '/') {
   if (cleaned === '/studyo') {
     return { name: 'studio', path: cleaned, params, query: Object.fromEntries(params.entries()) };
   }
+  if (cleaned === '/gizlilik') {
+    return { name: 'privacy', path: cleaned, params, query: Object.fromEntries(params.entries()) };
+  }
   if (cleaned === '/hesabim') {
     return { name: 'account', path: cleaned, params, query: Object.fromEntries(params.entries()) };
   }

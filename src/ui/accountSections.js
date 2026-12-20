@@ -37,6 +37,14 @@ export function createSignInCard({
     el('p', { className: 'account-muted', text: t('account.signInBody') }),
     apiOffline ? el('p', { className: 'builder-status is-error', text: t('account.apiOfflineNote') }) : null,
     el('div', { className: 'account-oauth-row' }, googleBtn),
+    el('p', { className: 'account-privacy-note' },
+      `${t('account.privacyNote')} `,
+      el('a', {
+        href: '/gizlilik',
+        text: t('nav.privacy'),
+        onClick: (e) => { e.preventDefault(); onNavigate?.('/gizlilik'); }
+      })
+    ),
     !googleEnabled && !apiOffline
       ? el('p', { className: 'account-draft-note', text: t('account.oauthComingSoon') })
       : null,
