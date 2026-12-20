@@ -1,4 +1,4 @@
-import { CUSTOM_BUILDER_LIMITS, getFlowerById } from '../../shared/catalog.js';
+import { CUSTOM_BUILDER_LIMITS, getBouquetById, getFlowerById } from '../../shared/catalog.js';
 import { customBouquetRecipeSchema, giftBouquetItemSchema } from '../../shared/schemas.js';
 
 const STORAGE_KEY = 'buketini_gift_tray_v1';
@@ -80,6 +80,21 @@ export function createCustomTrayItem(recipe, { title, personalNote } = {}) {
     secretPs: '',
     pins: [],
     recipe: validRecipe
+  });
+}
+
+export function createCatalogTrayItem(bouquetId) {
+  const bouquet = getBouquetById(bouquetId);
+  if (!bouquet) {
+    throw new Error(`Unknown bouquet ID: "${bouquetId}".`);
+  }
+  return giftBouquetItemSchema.parse({
+    kind: 'catalog',
+    bouquetId: bouquet.id,
+    title: bouquet.nameTr,
+    personalNote: bouquet.defaultPersonalNoteTr,
+    secretPs: bouquet.defaultSecretPsTr,
+    pins: bouquet.defaultPins.map((p) => ({ id: p.id, label: p.label, text: p.text }))
   });
 }
 

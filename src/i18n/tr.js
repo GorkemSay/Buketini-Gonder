@@ -115,6 +115,58 @@ export const tr = {
     moveRight: '{title} buketini sağa taşı',
     stemCount: '{count} sap',
     catalogBadge: 'Hazır',
-    customBadge: 'Özel'
+    customBadge: 'Özel',
+    supportBadge: 'Destek',
+    goStudio: 'Hediye Stüdyosuna Geç'
+  },
+  landing: {
+    eyebrow: 'Hiç Solmayan 3B LEGO Çiçekler',
+    heroTitle: 'Sevdiklerine cam sera içinde yaşayan bir buket gönder.',
+    heroSubtitle: 'Mühürlü açılış mektubu, 360° incelenebilir 3B LEGO buketler, gökyüzü ışıkları, kar yağışı ve çan sesiyle tamamen ücretsiz kişiselleştir.',
+    ctaShop: 'Buket Dükkânını Keşfet',
+    ctaBuilder: 'Kendi Buketini Tasarla',
+    showcaseLabel: 'Canlı 3B Önizleme',
+    showcaseFree: 'Pembe Zambak & Gül',
+    showcasePremium: 'Işıltılı Gece Laleleri',
+    stepsHeading: 'Nasıl Çalışır?',
+    step1Title: '1. Buketini Seç veya Tasarla',
+    step1Body: '8 ücretsiz hazır buket arasından seç veya 19 çiçekle kendi buketini birleştir.',
+    step2Title: '2. Mektubunu ve Notlarını Yaz',
+    step2Body: 'Mühürlü zarf, açılış mektubu, gizli notlar ve 3B ✦ çiçek iğnelerini dilediğin gibi düzenle.',
+    step3Title: '3. Bağlantı & QR ile Gönder',
+    step3Body: 'Özel bağlantını veya QR kodunu paylaş; alıcı tek dokunuşla mührü açsın.',
+    occasionsHeading: 'Kime Hediye Gönderiyorsun?'
+  },
+  shop: {
+    title: 'Buket Dükkânı',
+    subtitle: 'Her anı ve her alıcı için özenle hazırlanmış 3B LEGO buket koleksiyonu. Sepetine 1–4 buket ekleyebilirsin.',
+    filterAll: 'Tümü',
+    filterPartner: 'Sevgili / Eş',
+    filterMother: 'Anne',
+    filterSisterFriend: 'Kız Kardeş / Arkadaş',
+    filterSupport: 'Özel Destek',
+    previewBtn: '3B Önizle',
+    addBtn: 'Sepete Ekle',
+    addedToast: '"{title}" hediye sepetine eklendi.',
+    supportPrice: '₺{price} Destek',
+    supportNote: 'Özel destek edisyonları platformun herkes için ücretsiz kalmasına katkı sağlar.',
+    builderCardTitle: 'Hayalindeki Buketi Kendin Oluştur',
+    builderCardBody: '19 ücretsiz LEGO çiçeği, 5 sargı ve özel saten kurdele renkleriyle sıfırdan tasarla.',
+    builderCardCta: 'Tasarlayıcıyı Aç'
+  },
+  preview: {
+    close: 'Önizlemeyi kapat',
+    addToTray: 'Hediye Sepetine Ekle',
+    premiumBadge: 'Özel Destek Edisyonu',
+    freeBadge: 'Ücretsiz Koleksiyon',
+    exclusiveFeatures: 'Özel Parçalar'
+  },
+  routes: {
+    studioPlaceholderTitle: 'Hediye Stüdyosu Yakında',
+    studioPlaceholderBody: 'Zarf, mektup ve kişisel not düzenleyici bir sonraki adımda aktif olacak.',
+    accountPlaceholderTitle: 'Hesabım & Hediyelerim',
+    accountPlaceholderBody: 'Giriş ve gönderilen hediyeler paneli sonraki fazda aktif olacak.',
+    giftPlaceholderTitle: 'Mühürlü Hediye Görünümü',
+    giftPlaceholderBody: 'Dinamik alıcı hediye sahnesi (/g/:slug) sonraki adımda aktif olacak.'
   }
 };
