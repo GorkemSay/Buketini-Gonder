@@ -5,6 +5,7 @@ import {
   fetchPaymentConfig
 } from '../api/paymentsClient.js';
 import { t } from '../i18n/index.js';
+import { localizeBouquet } from '../i18n/catalogLocale.js';
 import { getAuthState, hasEntitlement, onAuthChange, refreshAuth } from '../state/authState.js';
 import { clearAndAppend, el } from './dom.js';
 import { createAppleLogo, createGoogleLogo } from './oauthIcons.js';
@@ -123,7 +124,7 @@ export function createSupportModal({ onUnlocked, onAddAndGoStudio, onNavigate } 
     if (confirmed) {
       return el('div', { className: 'support-confirm-box' },
         el('h3', { className: 'font-serif-display support-confirm-title', text: t('support.thankYouTitle') }),
-        el('p', { className: 'account-muted', text: t('support.thankYouBody', { title: bouquet.nameTr }) }),
+        el('p', { className: 'account-muted', text: t('support.thankYouBody', { title: localizeBouquet(bouquet).name }) }),
         el('div', { className: 'support-cta-row' },
           el('button', {
             type: 'button',
@@ -205,7 +206,7 @@ export function createSupportModal({ onUnlocked, onAddAndGoStudio, onNavigate } 
         className: `shop-tier-badge${owned ? ' is-unlocked' : ' is-premium'}`,
         text: owned ? t('shop.unlockedBadge') : `✦ ${t('support.title')}`
       }),
-      el('h2', { id: 'supportDialogTitle', className: 'font-serif-display support-title', text: bouquet.nameTr }),
+      el('h2', { id: 'supportDialogTitle', className: 'font-serif-display support-title', text: localizeBouquet(bouquet).name }),
       el('p', { className: 'preview-botanical', text: bouquet.botanicalName }),
       el('div', { className: 'support-price-row' },
         el('strong', { className: 'support-price-main', text: `₺${bouquet.priceTry}` }),

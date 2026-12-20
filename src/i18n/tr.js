@@ -16,7 +16,8 @@ export const tr = {
     studio: 'Hediye Stüdyosu',
     account: 'Hesabım',
     signIn: 'Giriş Yap',
-    signOut: 'Çıkış Yap'
+    signOut: 'Çıkış Yap',
+    langSwitchLabel: 'Dil seçimi'
   },
   moods: {
     morning: 'Sabah Sisi',
@@ -56,7 +57,9 @@ export const tr = {
     openSecretNote: 'Gizli notu aç',
     closeSecretNote: 'Gizli notu kapat',
     hiddenPinsTitle: 'Bu Buketteki Gizli Notlar',
-    hiddenPinsHint: 'Odaklanmak için dokun'
+    hiddenPinsHint: 'Odaklanmak için dokun',
+    customBouquetDesc: '{flowers} ile özel olarak bir araya getirilen kişiselleştirilmiş LEGO buket.',
+    customWrapFallback: 'Özel Sargı'
   },
   tiers: {
     free: 'Ücretsiz',
@@ -218,7 +221,23 @@ export const tr = {
     guestSyncHint: 'Hediyeni daha sonra düzenlemek ve açılma sayısını görmek için giriş yapabilirsin; taslağın kaybolmaz.',
     guestSignInLink: 'Giriş Yap',
     loadingEdit: 'Hediye düzenleme için yükleniyor…',
-    editLoadError: 'Bu hediye yüklenemedi veya düzenleme yetkin bulunmuyor.'
+    editLoadError: 'Bu hediye yüklenemedi veya düzenleme yetkin bulunmuyor.',
+    placeholders: {
+      recipientName: 'Örn. Deniz',
+      addressedTo: 'Örn. Sevgili Deniz’e',
+      deliveryTag: 'Örn. Özel Teslimat',
+      sealLabel: 'Aç',
+      letterDate: 'Örn. 14 Şubat 2026',
+      letterGreeting: 'Örn. Canım Deniz,',
+      letterClosing: 'Örn. Tüm sevgimle,',
+      letterSignature: 'Örn. Adın',
+      lockSecret: 'Örn. 1905 veya ilk kahvemiz',
+      lockHint: 'Örn. Tanıştığımız ay',
+      personalNote: 'Bu buketi neden seçtiğini birkaç sıcak cümleyle yaz…',
+      secretPs: 'Sadece alıcının açıp okuyacağı küçük bir P.S. notu…',
+      fallbackPinLabel: 'Küçük Not {num}',
+      fallbackPinText: 'Çiçeklerin arasına senin için sakladığım küçük bir mesaj.'
+    }
   },
   share: {
     title: 'Hediyeyi Paylaş & QR Kod',

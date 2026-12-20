@@ -1,10 +1,14 @@
 import { tr } from './tr.js';
+import { en } from './en.js';
 
 const STORAGE_KEY = 'buketini_locale';
 const DEFAULT_LOCALE = 'tr';
 
+export const SUPPORTED_LOCALES = Object.freeze(['tr', 'en']);
+
 const locales = {
-  tr
+  tr,
+  en
 };
 
 let currentLocale = DEFAULT_LOCALE;

@@ -6,7 +6,11 @@ function ensureThreePins(item) {
   const existing = Array.isArray(item.pins) ? item.pins.map((p) => ({ ...p })) : [];
   while (existing.length < 3) {
     const num = existing.length + 1;
-    existing.push({ id: `pin-${num}`, label: `Küçük Not ${num}`, text: 'Çiçeklerin arasına senin için sakladığım küçük bir mesaj.' });
+    existing.push({
+      id: `pin-${num}`,
+      label: t('studio.placeholders.fallbackPinLabel', { num }),
+      text: t('studio.placeholders.fallbackPinText')
+    });
   }
   return existing.slice(0, 5);
 }
@@ -123,7 +127,7 @@ export function createStudioBouquetSection({
         el('label', { for: 'stPersonalNote', className: 'builder-label', text: t('studio.personalNoteLabel') }),
         el('textarea', {
           id: 'stPersonalNote', className: 'builder-input studio-textarea', rows: '3', maxlength: '800',
-          placeholder: 'Bu buketi neden seçtiğini birkaç sıcak cümleyle yaz…',
+          placeholder: t('studio.placeholders.personalNote'),
           value: activeItem.personalNote || '',
           onInput: (e) => onUpdateItem(safeIdx, { personalNote: e.target.value })
         })
@@ -132,7 +136,7 @@ export function createStudioBouquetSection({
         el('label', { for: 'stSecretPs', className: 'builder-label', text: t('studio.secretPsLabel') }),
         el('textarea', {
           id: 'stSecretPs', className: 'builder-input studio-textarea', rows: '2', maxlength: '400',
-          placeholder: 'Sadece alıcının açıp okuyacağı küçük bir P.S. notu…',
+          placeholder: t('studio.placeholders.secretPs'),
           value: activeItem.secretPs || '',
           onInput: (e) => onUpdateItem(safeIdx, { secretPs: e.target.value })
         })

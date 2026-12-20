@@ -5,7 +5,7 @@ import './styles/studio.css';
 import './styles/recipient.css';
 import './styles/account.css';
 import './styles/support.css';
-import { getLocale, t } from './i18n/index.js';
+import { getLocale, onLocaleChange, setLocale, SUPPORTED_LOCALES, t } from './i18n/index.js';
 import { getCurrentRoute, navigate, onRouteChange } from './router.js';
 import { onAuthChange, refreshAuth } from './state/authState.js';
 import { getTray, onTrayChange } from './state/giftTray.js';
@@ -34,7 +34,8 @@ function mountApp() {
 
   const countBadge = el('span', { className: 'nav-count-badge', text: String(getTray().length) });
   const authDot = el('span', { className: 'nav-auth-dot', hidden: true, 'aria-hidden': 'true' });
-  const navLinks = NAV_ITEMS.map((item) => {
+  const navEntries = NAV_ITEMS.map((item) => {
+    const labelSpan = el('span', { text: t(item.labelKey) });
     const link = el(
       'a',
       {
@@ -46,13 +47,31 @@ function mountApp() {
           navigate(item.path);
         }
       },
-      el('span', { text: t(item.labelKey) }),
+      labelSpan,
       item.showCount ? countBadge : null,
       item.showAuthDot ? authDot : null
     );
-    return link;
+    return { item, link, labelSpan };
   });
+  const navLinks = navEntries.map((entry) => entry.link);
 
+  const langButtons = SUPPORTED_LOCALES.map((code) =>
+    el('button', {
+      type: 'button',
+      className: `lang-btn${getLocale() === code ? ' is-active' : ''}`,
+      'aria-pressed': String(getLocale() === code),
+      dataset: { locale: code },
+      text: code.toUpperCase(),
+      onClick: () => setLocale(code)
+    })
+  );
+  const langSwitcher = el(
+    'div',
+    { className: 'lang-switcher glass-pill', role: 'group', 'aria-label': t('nav.langSwitchLabel') },
+    ...langButtons
+  );
+
+  const brandSubEl = el('span', { className: 'site-dedication', text: t('brand.conservatory') });
   const brandLink = el(
     'a',
     {
@@ -66,7 +85,7 @@ function mountApp() {
     createCrestLogo({ size: 36 }),
     el('div', { className: 'brand-titles' },
       el('span', { className: 'site-title font-serif-display', text: t('brand.name') }),
-      el('span', { className: 'site-dedication', text: t('brand.conservatory') })
+      brandSubEl
     )
   );
 
@@ -74,7 +93,7 @@ function mountApp() {
   const header = el('header', { className: 'site-header' },
     el('div', { className: 'header-inner' },
       brandLink,
-      el('nav', { className: 'header-nav', 'aria-label': t('brand.name') }, ...navLinks)
+      el('nav', { className: 'header-nav', 'aria-label': t('brand.name') }, ...navLinks, langSwitcher)
     )
   );
   const outlet = el('main');
@@ -121,6 +140,21 @@ function mountApp() {
 
   onTrayChange((items) => { countBadge.textContent = String(items.length); });
   onAuthChange((auth) => { authDot.hidden = !auth.authenticated; });
+  onLocaleChange((code) => {
+    document.documentElement.lang = code;
+    document.title = t('meta.title');
+    brandSubEl.textContent = t('brand.conservatory');
+    langSwitcher.setAttribute('aria-label', t('nav.langSwitchLabel'));
+    for (const entry of navEntries) {
+      entry.labelSpan.textContent = t(entry.item.labelKey);
+    }
+    for (const btn of langButtons) {
+      const active = btn.dataset.locale === code;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
+    renderRoute(getCurrentRoute());
+  });
   onRouteChange(renderRoute);
   renderRoute(getCurrentRoute());
   refreshAuth();

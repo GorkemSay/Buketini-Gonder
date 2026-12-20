@@ -161,6 +161,36 @@ p, li {
   color: var(--ink-muted);
 }
 
+.lang-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+}
+
+.lang-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font: 600 0.74rem/1 var(--font-sans);
+  letter-spacing: 0.04em;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.lang-btn:hover {
+  color: var(--ink-main);
+}
+
+.lang-btn.is-active {
+  background: var(--chip-active-bg);
+  color: var(--chip-active-ink);
+}
+
 .btn-primary-action {
   appearance: none;
   border: none;

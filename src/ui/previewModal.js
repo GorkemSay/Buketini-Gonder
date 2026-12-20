@@ -2,6 +2,7 @@ import { CUSTOM_BUILDER_LIMITS } from '../../shared/catalog.js';
 import { hasEntitlement } from '../state/authState.js';
 import { getTray } from '../state/giftTray.js';
 import { t } from '../i18n/index.js';
+import { localizeBouquet } from '../i18n/catalogLocale.js';
 import { clearAndAppend, el } from './dom.js';
 
 export function createBouquetPreviewModal({ onAddBouquet, onOpenSupport } = {}) {
@@ -171,12 +172,13 @@ export function createBouquetPreviewModal({ onAddBouquet, onOpenSupport } = {}) 
         : t('preview.freeBadge');
     tierBadge.classList.toggle('is-premium', lockedPremium);
     tierBadge.classList.toggle('is-unlocked', ownedPremium);
-    headingEl.textContent = bouquet.nameTr;
+    const loc = localizeBouquet(bouquet);
+    headingEl.textContent = loc.name;
     botanicalEl.textContent = bouquet.botanicalName;
-    meaningEl.textContent = bouquet.meaningTextTr;
-    wrapVal.textContent = bouquet.wrapLabelTr;
+    meaningEl.textContent = loc.meaningText;
+    wrapVal.textContent = loc.wrapLabel;
     piecesVal.textContent = String(bouquet.pieceCount);
-    clearAndAppend(chipsRow, ...bouquet.meaningsTr.map((m) => el('span', { className: 'meaning-chip', text: m })));
+    clearAndAppend(chipsRow, ...loc.meanings.map((m) => el('span', { className: 'meaning-chip', text: m })));
     clearAndAppend(swatchRow, ...bouquet.swatches.map((hex) => el('span', { className: 'shop-swatch', style: `background:${hex}`, 'aria-hidden': 'true' })));
     addBtn.textContent = lockedPremium ? `✦ ${t('shop.unlockBtn')} (₺${bouquet.priceTry})` : t('preview.addToTray');
     addBtn.disabled = !lockedPremium && getTray().length >= CUSTOM_BUILDER_LIMITS.maxBouquetsPerGift;

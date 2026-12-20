@@ -1,21 +1,23 @@
 import { getBouquetById, getFlowerById, getWrapById } from '../../shared/catalog.js';
 import { t } from '../i18n/index.js';
+import { localizeBouquet, localizeFlowerName, localizeItemName } from '../i18n/catalogLocale.js';
 import { clearAndAppend, el } from './dom.js';
 
 function getItemMeta(item) {
   if (item.kind === 'catalog') {
     const b = getBouquetById(item.bouquetId);
+    const loc = localizeBouquet(b);
     return {
       botanicalName: b?.botanicalName || '',
-      meanings: b?.meaningsTr || [],
-      meaningText: b?.meaningTextTr || '',
-      wrapLabel: b?.wrapLabelTr || '',
+      meanings: loc.meanings || [],
+      meaningText: loc.meaningText || '',
+      wrapLabel: loc.wrapLabel || '',
       pieceCount: b?.pieceCount || 180,
       swatches: b?.swatches || [],
       isPremium: b?.tier === 'premium'
     };
   }
-  const names = item.recipe.mainFlowers.map((e) => getFlowerById(e.flowerId)?.nameTr).filter(Boolean);
+  const names = item.recipe.mainFlowers.map((e) => localizeFlowerName(getFlowerById(e.flowerId))).filter(Boolean);
   const botanical = item.recipe.mainFlowers.map((e) => getFlowerById(e.flowerId)?.botanicalName).filter(Boolean).join(' · ');
   const wrap = getWrapById(item.recipe.wrapId);
   const pieceCount = 58 + [...item.recipe.mainFlowers, ...item.recipe.fillers].reduce(
@@ -33,8 +35,8 @@ function getItemMeta(item) {
   return {
     botanicalName: botanical,
     meanings: names.slice(0, 3),
-    meaningText: `${names.join(', ')} ile özel olarak bir araya getirilen kişiselleştirilmiş LEGO buket.`,
-    wrapLabel: wrap?.nameTr || 'Özel Sargı',
+    meaningText: t('details.customBouquetDesc', { flowers: names.join(', ') }),
+    wrapLabel: localizeItemName(wrap) || t('details.customWrapFallback'),
     pieceCount,
     swatches: swatches.slice(0, 5),
     isPremium: false

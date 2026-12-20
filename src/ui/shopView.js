@@ -2,6 +2,7 @@ import { CURATED_BOUQUETS, CUSTOM_BUILDER_LIMITS } from '../../shared/catalog.js
 import { hasEntitlement, onAuthChange, refreshAuth } from '../state/authState.js';
 import { addToTray, createCatalogTrayItem, getTray, onTrayChange } from '../state/giftTray.js';
 import { t } from '../i18n/index.js';
+import { localizeBouquet } from '../i18n/catalogLocale.js';
 import { createBouquetPreviewModal } from './previewModal.js';
 import { createSupportModal } from './supportModal.js';
 import { mountTrayBar } from './trayBar.js';
@@ -46,8 +47,10 @@ export function mountShopView(container, { query = {}, onNavigate, rootClassTarg
   function handleAdd(bouquetId) {
     const item = createCatalogTrayItem(bouquetId);
     const res = addToTray(item);
+    const bouquetDef = CURATED_BOUQUETS.find((b) => b.id === bouquetId);
+    const displayTitle = bouquetDef ? localizeBouquet(bouquetDef).name : item.title;
     statusText = res.ok
-      ? t('shop.addedToast', { title: item.title })
+      ? t('shop.addedToast', { title: displayTitle })
       : t('builder.trayFull');
     render();
     return res;
@@ -122,9 +125,9 @@ export function mountShopView(container, { query = {}, onNavigate, rootClassTarg
       el('div', { className: 'swatch-row' },
         ...bouquet.swatches.map((hex) => el('span', { className: 'shop-swatch', style: `background:${hex}`, 'aria-hidden': 'true' }))
       ),
-      el('h3', { className: 'font-serif-display shop-card-title', text: bouquet.nameTr }),
+      el('h3', { className: 'font-serif-display shop-card-title', text: localizeBouquet(bouquet).name }),
       el('p', { className: 'shop-card-botanical', text: bouquet.botanicalName }),
-      el('p', { className: 'shop-card-meta', text: `${bouquet.wrapLabelTr} · ${bouquet.pieceCount} parça` }),
+      el('p', { className: 'shop-card-meta', text: `${localizeBouquet(bouquet).wrapLabel} · ${t('builder.pieceEstimate', { count: bouquet.pieceCount })}` }),
       el('div', { className: 'shop-card-actions' }, previewBtn, primaryBtn)
     );
   }

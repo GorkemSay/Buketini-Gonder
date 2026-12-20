@@ -1,13 +1,15 @@
 import { CURATED_BOUQUETS } from '../../shared/catalog.js';
 import { getOAuthStartUrl } from '../api/authClient.js';
-import { t } from '../i18n/index.js';
+import { getLocale, t } from '../i18n/index.js';
+import { localizeBouquet } from '../i18n/catalogLocale.js';
 import { el } from './dom.js';
 import { createAppleLogo, createGoogleLogo } from './oauthIcons.js';
 
 function formatDateTr(iso) {
   if (!iso) return '';
   try {
-    return new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' });
+    const tag = getLocale() === 'en' ? 'en-US' : 'tr-TR';
+    return new Date(iso).toLocaleDateString(tag, { day: 'numeric', month: 'short', year: 'numeric' });
   } catch {
     return '';
   }
@@ -196,19 +198,20 @@ export function createUnlockedGallerySection({ entitlements, onReuse, onNavigate
   }
 
   const grid = el('div', { className: 'account-unlocked-grid' },
-    ...unlocked.map((bouquet) =>
-      el('article', { className: 'account-unlocked-card glass-panel' },
+    ...unlocked.map((bouquet) => {
+      const loc = localizeBouquet(bouquet);
+      return el('article', { className: 'account-unlocked-card glass-panel' },
         el('span', { className: 'tier-badge is-premium', text: t('tiers.premium') }),
-        el('h3', { className: 'font-serif-display account-gift-title', text: bouquet.nameTr }),
-        el('p', { className: 'account-muted', text: bouquet.meaningTextTr || bouquet.shortTagTr }),
+        el('h3', { className: 'font-serif-display account-gift-title', text: loc.name }),
+        el('p', { className: 'account-muted', text: loc.meaningText || loc.shortTag }),
         el('button', {
           type: 'button',
           className: 'btn-primary-action',
           text: t('account.reuseInNewGift'),
           onClick: () => onReuse?.(bouquet)
         })
-      )
-    )
+      );
+    })
   );
   section.appendChild(grid);
   return section;

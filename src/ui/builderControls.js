@@ -8,6 +8,7 @@ import {
   getWrapById
 } from '../../shared/catalog.js';
 import { t } from '../i18n/index.js';
+import { localizeFlowerName, localizeItemName } from '../i18n/catalogLocale.js';
 import { clearAndAppend, el } from './dom.js';
 
 const MAIN_FLOWERS = FLOWERS.filter((f) => f.tier === 'free' && f.role === 'main');
@@ -132,13 +133,14 @@ export function createBuilderControls(container, callbacks) {
       onRecipeChange(next);
     };
 
+    const flowerName = localizeFlowerName(flower);
     const variantBtns = flower.variants.map((v) =>
       el('button', {
         type: 'button',
         className: `variant-dot${v.id === activeVariantId ? ' is-active' : ''}`,
         style: `background:${v.hex}`,
         title: v.nameTr,
-        'aria-label': `${flower.nameTr} — ${v.nameTr}`,
+        'aria-label': `${flowerName} — ${v.nameTr}`,
         'aria-pressed': String(v.id === activeVariantId),
         disabled: count === 0 && !canAddNew,
         onClick: () => mutateList(count > 0 ? count : 1, v.id)
@@ -150,7 +152,7 @@ export function createBuilderControls(container, callbacks) {
       { className: `flower-card${count > 0 ? ' is-selected' : ''}` },
       el('div', { className: 'flower-card-top' },
         el('div', { className: 'flower-card-names' },
-          el('span', { className: 'flower-card-name', text: flower.nameTr }),
+          el('span', { className: 'flower-card-name', text: flowerName }),
           el('span', { className: 'flower-card-botanical', text: flower.botanicalName })
         ),
         el('span', { className: 'flower-count-badge', text: String(count) })
@@ -160,12 +162,12 @@ export function createBuilderControls(container, callbacks) {
         el('div', { className: 'stepper' },
           el('button', {
             type: 'button', className: 'stepper-btn', disabled: count <= 0,
-            'aria-label': t('builder.removeStem', { name: flower.nameTr }), text: '−',
+            'aria-label': t('builder.removeStem', { name: flowerName }), text: '−',
             onClick: () => mutateList(count - 1)
           }),
           el('button', {
             type: 'button', className: 'stepper-btn', disabled: !canIncrement,
-            'aria-label': t('builder.addStem', { name: flower.nameTr }), text: '+',
+            'aria-label': t('builder.addStem', { name: flowerName }), text: '+',
             onClick: () => mutateList(count + 1)
           })
         )
@@ -195,7 +197,7 @@ export function createBuilderControls(container, callbacks) {
         type: 'button',
         className: `choice-chip${recipe.foliageId === fol.id ? ' is-active' : ''}`,
         'aria-pressed': String(recipe.foliageId === fol.id),
-        text: fol.nameTr,
+        text: localizeItemName(fol),
         onClick: () => onRecipeChange({ ...structuredClone(recipe), foliageId: fol.id })
       })
     ));
@@ -208,7 +210,7 @@ export function createBuilderControls(container, callbacks) {
         onClick: () => onRecipeChange({ ...structuredClone(recipe), wrapId: wrap.id })
       },
       el('span', { className: 'wrap-swatch', style: `background:${wrap.hex}`, 'aria-hidden': 'true' }),
-      el('span', { text: wrap.nameTr }))
+      el('span', { text: localizeItemName(wrap) }))
     ));
 
     const customPicker = el('input', {
@@ -223,12 +225,13 @@ export function createBuilderControls(container, callbacks) {
       ribbonRow,
       ...RIBBON_PALETTE.map((sw) => {
         const active = recipe.ribbonHex.toLowerCase() === sw.hex.toLowerCase();
+        const swName = localizeItemName(sw);
         return el('button', {
           type: 'button',
           className: `ribbon-swatch${active ? ' is-active' : ''}`,
           style: `background:${sw.hex}`,
-          title: sw.nameTr,
-          'aria-label': sw.nameTr,
+          title: swName,
+          'aria-label': swName,
           'aria-pressed': String(active),
           onClick: () => onRecipeChange({ ...structuredClone(recipe), ribbonHex: sw.hex })
         });
