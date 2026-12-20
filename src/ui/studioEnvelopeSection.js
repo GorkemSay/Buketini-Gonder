@@ -45,11 +45,11 @@ export function createStudioEnvelopeSection({ draft, trayCount, onPatch, onMoodC
     'div',
     { className: 'studio-lock-fields', hidden: !draft.lock.enabled },
     textField(t('studio.lockSecret'), draft.lock.secret, {
-      id: 'stLockSecret', maxLength: 32, placeholder: '1234',
+      id: 'stLockSecret', maxLength: 32, placeholder: 'Örn. 1905 veya ilk kahvemiz',
       onInput: (v) => onPatch({ lock: { secret: v } })
     }),
     textField(t('studio.lockHint'), draft.lock.hint, {
-      id: 'stLockHint', maxLength: 120,
+      id: 'stLockHint', maxLength: 120, placeholder: 'Örn. Tanıştığımız ay',
       onInput: (v) => onPatch({ lock: { hint: v } })
     })
   );
@@ -125,13 +125,13 @@ export function createStudioEnvelopeSection({ draft, trayCount, onPatch, onMoodC
       envPreview,
       el('div', { className: 'studio-fields-grid cols-3' },
         textField(t('studio.recipientName'), draft.envelope.recipientName, {
-          id: 'stRecipient', maxLength: 60, onInput: (v) => patchEnv('recipientName', v)
+          id: 'stRecipient', maxLength: 60, placeholder: 'Örn. Deniz', onInput: (v) => patchEnv('recipientName', v)
         }),
         textField(t('studio.addressedTo'), draft.envelope.addressedTo, {
-          id: 'stAddressedTo', maxLength: 80, onInput: (v) => patchEnv('addressedTo', v)
+          id: 'stAddressedTo', maxLength: 80, placeholder: 'Örn. Sevgili Deniz’e', onInput: (v) => patchEnv('addressedTo', v)
         }),
         textField(t('studio.deliveryTag'), draft.envelope.deliveryTag, {
-          id: 'stDeliveryTag', maxLength: 40, onInput: (v) => patchEnv('deliveryTag', v)
+          id: 'stDeliveryTag', maxLength: 40, placeholder: 'Örn. Özel Teslimat', onInput: (v) => patchEnv('deliveryTag', v)
         })
       ),
       el('div', { className: 'studio-fields-grid cols-2' },
@@ -140,7 +140,7 @@ export function createStudioEnvelopeSection({ draft, trayCount, onPatch, onMoodC
           onInput: (v) => patchEnv('postageText', v)
         }),
         textField(t('studio.sealLabel'), draft.envelope.sealLabel, {
-          id: 'stSeal', maxLength: 16, onInput: (v) => patchEnv('sealLabel', v)
+          id: 'stSeal', maxLength: 16, placeholder: 'Aç', onInput: (v) => patchEnv('sealLabel', v)
         })
       )
     ),
@@ -148,10 +148,10 @@ export function createStudioEnvelopeSection({ draft, trayCount, onPatch, onMoodC
       el('h3', { className: 'studio-section-title', text: t('studio.letterHeading') }),
       el('div', { className: 'studio-fields-grid' },
         textField(t('studio.letterDate'), draft.letter.dateLabel, {
-          id: 'stLetterDate', maxLength: 60, onInput: (v) => onPatch({ letter: { dateLabel: v } })
+          id: 'stLetterDate', maxLength: 60, placeholder: 'Örn. 14 Şubat 2026', onInput: (v) => onPatch({ letter: { dateLabel: v } })
         }),
         textField(t('studio.letterGreeting'), draft.letter.greeting, {
-          id: 'stLetterGreeting', maxLength: 100, onInput: (v) => onPatch({ letter: { greeting: v } })
+          id: 'stLetterGreeting', maxLength: 100, placeholder: 'Örn. Canım Deniz,', onInput: (v) => onPatch({ letter: { greeting: v } })
         })
       ),
       el('div', { className: 'studio-field' },
@@ -163,10 +163,10 @@ export function createStudioEnvelopeSection({ draft, trayCount, onPatch, onMoodC
       ),
       el('div', { className: 'studio-fields-grid' },
         textField(t('studio.letterClosing'), draft.letter.closing, {
-          id: 'stLetterClosing', maxLength: 80, onInput: (v) => onPatch({ letter: { closing: v } })
+          id: 'stLetterClosing', maxLength: 80, placeholder: 'Örn. Tüm sevgimle,', onInput: (v) => onPatch({ letter: { closing: v } })
         }),
         textField(t('studio.letterSignature'), draft.letter.signature, {
-          id: 'stLetterSignature', maxLength: 80, onInput: (v) => onPatch({ letter: { signature: v } })
+          id: 'stLetterSignature', maxLength: 80, placeholder: 'Örn. Adın', onInput: (v) => onPatch({ letter: { signature: v } })
         })
       )
     ),

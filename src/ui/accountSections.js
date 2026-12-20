@@ -2,6 +2,7 @@ import { CURATED_BOUQUETS } from '../../shared/catalog.js';
 import { getOAuthStartUrl } from '../api/authClient.js';
 import { t } from '../i18n/index.js';
 import { el } from './dom.js';
+import { createAppleLogo, createGoogleLogo } from './oauthIcons.js';
 
 function formatDateTr(iso) {
   if (!iso) return '';
@@ -22,16 +23,24 @@ export function createSignInCard({ devMockAuthEnabled, trayCount, apiOffline, on
     el(
       'div',
       { className: 'account-oauth-row' },
-      el('a', {
-        href: getOAuthStartUrl('google', '/hesabim'),
-        className: 'btn-primary-action account-oauth-btn',
-        text: t('account.googleBtn')
-      }),
-      el('a', {
-        href: getOAuthStartUrl('apple', '/hesabim'),
-        className: 'btn-ghost-action account-oauth-btn',
-        text: t('account.appleBtn')
-      })
+      el(
+        'a',
+        {
+          href: getOAuthStartUrl('google', '/hesabim'),
+          className: 'account-oauth-btn account-oauth-google'
+        },
+        createGoogleLogo(),
+        el('span', { text: t('account.googleBtn') })
+      ),
+      el(
+        'a',
+        {
+          href: getOAuthStartUrl('apple', '/hesabim'),
+          className: 'account-oauth-btn account-oauth-apple'
+        },
+        createAppleLogo(),
+        el('span', { text: t('account.appleBtn') })
+      )
     ),
     devMockAuthEnabled
       ? el(

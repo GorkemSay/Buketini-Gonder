@@ -7,6 +7,7 @@ import {
 import { t } from '../i18n/index.js';
 import { getAuthState, hasEntitlement, onAuthChange, refreshAuth } from '../state/authState.js';
 import { clearAndAppend, el } from './dom.js';
+import { createAppleLogo, createGoogleLogo } from './oauthIcons.js';
 
 function getProviderBadgeText(config) {
   const p = config?.provider;
@@ -157,8 +158,18 @@ export function createSupportModal({ onUnlocked, onAddAndGoStudio, onNavigate } 
       return el('div', { className: 'support-action-box' },
         el('p', { className: 'account-muted', text: t('support.signInToUnlock') }),
         el('div', { className: 'support-cta-row' },
-          el('a', { href: getOAuthStartUrl('google', returnPath), className: 'btn-primary-action account-oauth-btn', text: t('account.googleBtn') }),
-          el('a', { href: getOAuthStartUrl('apple', returnPath), className: 'btn-ghost-action account-oauth-btn', text: t('account.appleBtn') })
+          el(
+            'a',
+            { href: getOAuthStartUrl('google', returnPath), className: 'account-oauth-btn account-oauth-google' },
+            createGoogleLogo(),
+            el('span', { text: t('account.googleBtn') })
+          ),
+          el(
+            'a',
+            { href: getOAuthStartUrl('apple', returnPath), className: 'account-oauth-btn account-oauth-apple' },
+            createAppleLogo(),
+            el('span', { text: t('account.appleBtn') })
+          )
         )
       );
     }

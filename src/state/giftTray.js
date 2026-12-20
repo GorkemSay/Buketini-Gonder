@@ -71,12 +71,12 @@ export function createCustomTrayItem(recipe, { title, personalNote } = {}) {
   return giftBouquetItemSchema.parse({
     kind: 'custom',
     title: (title || fallbackTitle).trim().slice(0, 80) || fallbackTitle,
-    personalNote: (personalNote || 'Sana özel özenle seçtiğim LEGO çiçeklerden oluşuyor.').trim().slice(0, 800),
-    secretPs: '',
+    personalNote: (personalNote || 'Her çiçeği ve rengi seni düşünerek tek tek seçtim; hiç solmayan küçük bir hatıra.').trim().slice(0, 800),
+    secretPs: 'Bu çiçekler hiç solmayacak, tıpkı güzel anılarımız gibi.',
     pins: [
-      { id: 'pin-1', label: 'Taç Çiçek', text: 'Bu buketin kalbindeki en özel anlam.' },
-      { id: 'pin-2', label: 'Yan Detay', text: 'Özenle seçtiğim her renk senin için.' },
-      { id: 'pin-3', label: 'Küçük Not', text: 'Hiç solmayan güzel bir hatıra.' }
+      { id: 'pin-1', label: 'Kalbindeki Çiçek', text: 'Bu buketin tam ortasına senin için en özel çiçeği yerleştirdim.' },
+      { id: 'pin-2', label: 'Renklerin Dili', text: 'Her bir rengi seni düşünerek özenle bir araya getirdim.' },
+      { id: 'pin-3', label: 'Küçük Bir Hatıra', text: 'Ne zaman istersen geri dönüp bakabileceğin, hiç solmayan bir buket.' }
     ],
     recipe: validRecipe
   });

@@ -103,7 +103,7 @@ export const tr = {
     trayFull: 'Hediye sepeti dolu (4/4). Yeni buket için birini çıkarın.',
     addedToTray: '"{title}" hediye sepetine eklendi.',
     defaultCustomTitle: 'Özel Buketim',
-    defaultPersonalNote: 'Sana özel özenle seçtiğim LEGO çiçeklerden oluşuyor.',
+    defaultPersonalNote: 'Her çiçeği ve rengi seni düşünerek tek tek seçtim; hiç solmayan küçük bir hatıra.',
     loadingPreview: '3B buket hazırlanıyor…',
     exclusiveNote: 'Özel LED/kristal edisyonlar yalnızca Destek Buketleri bölümünde yer alır.'
   },

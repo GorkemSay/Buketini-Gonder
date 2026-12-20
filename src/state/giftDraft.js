@@ -7,21 +7,21 @@ const subscribers = new Set();
 export const DEFAULT_GIFT_DRAFT = Object.freeze({
   locale: 'tr',
   envelope: Object.freeze({
-    recipientName: 'Sevgili Arkadaşım',
-    addressedTo: 'Sevgili Arkadaşıma',
+    recipientName: 'Canım',
+    addressedTo: 'Senin İçin Özel',
     deliveryTag: 'Özel Teslimat',
     postageText: '',
     sealLabel: 'Aç'
   }),
   letter: Object.freeze({
-    dateLabel: 'Sana Özel Bir Gün',
-    greeting: 'Merhaba,',
+    dateLabel: 'Bugünün Hatırasına',
+    greeting: 'Canım,',
     paragraphsText:
-      'Senin için hiç solmayacak, dilediğin zaman geri dönüp bakabileceğin küçük bir cam sera hazırladım.\n\nHer buketin içinde sana özel notlar ve ✦ simgeleriyle saklı küçük mesajlar var.',
-    closing: 'Sevgiyle,',
-    signature: 'Gönderen',
+      'Senin için hiç solmayacak, her baktığında yüzünde küçük bir tebessüm bırakacak bir cam sera hazırladım.\n\nBuketleri 360° çevirip yakından inceleyebilir, ışık atmosferini değiştirebilir ve çiçeklerin arasına sakladığım ✦ notları keşfedebilirsin.\n\nİyi ki varsın; bu küçük bahçe ne zaman istersen burada seni bekliyor olacak.',
+    closing: 'Tüm sevgimle,',
+    signature: 'Seni Çok Seven Biri',
     postmarkTop: 'ÖZEL',
-    postmarkMid: 'Hatıra',
+    postmarkMid: 'Cam Sera',
     postmarkBottom: 'NO. 01'
   }),
   atmosphere: Object.freeze({
@@ -50,12 +50,53 @@ function cloneDraft(d) {
   };
 }
 
+const LEGACY_V1_DEFAULTS = Object.freeze({
+  recipientName: 'Sevgili Arkadaşım',
+  addressedTo: 'Sevgili Arkadaşıma',
+  dateLabel: 'Sana Özel Bir Gün',
+  greeting: 'Merhaba,',
+  paragraphsText:
+    'Senin için hiç solmayacak, dilediğin zaman geri dönüp bakabileceğin küçük bir cam sera hazırladım.\n\nHer buketin içinde sana özel notlar ve ✦ simgeleriyle saklı küçük mesajlar var.',
+  closing: 'Sevgiyle,',
+  signature: 'Gönderen',
+  postmarkMid: 'Hatıra'
+});
+
+function migrateLegacyDefaults(draft) {
+  const next = cloneDraft(draft);
+  if (next.envelope.recipientName === LEGACY_V1_DEFAULTS.recipientName) {
+    next.envelope.recipientName = DEFAULT_GIFT_DRAFT.envelope.recipientName;
+  }
+  if (next.envelope.addressedTo === LEGACY_V1_DEFAULTS.addressedTo) {
+    next.envelope.addressedTo = DEFAULT_GIFT_DRAFT.envelope.addressedTo;
+  }
+  if (next.letter.dateLabel === LEGACY_V1_DEFAULTS.dateLabel) {
+    next.letter.dateLabel = DEFAULT_GIFT_DRAFT.letter.dateLabel;
+  }
+  if (next.letter.greeting === LEGACY_V1_DEFAULTS.greeting) {
+    next.letter.greeting = DEFAULT_GIFT_DRAFT.letter.greeting;
+  }
+  if (next.letter.paragraphsText === LEGACY_V1_DEFAULTS.paragraphsText) {
+    next.letter.paragraphsText = DEFAULT_GIFT_DRAFT.letter.paragraphsText;
+  }
+  if (next.letter.closing === LEGACY_V1_DEFAULTS.closing) {
+    next.letter.closing = DEFAULT_GIFT_DRAFT.letter.closing;
+  }
+  if (next.letter.signature === LEGACY_V1_DEFAULTS.signature) {
+    next.letter.signature = DEFAULT_GIFT_DRAFT.letter.signature;
+  }
+  if (next.letter.postmarkMid === LEGACY_V1_DEFAULTS.postmarkMid) {
+    next.letter.postmarkMid = DEFAULT_GIFT_DRAFT.letter.postmarkMid;
+  }
+  return next;
+}
+
 function readDraft() {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return cloneDraft(DEFAULT_GIFT_DRAFT);
     const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
     if (!raw) return cloneDraft(DEFAULT_GIFT_DRAFT);
-    return cloneDraft(JSON.parse(raw));
+    return migrateLegacyDefaults(JSON.parse(raw));
   } catch {
     return cloneDraft(DEFAULT_GIFT_DRAFT);
   }
