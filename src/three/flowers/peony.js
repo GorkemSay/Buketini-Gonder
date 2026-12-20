@@ -1,40 +1,51 @@
 import * as THREE from 'three';
-import { createLegoBrick } from '../legoMaterials.js';
 import { addLegoStem, createCalyx, resolveVariant } from './stemHelper.js';
+import { createSculptedPetal, createStamenCluster, placeRadialRing } from './petalGeometries.js';
 
 const PEONY_PALETTES = {
-  blush: { inner: '#E89AB0', mid: '#EFB5C4', outer: '#F8D4DD', core: '#F3CF6E' },
-  ivory: { inner: '#EFE2D4', mid: '#F5ECE3', outer: '#FCF8F4', core: '#EBC86E' },
-  coral: { inner: '#D87266', mid: '#E3877B', outer: '#F0ABA1', core: '#F2C963' }
+  blush: { inner: '#DF85A0', mid: '#EDA5BA', outer: '#F6C6D4', rim: '#FCE3EB', core: '#F3CF6E' },
+  ivory: { inner: '#E8D8C6', mid: '#F2E7DA', outer: '#F9F3EB', rim: '#FFFFFF', core: '#EBC86E' },
+  coral: { inner: '#CE6257', mid: '#DE7B70', outer: '#EC9E95', rim: '#F6C2BC', core: '#F2C963' }
 };
 
 export function createPeonyFlower({ variant = 'blush', color, scale = 1.0, stemLength = 0 } = {}) {
   const flower = new THREE.Group();
   const base = resolveVariant(PEONY_PALETTES, variant, 'blush');
+  const col = (c) => color || c;
 
-  flower.add(createCalyx('#597F54', [0.22, 0.13, 0.22]));
+  flower.add(createCalyx('#567C50', [0.20, 0.12, 0.20]));
 
   // Golden tucked stamen heart
-  const core = createLegoBrick({ size: [0.12, 0.09, 0.12], color: base.core, studs: [2, 2], studRadius: 0.020 });
-  core.position.y = 0.085;
-  flower.add(core);
+  flower.add(createStamenCluster({
+    count: 8, radius: 0.055, height: 0.13,
+    filamentColor: '#F5DF8A', antherColor: base.core, pistilColor: null
+  }));
 
-  // Sumptuous 3-tier cupped peony globe
+  // 4 sumptuous overlapping sculpted peony tiers (35 petals)
   const rings = [
-    { count: 5, r: 0.11, y: 0.13, w: 0.19, h: 0.18, d: 0.058, tilt: 0.16, col: color || base.inner, phase: 0.2 },
-    { count: 7, r: 0.19, y: 0.10, w: 0.21, h: 0.19, d: 0.058, tilt: 0.36, col: color || base.mid, phase: 0.5 },
-    { count: 9, r: 0.28, y: 0.05, w: 0.22, h: 0.18, d: 0.056, tilt: 0.62, col: color || base.outer, phase: 0.0 }
+    { count: 5, r: 0.055, y: 0.03, tilt: 0.18, yaw: 0.2, w: 0.18, l: 0.24, kind: 'ruffled', c: col(base.inner) },
+    { count: 8, r: 0.105, y: 0.02, tilt: 0.42, yaw: 0.55, w: 0.22, l: 0.27, kind: 'cupped', c: col(base.mid) },
+    { count: 10, r: 0.16, y: 0.005, tilt: 0.68, yaw: 0.1, w: 0.24, l: 0.28, kind: 'ruffled', c: col(base.outer) },
+    { count: 12, r: 0.21, y: -0.015, tilt: 0.96, yaw: 0.35, w: 0.25, l: 0.28, kind: 'cupped', c: col(base.rim) }
   ];
 
   for (const r of rings) {
-    for (let i = 0; i < r.count; i += 1) {
-      const a = (i / r.count) * Math.PI * 2 + r.phase;
-      const p = createLegoBrick({ size: [r.w, r.h, r.d], color: r.col, studs: [2, 1], studRadius: 0.025 });
-      p.position.set(Math.cos(a) * r.r, r.y, Math.sin(a) * r.r);
-      p.rotation.set(r.tilt, -a + Math.PI / 2 + 0.12, 0);
-      flower.add(p);
-    }
+    placeRadialRing(flower, {
+      count: r.count, radius: r.r, y: r.y, tilt: r.tilt, yawOffset: r.yaw,
+      buildPetal: (i) => createSculptedPetal({
+        kind: r.kind, width: r.w, length: r.l, thickness: 0.018, cup: 0.055, arch: 0.035,
+        color: r.c, stud: r.count === 10 && i % 3 === 0, studRadius: 0.018, castShadow: r.count <= 8
+      })
+    });
   }
+
+  placeRadialRing(flower, {
+    count: 5, radius: 0.08, y: -0.035, tilt: 1.38, yawOffset: 0.15,
+    buildPetal: () => createSculptedPetal({
+      kind: 'pointed', width: 0.10, length: 0.24, thickness: 0.016, cup: 0.01, arch: 0.03,
+      color: '#52784E', matOpts: { roughness: 0.38 }
+    })
+  });
 
   addLegoStem(flower, { stemLength, radius: 0.036 });
   flower.scale.setScalar(scale);

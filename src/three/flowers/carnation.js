@@ -1,47 +1,46 @@
 import * as THREE from 'three';
-import { createLegoBrick } from '../legoMaterials.js';
-import { addLegoStem, createCalyx, resolveVariant } from './stemHelper.js';
+import { getLegoMaterial } from '../legoMaterials.js';
+import { addLegoStem, resolveVariant } from './stemHelper.js';
+import { createSculptedPetal, placeRadialRing } from './petalGeometries.js';
 
 const CARNATION_PALETTES = {
-  'rose-pink': { outer: '#E290A0', mid: '#D97C8C', inner: '#C46273' },
-  ivory: { outer: '#F6EFE6', mid: '#EFE4D6', inner: '#E5D3BE' },
-  ruby: { outer: '#BD3F56', mid: '#A63348', inner: '#832134' }
+  'rose-pink': { core: '#B65066', inner: '#CD687D', mid: '#DF8396', outer: '#EDA5B4' },
+  ivory: { core: '#DFCDBA', inner: '#EBE0D3', mid: '#F4EDE4', outer: '#FCF8F4' },
+  ruby: { core: '#6F182A', inner: '#8F2438', mid: '#AD344A', outer: '#C94D62' }
 };
 
 export function createCarnationFlower({ variant = 'rose-pink', color, scale = 1.0, stemLength = 0 } = {}) {
   const flower = new THREE.Group();
   const base = resolveVariant(CARNATION_PALETTES, variant, 'rose-pink');
-  const outer = color || base.outer;
-  const mid = color || base.mid;
-  const inner = color || base.inner;
+  const col = (c) => color || c;
 
-  // Bulbous green carnation calyx
-  flower.add(createCalyx('#5A8357', [0.16, 0.16, 0.16]));
+  // Signature tall tubular carnation calyx
+  const calyx = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.095, 0.068, 0.22, 10),
+    getLegoMaterial('#567D56', { roughness: 0.36, clearcoat: 0.28 })
+  );
+  calyx.position.y = -0.10;
+  flower.add(calyx);
 
-  // 3 concentric ruffled rings of tilted beveled plates
-  const rings = [
-    { count: 5, radius: 0.08, y: 0.12, w: 0.13, h: 0.14, d: 0.048, tilt: 0.25, col: inner, phase: 0.2 },
-    { count: 7, radius: 0.145, y: 0.10, w: 0.15, h: 0.14, d: 0.046, tilt: 0.48, col: mid, phase: 0.5 },
-    { count: 9, radius: 0.21, y: 0.07, w: 0.16, h: 0.13, d: 0.044, tilt: 0.72, col: outer, phase: 0.0 }
+  // 4 dense ruffled scalloped tiers forming a rich carnation pom-pom
+  const tiers = [
+    { count: 5, r: 0.03, y: 0.06, tilt: 0.14, yaw: 0.2, w: 0.15, l: 0.20, c: col(base.core) },
+    { count: 8, r: 0.075, y: 0.04, tilt: 0.42, yaw: 0.5, w: 0.18, l: 0.22, c: col(base.inner) },
+    { count: 11, r: 0.12, y: 0.015, tilt: 0.72, yaw: 0.1, w: 0.19, l: 0.23, c: col(base.mid) },
+    { count: 13, r: 0.15, y: -0.01, tilt: 1.05, yaw: 0.35, w: 0.19, l: 0.22, c: col(base.outer) }
   ];
 
-  for (const r of rings) {
-    for (let i = 0; i < r.count; i += 1) {
-      const a = (i / r.count) * Math.PI * 2 + r.phase;
-      const ruffle = Math.sin(i * 2.4) * 0.08;
-      const plate = createLegoBrick({
-        size: [r.w, r.h, r.d],
-        color: r.col,
-        studs: [2, 1],
-        studRadius: 0.022
-      });
-      plate.position.set(Math.cos(a) * r.radius, r.y + ruffle * 0.12, Math.sin(a) * r.radius);
-      plate.rotation.set(r.tilt + ruffle, -a + Math.PI / 2, ruffle * 0.8);
-      flower.add(plate);
-    }
+  for (const t of tiers) {
+    placeRadialRing(flower, {
+      count: t.count, radius: t.r, y: t.y, tilt: t.tilt, yawOffset: t.yaw,
+      buildPetal: (i) => createSculptedPetal({
+        kind: 'ruffled', width: t.w, length: t.l, thickness: 0.016, cup: 0.028, arch: 0.03,
+        color: t.c, stud: t.count === 11 && i % 3 === 0, studRadius: 0.016, castShadow: t.count <= 8
+      })
+    });
   }
 
-  addLegoStem(flower, { stemLength, radius: 0.03 });
+  addLegoStem(flower, { stemLength, radius: 0.030 });
   flower.scale.setScalar(scale);
   return flower;
 }

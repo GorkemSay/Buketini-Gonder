@@ -1,50 +1,61 @@
 import * as THREE from 'three';
-import { createLegoBrick, getLegoMaterial } from '../legoMaterials.js';
+import { getLegoMaterial } from '../legoMaterials.js';
 import { addLegoStem } from './stemHelper.js';
+import { createSculptedPetal, placeRadialRing } from './petalGeometries.js';
 
-function buildTinyBlossom(petalHex) {
-  const b = new THREE.Group();
-  const center = createLegoBrick({ size: [0.042, 0.035, 0.042], color: '#F2C94C', studs: [1, 1], studRadius: 0.014, castShadow: false });
-  center.position.y = 0.018;
-  b.add(center);
+function createBlossom(color = '#7FAFE3', sc = 1.0) {
+  const bloom = new THREE.Group();
+  placeRadialRing(bloom, {
+    count: 5, radius: 0.012, y: 0, tilt: 1.42, yawOffset: 0.1,
+    buildPetal: () => createSculptedPetal({
+      kind: 'cupped', width: 0.082, length: 0.105, thickness: 0.012, cup: 0.014, arch: 0.008,
+      color
+    })
+  });
+  const corona = new THREE.Mesh(
+    new THREE.TorusGeometry(0.024, 0.008, 6, 12),
+    getLegoMaterial('#FFFFFF', { roughness: 0.25 })
+  );
+  corona.rotation.x = Math.PI / 2;
+  corona.position.y = 0.014;
+  bloom.add(corona);
 
-  for (let i = 0; i < 5; i += 1) {
-    const a = (i / 5) * Math.PI * 2;
-    const p = createLegoBrick({ size: [0.062, 0.024, 0.072], color: petalHex, studs: [1, 1], studRadius: 0.015, castShadow: false });
-    p.position.set(Math.cos(a) * 0.062, 0.01, Math.sin(a) * 0.062);
-    p.rotation.set(0.08, -a + Math.PI / 2, 0);
-    b.add(p);
-  }
-  return b;
+  const eye = new THREE.Mesh(
+    new THREE.SphereGeometry(0.018, 8, 6),
+    getLegoMaterial('#F2C53D', { roughness: 0.30 })
+  );
+  eye.position.y = 0.016;
+  bloom.add(eye);
+  bloom.scale.setScalar(sc);
+  return bloom;
 }
 
-const OFFSETS = [
-  [0, 0.34, 0],
-  [0.14, 0.24, 0.09],
-  [-0.14, 0.22, 0.08],
-  [0.06, 0.16, -0.15],
-  [-0.10, 0.12, -0.10]
-];
-
-export function createForgetMeNotFlower({ color = '#7EB2DC', scale = 1.0, stemLength = 0 } = {}) {
+export function createForgetMeNotFlower({ color = '#7FAFE3', scale = 1.0, stemLength = 0 } = {}) {
   const flower = new THREE.Group();
-  const twigMat = getLegoMaterial('#6F9368', { roughness: 0.38, clearcoat: 0.24 });
+  const twigMat = getLegoMaterial('#5D8458', { roughness: 0.36 });
+  const UP = new THREE.Vector3(0, 1, 0);
 
-  for (let i = 0; i < OFFSETS.length; i += 1) {
-    const [bx, by, bz] = OFFSETS[i];
+  const nodes = [
+    [0, 0.28, 0, 1.0],
+    [0.12, 0.22, 0.08, 0.92], [-0.13, 0.21, 0.07, 0.90],
+    [0.06, 0.23, -0.12, 0.88], [-0.10, 0.16, -0.11, 0.84],
+    [0.14, 0.14, -0.05, 0.82], [-0.04, 0.15, 0.14, 0.84]
+  ];
+
+  for (const [bx, by, bz, sc] of nodes) {
     const end = new THREE.Vector3(bx, by, bz);
-    const twig = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.014, end.length(), 6), twigMat);
+    const twig = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.012, end.length(), 5), twigMat);
     twig.position.copy(end).multiplyScalar(0.5);
-    twig.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), end.clone().normalize());
+    twig.quaternion.setFromUnitVectors(UP, end.clone().normalize());
     flower.add(twig);
 
-    const b = buildTinyBlossom(i % 2 === 0 ? color : '#9AC5E8');
-    b.position.set(bx, by, bz);
-    b.rotation.set(0.25 * (i % 2 ? 1 : -1), i * 0.9, 0.18 * (i % 3 - 1));
+    const b = createBlossom(color, sc);
+    b.position.copy(end);
+    b.quaternion.setFromUnitVectors(UP, end.clone().add(new THREE.Vector3(0, 0.22, 0)).normalize());
     flower.add(b);
   }
 
-  addLegoStem(flower, { stemLength, radius: 0.020, withLeaves: false });
+  addLegoStem(flower, { stemLength, radius: 0.022, withLeaves: false });
   flower.scale.setScalar(scale);
   return flower;
 }

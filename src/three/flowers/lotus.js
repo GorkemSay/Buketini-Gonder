@@ -1,59 +1,58 @@
 import * as THREE from 'three';
-import { createLegoBrick, getLegoMaterial } from '../legoMaterials.js';
-import { addLegoStem, resolveVariant } from './stemHelper.js';
+import { getLegoMaterial, getStudGeometry } from '../legoMaterials.js';
+import { addLegoStem, createCalyx, resolveVariant } from './stemHelper.js';
+import { createSculptedPetal, createStamenCluster, placeRadialRing } from './petalGeometries.js';
 
 const LOTUS_PALETTES = {
-  'dawn-pink': { inner: '#E2A4B6', outer: '#ECC0CC', tip: '#F8E3E8', pod: '#E3B94B' },
-  'pure-white': { inner: '#EFECE6', outer: '#F7F4EE', tip: '#FFFFFF', pod: '#E3BD52' }
+  'dawn-pink': { inner: '#DE9BB0', mid: '#ECC0CC', outer: '#F7DCE4', pod: '#E3C25B' },
+  'pure-white': { inner: '#EFECE3', mid: '#F7F4EE', outer: '#FFFFFF', pod: '#DFBF58' }
 };
 
-/**
- * Classic daytime opaque ABS lotus (strictly non-luminous — distinct from premium crystal moon lotus).
- */
 export function createLotusFlower({ variant = 'dawn-pink', color, scale = 1.0, stemLength = 0 } = {}) {
   const flower = new THREE.Group();
   const base = resolveVariant(LOTUS_PALETTES, variant, 'dawn-pink');
+  const col = (c) => color || c;
 
-  // Golden flat-topped seed pod
-  const pod = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.115, 0.075, 0.12, 10),
-    getLegoMaterial(base.pod, { roughness: 0.42, clearcoat: 0.28 })
-  );
-  pod.position.y = 0.06;
+  flower.add(createCalyx('#537A50', [0.18, 0.10, 0.18]));
+
+  // Golden lotus seed receptacle with tiny seed studs
+  const podMat = getLegoMaterial(base.pod, { roughness: 0.36, clearcoat: 0.24 });
+  const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.052, 0.11, 12), podMat);
+  pod.position.y = 0.065;
   flower.add(pod);
 
-  const seedCap = createLegoBrick({ size: [0.13, 0.035, 0.13], color: '#C99B32', studs: [2, 2], studRadius: 0.02, castShadow: false });
-  seedCap.position.y = 0.13;
-  flower.add(seedCap);
-
-  // 6 inner upright cupped petals
-  for (let i = 0; i < 6; i += 1) {
-    const a = (i / 6) * Math.PI * 2;
-    const p = createLegoBrick({ size: [0.15, 0.044, 0.26], color: color || base.inner, studs: [1, 2], studRadius: 0.024 });
-    p.position.set(Math.cos(a) * 0.19, 0.11, Math.sin(a) * 0.19);
-    p.rotation.set(-0.62, -a + Math.PI / 2, 0);
-    flower.add(p);
+  const seedGeo = getStudGeometry(0.014, 0.012);
+  const seedMat = getLegoMaterial('#9B7A22', { roughness: 0.45 });
+  for (let s = 0; s < 6; s += 1) {
+    const a = (s / 6) * Math.PI * 2;
+    const dot = new THREE.Mesh(seedGeo, seedMat);
+    dot.position.set(Math.cos(a) * 0.048, 0.125, Math.sin(a) * 0.048);
+    flower.add(dot);
   }
 
-  // 8 outer wide spreading petals
-  for (let i = 0; i < 8; i += 1) {
-    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-    const p = createLegoBrick({ size: [0.17, 0.042, 0.30], color: color || (i % 2 === 0 ? base.outer : base.tip), studs: [2, 2], studRadius: 0.022 });
-    p.position.set(Math.cos(a) * 0.28, 0.04, Math.sin(a) * 0.28);
-    p.rotation.set(-0.18, -a + Math.PI / 2, 0);
-    flower.add(p);
+  flower.add(createStamenCluster({
+    count: 10, radius: 0.095, height: 0.14,
+    filamentColor: '#F3DC84', antherColor: '#E5A82E', pistilColor: null
+  }));
+
+  // 3 staggered rings of 8 sculpted boat-shaped pointed lotus petals
+  const rings = [
+    { count: 8, r: 0.09, y: 0.02, tilt: 0.36, yaw: 0, w: 0.16, l: 0.30, c: col(base.inner) },
+    { count: 8, r: 0.13, y: 0.005, tilt: 0.72, yaw: Math.PI / 8, w: 0.19, l: 0.35, c: col(base.mid) },
+    { count: 8, r: 0.16, y: -0.01, tilt: 1.08, yaw: 0, w: 0.21, l: 0.36, c: col(base.outer) }
+  ];
+
+  for (const r of rings) {
+    placeRadialRing(flower, {
+      count: r.count, radius: r.r, y: r.y, tilt: r.tilt, yawOffset: r.yaw,
+      buildPetal: (i) => createSculptedPetal({
+        kind: 'pointed', width: r.w, length: r.l, thickness: 0.020, cup: 0.052, arch: -0.02,
+        color: r.c, stud: r.tilt === 0.72 && i % 2 === 0, studRadius: 0.018, castShadow: true
+      })
+    });
   }
 
-  // 6 deep-green lotus base sepals
-  for (let i = 0; i < 6; i += 1) {
-    const a = (i / 6) * Math.PI * 2 + 0.26;
-    const s = createLegoBrick({ size: [0.13, 0.04, 0.22], color: '#4E7A55', studs: [1, 1], studRadius: 0.022 });
-    s.position.set(Math.cos(a) * 0.20, -0.02, Math.sin(a) * 0.20);
-    s.rotation.set(0.18, -a + Math.PI / 2, 0);
-    flower.add(s);
-  }
-
-  addLegoStem(flower, { stemLength, radius: 0.038, withLeaves: false });
+  addLegoStem(flower, { stemLength, radius: 0.036 });
   flower.scale.setScalar(scale);
   return flower;
 }

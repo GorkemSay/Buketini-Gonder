@@ -1,43 +1,48 @@
 import * as THREE from 'three';
-import { createLegoBrick, getLegoMaterial } from '../legoMaterials.js';
+import { getLegoMaterial } from '../legoMaterials.js';
 import { addLegoStem } from './stemHelper.js';
+import { createSculptedPetal, placeRadialRing } from './petalGeometries.js';
+
+function createLavenderSpike(mainCol, lightCol, calyxCol, height = 0.62) {
+  const spike = new THREE.Group();
+  const stalk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.011, 0.016, height, 6),
+    getLegoMaterial('#628460', { roughness: 0.40 })
+  );
+  stalk.position.y = height * 0.5;
+  spike.add(stalk);
+
+  const whorls = 7;
+  for (let i = 0; i < whorls; i += 1) {
+    const t = i / (whorls - 1);
+    const y = 0.08 + t * (height - 0.12);
+    const sz = 0.056 * (1 - t * 0.34);
+    placeRadialRing(spike, {
+      count: i === whorls - 1 ? 4 : 6,
+      radius: 0.018 * (1 - t * 0.3),
+      y,
+      tilt: 0.55,
+      yawOffset: i * 0.52,
+      buildPetal: (k) => createSculptedPetal({
+        kind: 'cupped', width: sz, length: sz * 1.45, thickness: 0.016, cup: 0.018, arch: 0.01,
+        color: k % 3 === 0 ? lightCol : k % 4 === 0 ? calyxCol : mainCol
+      })
+    });
+  }
+  return spike;
+}
 
 export function createLavenderFlower({ color = '#8F77B5', scale = 1.0, stemLength = 0 } = {}) {
   const flower = new THREE.Group();
-  const spikeLen = 0.62;
+  const mainSpike = createLavenderSpike(color, '#AE98D1', '#6E5A94', 0.64);
+  flower.add(mainSpike);
 
-  const coreStem = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.016, 0.024, spikeLen, 6),
-    getLegoMaterial('#6F876A', { roughness: 0.40, clearcoat: 0.22 })
-  );
-  coreStem.position.y = spikeLen * 0.46;
-  flower.add(coreStem);
+  const sideSpike = createLavenderSpike(color, '#AE98D1', '#6E5A94', 0.50);
+  sideSpike.position.set(0.08, 0.02, 0.04);
+  sideSpike.rotation.set(0.14, 0.5, -0.22);
+  flower.add(sideSpike);
 
-  const whorls = 6;
-  for (let w = 0; w < whorls; w += 1) {
-    const frac = w / (whorls - 1);
-    const y = 0.04 + frac * (spikeLen - 0.08);
-    const buds = frac > 0.78 ? 2 : 3;
-    const r = 0.056 * (1 - frac * 0.42);
-    const sz = 0.072 * (1 - frac * 0.25);
-    const hueCol = w === whorls - 1 ? '#A690C8' : (w % 2 === 0 ? color : '#7E66A6');
-
-    for (let i = 0; i < buds; i += 1) {
-      const a = (i / buds) * Math.PI * 2 + w * 0.9;
-      const bud = createLegoBrick({
-        size: [sz * 0.85, sz * 1.15, sz * 0.85],
-        color: hueCol,
-        studs: [1, 1],
-        studRadius: sz * 0.28,
-        castShadow: false
-      });
-      bud.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
-      bud.rotation.set(0.32, -a, 0.22);
-      flower.add(bud);
-    }
-  }
-
-  addLegoStem(flower, { stemLength, radius: 0.020, withLeaves: false });
+  addLegoStem(flower, { stemLength, radius: 0.022, withLeaves: false });
   flower.scale.setScalar(scale);
   return flower;
 }

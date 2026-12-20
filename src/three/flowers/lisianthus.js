@@ -1,56 +1,60 @@
 import * as THREE from 'three';
-import { createLegoBrick, getLegoMaterial } from '../legoMaterials.js';
+import { getLegoMaterial } from '../legoMaterials.js';
 import { addLegoStem, createCalyx, resolveVariant } from './stemHelper.js';
+import { createSculptedPetal, createStamenCluster, placeRadialRing } from './petalGeometries.js';
 
 const LISIANTHUS_PALETTES = {
-  champagne: { inner: '#F5E7DA', outer: '#EBD5C4', rim: '#DFC1AA' },
-  lavender: { inner: '#DDD0EB', outer: '#C9B3DC', rim: '#B296CC' },
-  rose: { inner: '#F1C6D3', outer: '#E3A1B4', rim: '#D2829A' }
+  champagne: { inner: '#DEC1AB', mid: '#EBD5C4', outer: '#F8EDE4' },
+  lavender: { inner: '#B296CA', mid: '#C9B3DC', outer: '#E3D5EF' },
+  rose: { inner: '#CE8199', mid: '#E3A1B4', outer: '#F4CBD7' }
 };
 
 export function createLisianthusFlower({ variant = 'champagne', color, scale = 1.0, stemLength = 0 } = {}) {
   const flower = new THREE.Group();
   const base = resolveVariant(LISIANTHUS_PALETTES, variant, 'champagne');
-  const innerCol = color || base.inner;
-  const outerCol = color || base.outer;
+  const col = (c) => color || c;
 
-  flower.add(createCalyx('#60875C', [0.14, 0.13, 0.14]));
+  flower.add(createCalyx('#587E53', [0.15, 0.11, 0.15]));
+  flower.add(createStamenCluster({
+    count: 5, radius: 0.042, height: 0.12,
+    filamentColor: '#E5DF94', antherColor: '#E0AE38', pistilColor: '#87AE6A'
+  }));
 
-  // Subtle pale-yellow pistil
-  const pistil = createLegoBrick({ size: [0.065, 0.09, 0.065], color: '#EAD37E', studs: [1, 1], studRadius: 0.024 });
-  pistil.position.y = 0.08;
-  flower.add(pistil);
+  // Inner ruffled swirl + outer wide cupped bell petals
+  placeRadialRing(flower, {
+    count: 5, radius: 0.068, y: 0.02, tilt: 0.26, yawOffset: 0.2, twist: 0.14,
+    buildPetal: () => createSculptedPetal({
+      kind: 'ruffled', width: 0.19, length: 0.26, thickness: 0.018, cup: 0.052, arch: 0.02,
+      color: col(base.inner), castShadow: true
+    })
+  });
+  placeRadialRing(flower, {
+    count: 7, radius: 0.125, y: 0.0, tilt: 0.58, yawOffset: 0.55, twist: 0.08,
+    buildPetal: (i) => createSculptedPetal({
+      kind: 'ruffled', width: 0.23, length: 0.29, thickness: 0.018, cup: 0.050, arch: 0.045,
+      color: i % 2 === 0 ? col(base.mid) : col(base.outer), stud: i % 3 === 0, studRadius: 0.017
+    })
+  });
 
-  // 5 inner upright ruffled petals
-  for (let i = 0; i < 5; i += 1) {
-    const a = (i / 5) * Math.PI * 2;
-    const p = createLegoBrick({ size: [0.18, 0.19, 0.05], color: innerCol, studs: [2, 1], studRadius: 0.023 });
-    p.position.set(Math.cos(a) * 0.115, 0.10, Math.sin(a) * 0.115);
-    p.rotation.set(0.18, -a + Math.PI / 2 + 0.16, 0);
-    flower.add(p);
-  }
-
-  // 5 recurved outer bell-cup petals
-  for (let i = 0; i < 5; i += 1) {
-    const a = (i / 5) * Math.PI * 2 + Math.PI / 5;
-    const p = createLegoBrick({ size: [0.22, 0.21, 0.052], color: i % 2 === 0 ? outerCol : base.rim, studs: [2, 1], studRadius: 0.024 });
-    p.position.set(Math.cos(a) * 0.185, 0.075, Math.sin(a) * 0.185);
-    p.rotation.set(0.46, -a + Math.PI / 2, 0);
-    flower.add(p);
-  }
-
-  // Delicate unopened side bud
+  // Delicate companion side bud on forked twig
   const twig = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.013, 0.016, 0.28, 6),
-    getLegoMaterial('#6B9166', { roughness: 0.34, clearcoat: 0.28 })
+    new THREE.CylinderGeometry(0.010, 0.013, 0.26, 6),
+    getLegoMaterial('#5D8458', { roughness: 0.36 })
   );
-  twig.position.set(0.14, 0.0, 0.06);
-  twig.rotation.z = -0.58;
+  twig.position.set(0.11, -0.02, 0.04);
+  twig.rotation.z = -0.62;
   flower.add(twig);
 
-  const bud = createLegoBrick({ size: [0.10, 0.15, 0.10], color: outerCol, studs: [1, 1], studRadius: 0.028 });
-  bud.position.set(0.24, 0.10, 0.06);
-  bud.rotation.z = -0.35;
+  const bud = new THREE.Group();
+  bud.position.set(0.19, 0.08, 0.06);
+  bud.rotation.z = -0.45;
+  placeRadialRing(bud, {
+    count: 3, radius: 0.022, y: 0, tilt: -0.05,
+    buildPetal: () => createSculptedPetal({
+      kind: 'cupped', width: 0.085, length: 0.14, thickness: 0.014, cup: 0.03, arch: -0.01,
+      color: col(base.inner)
+    })
+  });
   flower.add(bud);
 
   addLegoStem(flower, { stemLength, radius: 0.028 });

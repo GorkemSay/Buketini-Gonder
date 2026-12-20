@@ -1,44 +1,36 @@
 import * as THREE from 'three';
-import { createLegoBrick } from '../legoMaterials.js';
 import { addLegoStem, createCalyx, resolveVariant } from './stemHelper.js';
+import { createSculptedPetal, placeRadialRing } from './petalGeometries.js';
 
-const CHRYSANTHEMUM_PALETTES = {
-  amber: { inner: '#C97F26', mid: '#DF9F44', outer: '#EEBC6A' },
-  cream: { inner: '#D8C7AE', mid: '#EFE5D6', outer: '#FBF7F0' },
-  plum: { inner: '#7B405B', mid: '#9E5D7A', outer: '#BC7F9B' }
+const CHRYS_PALETTES = {
+  amber: { inner: '#B86E18', mid: '#D48C2E', outer: '#E5A848', rim: '#F2C46D' },
+  cream: { inner: '#D8C5AE', mid: '#E8DAC6', outer: '#F3EAE0', rim: '#FDFBF7' },
+  plum: { inner: '#68304B', mid: '#864362', outer: '#A35C7D', rim: '#BF7E9C' }
 };
 
 export function createChrysanthemumFlower({ variant = 'amber', color, scale = 1.0, stemLength = 0 } = {}) {
   const flower = new THREE.Group();
-  const base = resolveVariant(CHRYSANTHEMUM_PALETTES, variant, 'amber');
+  const base = resolveVariant(CHRYS_PALETTES, variant, 'amber');
+  const col = (c) => color || c;
 
-  flower.add(createCalyx('#537A4F', [0.20, 0.12, 0.20]));
+  flower.add(createCalyx('#51774C', [0.18, 0.10, 0.18]));
 
-  const core = createLegoBrick({ size: [0.10, 0.09, 0.10], color: color || base.inner, studs: [1, 1], studRadius: 0.028 });
-  core.position.y = 0.11;
-  flower.add(core);
-
-  // Dense 3-ring pom-pom cushion
-  const rings = [
-    { count: 8, r: 0.095, y: 0.125, d: 0.14, tilt: -0.35, col: color || base.inner, phase: 0.0 },
-    { count: 12, r: 0.175, y: 0.092, d: 0.18, tilt: -0.05, col: color || base.mid, phase: 0.26 },
-    { count: 14, r: 0.255, y: 0.048, d: 0.20, tilt: 0.26, col: color || base.outer, phase: 0.12 }
+  // 4 dense staggered tiers of slender curved spoon/quill petals (54 petals)
+  const tiers = [
+    { count: 8, r: 0.035, y: 0.07, tilt: 0.22, yaw: 0.1, w: 0.068, l: 0.19, c: col(base.inner) },
+    { count: 12, r: 0.075, y: 0.05, tilt: 0.56, yaw: 0.3, w: 0.076, l: 0.24, c: col(base.mid) },
+    { count: 16, r: 0.115, y: 0.025, tilt: 0.94, yaw: 0.15, w: 0.080, l: 0.27, c: col(base.outer) },
+    { count: 18, r: 0.145, y: 0.0, tilt: 1.28, yaw: 0.4, w: 0.082, l: 0.28, c: col(base.rim) }
   ];
 
-  for (const r of rings) {
-    for (let i = 0; i < r.count; i += 1) {
-      const a = (i / r.count) * Math.PI * 2 + r.phase;
-      const petal = createLegoBrick({
-        size: [0.064, 0.036, r.d],
-        color: r.col,
-        studs: [1, 1],
-        studRadius: 0.019,
-        castShadow: r.count > 10
-      });
-      petal.position.set(Math.cos(a) * r.r, r.y, Math.sin(a) * r.r);
-      petal.rotation.set(r.tilt, -a + Math.PI / 2, 0);
-      flower.add(petal);
-    }
+  for (const t of tiers) {
+    placeRadialRing(flower, {
+      count: t.count, radius: t.r, y: t.y, tilt: t.tilt, yawOffset: t.yaw,
+      buildPetal: () => createSculptedPetal({
+        kind: 'pointed', width: t.w, length: t.l, thickness: 0.016, cup: 0.024, arch: -0.025,
+        color: t.c
+      })
+    });
   }
 
   addLegoStem(flower, { stemLength, radius: 0.034 });
