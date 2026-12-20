@@ -20,9 +20,10 @@ export async function requestJson(url, options = {}) {
   }
 }
 
-export async function publishGift(giftPayload) {
+export async function publishGift(giftPayload, { turnstileToken = '' } = {}) {
   return requestJson('/api/gifts', {
     method: 'POST',
+    headers: turnstileToken ? { 'X-Turnstile-Token': turnstileToken } : {},
     body: JSON.stringify(giftPayload)
   });
 }

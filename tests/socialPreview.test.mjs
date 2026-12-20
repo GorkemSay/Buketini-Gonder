@@ -39,7 +39,11 @@ test('Social preview: masked /m/:slug HTML hides bouquet spoilers and sets noind
 test('API: /api/public-config exposes normalized SHARE_ORIGIN and /m/:slug serves safe OG HTML', async () => {
   const app = createApiApp({
     repo: {},
-    env: { SHARE_ORIGIN: 'https://sanaozel.example/' },
+    env: {
+      SHARE_ORIGIN: 'https://sanaozel.example/',
+      TURNSTILE_SITE_KEY: '0x4AAAAAA_public_site_key',
+      TURNSTILE_SECRET_KEY: 'dummy-ts-key'
+    },
     indexHtml: INDEX_HTML
   });
 
@@ -47,6 +51,8 @@ test('API: /api/public-config exposes normalized SHARE_ORIGIN and /m/:slug serve
   assert.equal(cfgRes.status, 200);
   const cfg = await cfgRes.json();
   assert.equal(cfg.shareOrigin, 'https://sanaozel.example');
+  assert.equal(cfg.turnstileSiteKey, '0x4AAAAAA_public_site_key');
+  assert.equal('turnstileSecretKey' in cfg, false);
 
   const htmlRes = await app.fetch(new Request('https://sanaozel.example/m/secret123'));
   assert.equal(htmlRes.status, 200);

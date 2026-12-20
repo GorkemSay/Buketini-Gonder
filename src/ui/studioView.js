@@ -24,6 +24,7 @@ import { createStudioEnvelopeSection } from './studioEnvelopeSection.js';
 import { createStudioBouquetSection } from './studioBouquetSection.js';
 import { createShareModal } from './shareModal.js';
 import { publishGift, updateGift } from '../api/giftsClient.js';
+import { getTurnstileToken } from '../utils/turnstileClient.js';
 import { clearAndAppend, el } from './dom.js';
 
 export function mountStudioView(container, { editSlug = null, onNavigate, rootClassTarget } = {}) {
@@ -41,6 +42,7 @@ export function mountStudioView(container, { editSlug = null, onNavigate, rootCl
   const pinsLayer = el('div', { className: 'pins-layer' });
   const loadingBadge = el('span', { className: 'glass-pill stage-loading-badge', hidden: true, text: t('builder.loadingPreview') });
   const statusEl = el('p', { className: 'builder-status studio-status', role: 'status', 'aria-live': 'polite' });
+  const turnstileSlot = el('div', { className: 'studio-turnstile-slot' });
   const previewBtn = el('button', {
     type: 'button',
     className: 'btn-primary-action',
@@ -122,9 +124,12 @@ export function mountStudioView(container, { editSlug = null, onNavigate, rootCl
     saveLocalPreviewGift('onizleme', res.data);
     shareBtn.disabled = true;
     const isEditing = Boolean(draft.editingSlug);
+    const turnstileToken = isEditing
+      ? ''
+      : await getTurnstileToken(turnstileSlot, { action: 'create_gift' });
     const apiRes = isEditing
       ? await updateGift(draft.editingSlug, buildUpdateGiftPatch(draft, tray).data)
-      : await publishGift(res.data);
+      : await publishGift(res.data, { turnstileToken });
     shareBtn.disabled = false;
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
 
@@ -137,6 +142,11 @@ export function mountStudioView(container, { editSlug = null, onNavigate, rootCl
     }
     if (apiRes.status === 403 && apiRes.data?.error === 'premium_entitlement_required') {
       statusEl.textContent = t('studio.premiumRequired');
+      statusEl.classList.add('is-error');
+      return;
+    }
+    if (apiRes.status === 403 && String(apiRes.data?.error || '').startsWith('turnstile_')) {
+      statusEl.textContent = t('common.errorGeneric');
       statusEl.classList.add('is-error');
       return;
     }
@@ -388,7 +398,8 @@ export function mountStudioView(container, { editSlug = null, onNavigate, rootCl
         el('div', { className: 'preview-stage-box' }, stageEl, pinsLayer, loadingBadge)
       ),
       createStudioTrayStrip(items),
-      el('div', { className: 'studio-publish-bar glass-panel' }, statusEl, shareBtn, previewBtn)
+      el('div', { className: 'studio-publish-bar glass-panel' }, statusEl, shareBtn, previewBtn),
+      turnstileSlot
     );
     const editorCol = el('div', { className: 'studio-editor-col' }, stepTabsRow, stepHost);
     const shell = el('div', { className: 'studio-container' },

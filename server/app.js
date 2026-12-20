@@ -72,7 +72,10 @@ export function createApiApp({
 
         if (path === '/api/public-config') {
           if (method !== 'GET') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
-          return jsonResponse({ shareOrigin: normalizeShareOrigin(env?.SHARE_ORIGIN || '') });
+          return jsonResponse({
+            shareOrigin: normalizeShareOrigin(env?.SHARE_ORIGIN || ''),
+            turnstileSiteKey: String(env?.TURNSTILE_SITE_KEY || '').trim()
+          });
         }
 
         if (method === 'GET' && /^\/(?:m|g)\/[A-Za-z0-9_-]{1,64}$/.test(path) && indexHtml) {
