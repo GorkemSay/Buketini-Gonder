@@ -1,0 +1,43 @@
+# Dependencies & Build
+node_modules/
+dist/
+build/
+.vite/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# Secrets & Environment Variables (NEVER commit secrets to this public repo)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.p12
+*.cert
+
+# Cloudflare & Deployment Config (STRICTLY EXCLUDED from public repository)
+wrangler.toml
+wrangler.json
+wrangler.jsonc
+wrangler.*.toml
+wrangler.*.json
+wrangler.*.jsonc
+.wrangler/
+.cloudflare/
+deploy.local.*
+DEPLOYMENT_PRIVATE_GUIDE.md
+*.local.md
+
+# Local Databases & Test Artifacts
+*.sqlite
+*.sqlite3
+*.db
+.local-db/
+coverage/
