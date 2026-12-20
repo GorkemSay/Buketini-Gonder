@@ -18,6 +18,7 @@ export const en = {
     account: 'My Account',
     signIn: 'Sign In',
     signOut: 'Sign Out',
+    supportProject: 'Support the Project',
     langSwitchLabel: 'Language selector'
   },
   moods: {

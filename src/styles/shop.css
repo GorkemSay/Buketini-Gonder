@@ -55,6 +55,11 @@
   color: inherit;
 }
 
+.nav-support-pill {
+  color: var(--accent-primary);
+  border-color: var(--accent-soft);
+}
+
 /* Shared Page Container */
 .page-container {
   container: page / inline-size;

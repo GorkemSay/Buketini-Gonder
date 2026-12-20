@@ -25,6 +25,9 @@ const NAV_ITEMS = [
   { routeName: 'account', path: '/hesabim', labelKey: 'nav.account', showAuthDot: true }
 ];
 
+// Public Kreosus creator page: one-time or monthly support, paid out in TRY.
+const SUPPORT_PAGE_URL = 'https://kreosus.com/gorkemsay';
+
 function mountApp() {
   const root = document.getElementById('app');
   if (!root) return;
@@ -54,6 +57,19 @@ function mountApp() {
     return { item, link, labelSpan };
   });
   const navLinks = navEntries.map((entry) => entry.link);
+
+  const supportLabel = el('span', { text: t('nav.supportProject') });
+  const supportLink = el(
+    'a',
+    {
+      href: SUPPORT_PAGE_URL,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      className: 'nav-pill nav-support-pill'
+    },
+    el('span', { 'aria-hidden': 'true', text: '♥' }),
+    supportLabel
+  );
 
   const langButtons = SUPPORTED_LOCALES.map((code) =>
     el('button', {
@@ -93,7 +109,7 @@ function mountApp() {
   const header = el('header', { className: 'site-header' },
     el('div', { className: 'header-inner' },
       brandLink,
-      el('nav', { className: 'header-nav', 'aria-label': t('brand.name') }, ...navLinks, langSwitcher)
+      el('nav', { className: 'header-nav', 'aria-label': t('brand.name') }, ...navLinks, supportLink, langSwitcher)
     )
   );
   const outlet = el('main');
@@ -151,6 +167,7 @@ function mountApp() {
     for (const entry of navEntries) {
       entry.labelSpan.textContent = t(entry.item.labelKey);
     }
+    supportLabel.textContent = t('nav.supportProject');
     for (const btn of langButtons) {
       const active = btn.dataset.locale === code;
       btn.classList.toggle('is-active', active);

@@ -18,6 +18,7 @@ export const tr = {
     account: 'Hesabım',
     signIn: 'Giriş Yap',
     signOut: 'Çıkış Yap',
+    supportProject: 'Projeyi Destekle',
     langSwitchLabel: 'Dil seçimi'
   },
   moods: {
