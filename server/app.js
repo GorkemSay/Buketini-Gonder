@@ -20,6 +20,12 @@ import {
   handleUnlockGift,
   handleUpdateGift
 } from './routes/gifts.js';
+import {
+  handleCreateCheckout,
+  handleGetPaymentConfig,
+  handleMockCompleteCheckout,
+  handlePaymentWebhook
+} from './routes/payments.js';
 
 export const SESSION_COOKIE_NAME = 'bk_session';
 
@@ -29,6 +35,7 @@ export function createApiApp({
   rateLimiter = createMemoryRateLimiter(),
   env = {},
   oauthFetch = null,
+  paymentFetch = null,
   extraRoutes = null
 } = {}) {
   const repository = repo || createRepository(db);
@@ -66,6 +73,7 @@ export function createApiApp({
           rateLimiter,
           env,
           oauthFetch,
+          paymentFetch,
           session: sessionInfo?.session ?? null,
           user: sessionInfo?.user ?? null,
           url
@@ -113,6 +121,32 @@ export function createApiApp({
         if (myGiftMatch) {
           if (method !== 'GET') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
           return await handleGetMyGift(request, myGiftMatch[1], ctx);
+        }
+
+        if (path === '/api/payments/config') {
+          if (method !== 'GET') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
+          return await handleGetPaymentConfig(request, ctx);
+        }
+
+        if (path === '/api/payments/checkout') {
+          if (method !== 'POST') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
+          return await handleCreateCheckout(request, ctx);
+        }
+
+        if (path === '/api/payments/webhook') {
+          if (method !== 'POST') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
+          return await handlePaymentWebhook(request, null, ctx);
+        }
+
+        const webhookMatch = path.match(/^\/api\/payments\/webhook\/([^/]+)$/);
+        if (webhookMatch) {
+          if (method !== 'POST') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
+          return await handlePaymentWebhook(request, webhookMatch[1], ctx);
+        }
+
+        if (path === '/api/payments/mock-complete') {
+          if (method !== 'POST') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
+          return await handleMockCompleteCheckout(request, ctx);
         }
 
         if (path === '/api/gifts') {
