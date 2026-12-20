@@ -295,3 +295,13 @@ a.btn-primary-action {
   color: var(--ink-muted);
   font-size: 0.9rem;
 }
+
+/* Touch devices and narrow screens: keep every tap target at least 44 px tall. */
+@media (pointer: coarse), (max-width: 720px) {
+  .nav-pill,
+  .brand-link,
+  .btn-primary-action,
+  .btn-ghost-action {
+    min-height: 44px;
+  }
+}

@@ -250,8 +250,12 @@ function mountResolvedGift(container, { slug, gift, onNavigate, rootClassTarget,
         onSubmit: async (e) => {
           e.preventDefault();
           submitBtn.disabled = true;
-          reportStatus.textContent = t('common.loading');
-          const token = await getTurnstileToken(tsSlot, { action: 'report_gift' });
+          reportStatus.textContent = t('common.sending');
+          const token = await getTurnstileToken(tsSlot, {
+            action: 'report_gift',
+            onChallenge: () => { reportStatus.textContent = t('common.verifying'); }
+          });
+          reportStatus.textContent = t('common.sending');
           const res = await submitAbuseReport({ slug, reason: reasonSelect.value, details: detailsArea.value.trim(), turnstileToken: token });
           submitBtn.disabled = false;
           if (res.ok) {

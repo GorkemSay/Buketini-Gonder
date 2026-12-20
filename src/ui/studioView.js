@@ -124,9 +124,14 @@ export function mountStudioView(container, { editSlug = null, onNavigate, rootCl
     saveLocalPreviewGift('onizleme', res.data);
     shareBtn.disabled = true;
     const isEditing = Boolean(draft.editingSlug);
+    statusEl.classList.remove('is-error');
     const turnstileToken = isEditing
       ? ''
-      : await getTurnstileToken(turnstileSlot, { action: 'create_gift' });
+      : await getTurnstileToken(turnstileSlot, {
+        action: 'create_gift',
+        onChallenge: () => { statusEl.textContent = t('common.verifying'); }
+      });
+    statusEl.textContent = t('common.sending');
     const apiRes = isEditing
       ? await updateGift(draft.editingSlug, buildUpdateGiftPatch(draft, tray).data)
       : await publishGift(res.data, { turnstileToken });
@@ -136,12 +141,12 @@ export function mountStudioView(container, { editSlug = null, onNavigate, rootCl
     if (apiRes.ok && (apiRes.data?.slug || draft.editingSlug)) {
       const targetSlug = apiRes.data?.slug || draft.editingSlug;
       lastPublishedSlug = targetSlug;
-      if (isEditing) statusEl.textContent = t('studio.updatedStatus');
+      statusEl.textContent = isEditing ? t('studio.updatedStatus') : '';
       shareModal.open(`${origin}/g/${targetSlug}`, targetSlug, triggerEl);
       return;
     }
     if (apiRes.status === 403 && String(apiRes.data?.error || '').startsWith('turnstile_')) {
-      statusEl.textContent = t('common.errorGeneric');
+      statusEl.textContent = t('common.verifyFailed');
       statusEl.classList.add('is-error');
       return;
     }
@@ -159,6 +164,7 @@ export function mountStudioView(container, { editSlug = null, onNavigate, rootCl
     if (apiRes.networkError && isLocalDevHost) {
       // Graceful fallback to local preview only when local dev API server is offline
       lastPublishedSlug = 'onizleme';
+      statusEl.textContent = '';
       shareModal.open(`${origin}/g/onizleme`, 'onizleme', triggerEl);
       return;
     }

@@ -75,7 +75,10 @@ export const tr = {
     copy: 'Kopyala',
     copied: 'Kopyalandı',
     delete: 'Sil',
-    errorGeneric: 'Bir hata oluştu. Lütfen tekrar deneyin.'
+    errorGeneric: 'Bir hata oluştu. Lütfen tekrar deneyin.',
+    verifying: 'Güvenlik doğrulaması yapılıyor… Birkaç saniye sürebilir.',
+    verifyFailed: 'Güvenlik doğrulaması tamamlanamadı. Lütfen tekrar deneyin.',
+    sending: 'Gönderiliyor…'
   },
   scaffold: {
     eyebrow: 'Hazırlık Aşaması',

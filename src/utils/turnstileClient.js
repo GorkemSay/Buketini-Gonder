@@ -44,11 +44,17 @@ function loadTurnstileScript() {
   return scriptPromise;
 }
 
-export async function getTurnstileToken(containerEl, { action = 'create_gift' } = {}) {
+/**
+ * Runs a Turnstile check in containerEl and resolves with its token ('' when
+ * Turnstile is not configured or the check fails). onChallenge fires only when
+ * a check actually starts, so callers can show a "verifying…" message.
+ */
+export async function getTurnstileToken(containerEl, { action = 'create_gift', onChallenge = null } = {}) {
   const { turnstileSiteKey } = await loadPublicConfig();
   if (!turnstileSiteKey) return '';
   if (!containerEl) return '';
 
+  onChallenge?.();
   const api = await loadTurnstileScript();
   if (!api || typeof api.render !== 'function') return '';
 

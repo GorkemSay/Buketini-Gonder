@@ -75,7 +75,10 @@ export const en = {
     copy: 'Copy',
     copied: 'Copied',
     delete: 'Delete',
-    errorGeneric: 'Something went wrong. Please try again.'
+    errorGeneric: 'Something went wrong. Please try again.',
+    verifying: 'Running a quick security check… This can take a few seconds.',
+    verifyFailed: 'The security check could not finish. Please try again.',
+    sending: 'Sending…'
   },
   scaffold: {
     eyebrow: 'Setup Stage',
