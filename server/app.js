@@ -9,6 +9,7 @@ import {
   handleAuthMe,
   handleAuthStart,
   handleDevLogin,
+  handleGetMyGift,
   handleListMyGifts
 } from './routes/auth.js';
 import {
@@ -106,6 +107,12 @@ export function createApiApp({
         if (path === '/api/me/gifts') {
           if (method !== 'GET') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
           return await handleListMyGifts(request, ctx);
+        }
+
+        const myGiftMatch = path.match(/^\/api\/me\/gifts\/([^/]+)$/);
+        if (myGiftMatch) {
+          if (method !== 'GET') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
+          return await handleGetMyGift(request, myGiftMatch[1], ctx);
         }
 
         if (path === '/api/gifts') {

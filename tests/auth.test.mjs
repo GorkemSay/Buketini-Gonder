@@ -151,6 +151,30 @@ test('OAuth PKCE Google & Apple flows, signed cookies, logout, dev-login guard, 
   assert.equal(aMe.authenticated, true);
   assert.equal(aMe.user.displayName, 'Ece Yılmaz');
 
+  // 6b. Owner-only GET /api/me/gifts/:slug returns locked gift without incrementing openCount
+  const lockedGiftRes = await req('/api/gifts', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', cookie: sessionCookie.pair },
+    body: JSON.stringify({
+      locale: 'tr',
+      envelope: { recipientName: 'Mert', addressedTo: 'Sevgili Mert', deliveryTag: 'Özel', postageText: '1', sealLabel: 'Aç' },
+      letter: { dateLabel: 'Bugün', greeting: 'Selam', paragraphs: ['Gizli düzenleme metni'], closing: 'Sevgiler', signature: 'Ada' },
+      atmosphere: { defaultMood: 'starlight', defaultSnow: true, defaultChimes: false },
+      lock: { secret: '4321', hint: 'Sayı' },
+      bouquets: [{ kind: 'catalog', bouquetId: 'pembe-zambak-gul', title: 'Pembe Zambak', personalNote: 'Not' }]
+    })
+  });
+  assert.equal(lockedGiftRes.status, 201);
+  const { slug: lockedSlug } = await lockedGiftRes.json();
+  assert.equal((await req(`/api/me/gifts/${lockedSlug}`)).status, 401);
+  assert.equal((await req(`/api/me/gifts/${lockedSlug}`, { headers: { cookie: appleSession.pair } })).status, 403);
+  const ownerEditRes = await req(`/api/me/gifts/${lockedSlug}`, { headers: { cookie: sessionCookie.pair } });
+  assert.equal(ownerEditRes.status, 200);
+  const ownerEditData = await ownerEditRes.json();
+  assert.equal(ownerEditData.hasLock, true);
+  assert.equal(ownerEditData.openCount, 0);
+  assert.equal(ownerEditData.gift.letter.paragraphs[0], 'Gizli düzenleme metni');
+
   // 7. Logout invalidates DB session & clears cookie
   const logoutRes = await req('/api/auth/logout', {
     method: 'POST',

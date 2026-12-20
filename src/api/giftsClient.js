@@ -3,7 +3,7 @@
  * Falls back cleanly when running static frontend without the API server.
  */
 
-async function requestJson(url, options = {}) {
+export async function requestJson(url, options = {}) {
   try {
     const res = await fetch(url, {
       credentials: 'same-origin',
@@ -35,6 +35,19 @@ export async function unlockGiftBySlug(slug, secret) {
   return requestJson(`/api/gifts/${encodeURIComponent(slug)}/unlock`, {
     method: 'POST',
     body: JSON.stringify({ secret })
+  });
+}
+
+export async function updateGift(slug, patchPayload) {
+  return requestJson(`/api/gifts/${encodeURIComponent(slug)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(patchPayload)
+  });
+}
+
+export async function deleteGift(slug) {
+  return requestJson(`/api/gifts/${encodeURIComponent(slug)}`, {
+    method: 'DELETE'
   });
 }
 

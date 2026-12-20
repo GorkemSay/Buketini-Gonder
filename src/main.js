@@ -3,44 +3,26 @@ import './styles/builder.css';
 import './styles/shop.css';
 import './styles/studio.css';
 import './styles/recipient.css';
+import './styles/account.css';
 import { getLocale, t } from './i18n/index.js';
 import { getCurrentRoute, navigate, onRouteChange } from './router.js';
+import { onAuthChange, refreshAuth } from './state/authState.js';
 import { getTray, onTrayChange } from './state/giftTray.js';
 import { createCrestLogo } from './ui/crestLogo.js';
-import { clearAndAppend, el } from './ui/dom.js';
+import { el } from './ui/dom.js';
 import { mountLandingView } from './ui/landingView.js';
 import { mountShopView } from './ui/shopView.js';
 import { mountCustomBuilderView } from './ui/customBuilderView.js';
 import { mountStudioView } from './ui/studioView.js';
+import { mountAccountView } from './ui/accountView.js';
 import { mountRecipientView } from './ui/recipientView.js';
 
 const NAV_ITEMS = [
   { routeName: 'shop', path: '/dukkan', labelKey: 'nav.shop' },
   { routeName: 'builder', path: '/tasarla', labelKey: 'nav.builder' },
   { routeName: 'studio', path: '/studyo', labelKey: 'nav.studio', showCount: true },
-  { routeName: 'account', path: '/hesabim', labelKey: 'nav.account' }
+  { routeName: 'account', path: '/hesabim', labelKey: 'nav.account', showAuthDot: true }
 ];
-
-function mountPlaceholder(container, titleKey, bodyKey) {
-  clearAndAppend(
-    container,
-    el(
-      'div',
-      { className: 'page-container' },
-      el(
-        'section',
-        { className: 'placeholder-card glass-panel' },
-        el('h1', { className: 'font-serif-display shop-title', text: t(titleKey) }),
-        el('p', { className: 'shop-subtitle', text: t(bodyKey) }),
-        el('div', { className: 'landing-cta-row' },
-          el('button', { type: 'button', className: 'btn-primary-action', text: t('nav.shop'), onClick: () => navigate('/dukkan') }),
-          el('button', { type: 'button', className: 'btn-ghost-action', text: t('nav.builder'), onClick: () => navigate('/tasarla') })
-        )
-      )
-    )
-  );
-  return { dispose() {} };
-}
 
 function mountApp() {
   const root = document.getElementById('app');
@@ -50,6 +32,7 @@ function mountApp() {
   document.title = t('meta.title');
 
   const countBadge = el('span', { className: 'nav-count-badge', text: String(getTray().length) });
+  const authDot = el('span', { className: 'nav-auth-dot', hidden: true, 'aria-hidden': 'true' });
   const navLinks = NAV_ITEMS.map((item) => {
     const link = el(
       'a',
@@ -63,7 +46,8 @@ function mountApp() {
         }
       },
       el('span', { text: t(item.labelKey) }),
-      item.showCount ? countBadge : null
+      item.showCount ? countBadge : null,
+      item.showAuthDot ? authDot : null
     );
     return link;
   });
@@ -119,9 +103,13 @@ function mountApp() {
         rootClassTarget: shell
       });
     } else if (route.name === 'studio') {
-      activeView = mountStudioView(outlet, { onNavigate: navigate, rootClassTarget: shell });
+      activeView = mountStudioView(outlet, {
+        editSlug: route.query.edit || null,
+        onNavigate: navigate,
+        rootClassTarget: shell
+      });
     } else if (route.name === 'account') {
-      activeView = mountPlaceholder(outlet, 'routes.accountPlaceholderTitle', 'routes.accountPlaceholderBody');
+      activeView = mountAccountView(outlet, { onNavigate: navigate, rootClassTarget: shell });
     } else if (route.name === 'gift') {
       activeView = mountRecipientView(outlet, { slug: route.slug, onNavigate: navigate, rootClassTarget: shell });
     } else {
@@ -130,8 +118,10 @@ function mountApp() {
   }
 
   onTrayChange((items) => { countBadge.textContent = String(items.length); });
+  onAuthChange((auth) => { authDot.hidden = !auth.authenticated; });
   onRouteChange(renderRoute);
   renderRoute(getCurrentRoute());
+  refreshAuth();
 }
 
 mountApp();

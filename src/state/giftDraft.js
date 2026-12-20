@@ -33,7 +33,9 @@ export const DEFAULT_GIFT_DRAFT = Object.freeze({
     enabled: false,
     secret: '',
     hint: ''
-  })
+  }),
+  editingSlug: null,
+  editingHadLock: false
 });
 
 function cloneDraft(d) {
@@ -42,7 +44,9 @@ function cloneDraft(d) {
     envelope: { ...DEFAULT_GIFT_DRAFT.envelope, ...(d.envelope || {}) },
     letter: { ...DEFAULT_GIFT_DRAFT.letter, ...(d.letter || {}) },
     atmosphere: { ...DEFAULT_GIFT_DRAFT.atmosphere, ...(d.atmosphere || {}) },
-    lock: { ...DEFAULT_GIFT_DRAFT.lock, ...(d.lock || {}) }
+    lock: { ...DEFAULT_GIFT_DRAFT.lock, ...(d.lock || {}) },
+    editingSlug: typeof d.editingSlug === 'string' && d.editingSlug ? d.editingSlug : null,
+    editingHadLock: Boolean(d.editingHadLock)
   };
 }
 
@@ -84,8 +88,40 @@ export function updateGiftDraft(patch) {
     envelope: patch.envelope ? { ...currentDraft.envelope, ...patch.envelope } : currentDraft.envelope,
     letter: patch.letter ? { ...currentDraft.letter, ...patch.letter } : currentDraft.letter,
     atmosphere: patch.atmosphere ? { ...currentDraft.atmosphere, ...patch.atmosphere } : currentDraft.atmosphere,
-    lock: patch.lock ? { ...currentDraft.lock, ...patch.lock } : currentDraft.lock
+    lock: patch.lock ? { ...currentDraft.lock, ...patch.lock } : currentDraft.lock,
+    editingSlug: patch.editingSlug !== undefined ? patch.editingSlug : currentDraft.editingSlug,
+    editingHadLock: patch.editingHadLock !== undefined ? Boolean(patch.editingHadLock) : currentDraft.editingHadLock
   };
+  persistAndNotify();
+  return getGiftDraft();
+}
+
+export function loadExistingGiftIntoDraft(slug, giftData, { hasLock = false, lockHint = '' } = {}) {
+  const paragraphsText = Array.isArray(giftData?.letter?.paragraphs)
+    ? giftData.letter.paragraphs.join('\n\n')
+    : '';
+  currentDraft = cloneDraft({
+    locale: giftData?.locale || 'tr',
+    envelope: { ...(giftData?.envelope || {}) },
+    letter: {
+      ...(giftData?.letter || {}),
+      paragraphsText
+    },
+    atmosphere: { ...(giftData?.atmosphere || {}) },
+    lock: {
+      enabled: false,
+      secret: '',
+      hint: lockHint || ''
+    },
+    editingSlug: slug || null,
+    editingHadLock: Boolean(hasLock)
+  });
+  persistAndNotify();
+  return getGiftDraft();
+}
+
+export function clearEditingSession() {
+  currentDraft = { ...currentDraft, editingSlug: null, editingHadLock: false };
   persistAndNotify();
   return getGiftDraft();
 }
@@ -142,6 +178,17 @@ export function buildValidatedGiftPayload(draft, trayItems) {
   };
 
   return createGiftSchema.safeParse(payload);
+}
+
+export function buildUpdateGiftPatch(draft, trayItems) {
+  const validated = buildValidatedGiftPayload(draft, trayItems);
+  if (!validated.success) return validated;
+  const patch = { ...validated.data };
+  // Preserve existing server-side PIN when editing a locked gift without setting a new PIN
+  if (draft.editingHadLock && !draft.lock?.enabled) {
+    delete patch.lock;
+  }
+  return { success: true, data: patch };
 }
 
 export function saveLocalPreviewGift(slug, validatedGift) {

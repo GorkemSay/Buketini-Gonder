@@ -5,21 +5,27 @@ import {
   getTray,
   onTrayChange,
   removeFromTray,
+  replaceTray,
   updateTrayItem
 } from '../state/giftTray.js';
 import {
+  buildUpdateGiftPatch,
   buildValidatedGiftPayload,
+  clearEditingSession,
   getGiftDraft,
+  loadExistingGiftIntoDraft,
   saveLocalPreviewGift,
   updateGiftDraft
 } from '../state/giftDraft.js';
+import { getAuthState, onAuthChange } from '../state/authState.js';
+import { fetchMyGiftForEdit } from '../api/authClient.js';
 import { createStudioEnvelopeSection } from './studioEnvelopeSection.js';
 import { createStudioBouquetSection } from './studioBouquetSection.js';
 import { createShareModal } from './shareModal.js';
-import { publishGift } from '../api/giftsClient.js';
+import { publishGift, updateGift } from '../api/giftsClient.js';
 import { clearAndAppend, el } from './dom.js';
 
-export function mountStudioView(container, { onNavigate, rootClassTarget } = {}) {
+export function mountStudioView(container, { editSlug = null, onNavigate, rootClassTarget } = {}) {
   let activeStep = 'envelope';
   let activeBouquetIdx = 0;
   let scene = null;
@@ -105,21 +111,33 @@ export function mountStudioView(container, { onNavigate, rootClassTarget } = {})
   }
 
   async function handleShareGift(triggerEl) {
+    const draft = getGiftDraft();
+    const tray = getTray();
     const res = syncValidationStatus();
     if (!res.success) return;
     saveLocalPreviewGift('onizleme', res.data);
     shareBtn.disabled = true;
-    const apiRes = await publishGift(res.data);
+    const isEditing = Boolean(draft.editingSlug);
+    const apiRes = isEditing
+      ? await updateGift(draft.editingSlug, buildUpdateGiftPatch(draft, tray).data)
+      : await publishGift(res.data);
     shareBtn.disabled = false;
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
 
-    if (apiRes.ok && apiRes.data?.slug) {
-      lastPublishedSlug = apiRes.data.slug;
-      shareModal.open(`${origin}/g/${apiRes.data.slug}`, apiRes.data.slug, triggerEl);
+    if (apiRes.ok && (apiRes.data?.slug || draft.editingSlug)) {
+      const targetSlug = apiRes.data?.slug || draft.editingSlug;
+      lastPublishedSlug = targetSlug;
+      if (isEditing) statusEl.textContent = t('studio.updatedStatus');
+      shareModal.open(`${origin}/g/${targetSlug}`, targetSlug, triggerEl);
       return;
     }
     if (apiRes.status === 403 && apiRes.data?.error === 'premium_entitlement_required') {
       statusEl.textContent = t('studio.premiumRequired');
+      statusEl.classList.add('is-error');
+      return;
+    }
+    if (isEditing) {
+      statusEl.textContent = t('common.errorGeneric');
       statusEl.classList.add('is-error');
       return;
     }
@@ -248,6 +266,40 @@ export function mountStudioView(container, { onNavigate, rootClassTarget } = {})
     ));
   }
 
+  function createContextBanner(draft) {
+    if (draft.editingSlug) {
+      return el(
+        'div',
+        { className: 'studio-context-banner glass-panel' },
+        el('span', { text: `${t('studio.editingBanner')} (${draft.editingSlug})` }),
+        el('button', {
+          type: 'button',
+          className: 'btn-ghost-action',
+          text: t('studio.startNewDraft'),
+          onClick: () => {
+            clearEditingSession();
+            onNavigate?.('/studyo');
+          }
+        })
+      );
+    }
+    const auth = getAuthState();
+    if (!auth.authenticated) {
+      return el(
+        'div',
+        { className: 'studio-context-banner glass-panel' },
+        el('span', { text: t('studio.guestSyncHint') }),
+        el('button', {
+          type: 'button',
+          className: 'btn-ghost-action',
+          text: t('studio.guestSignInLink'),
+          onClick: () => onNavigate?.('/hesabim')
+        })
+      );
+    }
+    return null;
+  }
+
   function renderStudio() {
     const items = getTray();
     if (items.length === 0) {
@@ -255,6 +307,7 @@ export function mountStudioView(container, { onNavigate, rootClassTarget } = {})
       return;
     }
     const draft = getGiftDraft();
+    shareBtn.textContent = draft.editingSlug ? t('studio.saveChangesBtn') : t('studio.shareBtn');
     applyRootMood(draft.atmosphere.defaultMood);
 
     const stageCol = el('div', { className: 'studio-stage-col' },
@@ -269,6 +322,7 @@ export function mountStudioView(container, { onNavigate, rootClassTarget } = {})
         el('h1', { className: 'font-serif-display shop-title', text: t('studio.title') }),
         el('p', { className: 'shop-subtitle', text: t('studio.subtitle') })
       ),
+      createContextBanner(draft),
       el('div', { className: 'studio-grid' }, stageCol, editorCol)
     );
     clearAndAppend(container, shell);
@@ -276,13 +330,40 @@ export function mountStudioView(container, { onNavigate, rootClassTarget } = {})
     ensureSceneAndLoad(items[activeBouquetIdx]);
   }
 
+  async function loadGiftForEditing(slug) {
+    clearAndAppend(container, el('div', { className: 'page-container' },
+      el('section', { className: 'placeholder-card glass-panel' },
+        el('p', { className: 'shop-subtitle', text: t('studio.loadingEdit') })
+      )
+    ));
+    const res = await fetchMyGiftForEdit(slug);
+    if (disposed) return;
+    if (!res.ok || !res.data?.gift) {
+      clearAndAppend(container, el('div', { className: 'page-container' },
+        el('section', { className: 'placeholder-card glass-panel' },
+          el('p', { className: 'builder-status is-error', text: t('studio.editLoadError') }),
+          el('button', { type: 'button', className: 'btn-primary-action', text: t('nav.account'), onClick: () => onNavigate?.('/hesabim') })
+        )
+      ));
+      return;
+    }
+    replaceTray(res.data.gift.bouquets);
+    loadExistingGiftIntoDraft(slug, res.data.gift, { hasLock: res.data.hasLock, lockHint: res.data.lockHint });
+    loadedSignature = '';
+    activeBouquetIdx = 0;
+    renderStudio();
+  }
+
   const unsubTray = onTrayChange(() => { syncValidationStatus(); });
-  renderStudio();
+  const unsubAuth = onAuthChange(() => { if (!editSlug && getTray().length > 0) renderStudio(); });
+  if (editSlug) loadGiftForEditing(editSlug);
+  else renderStudio();
 
   return {
     dispose() {
       disposed = true;
       unsubTray();
+      unsubAuth();
       shareModal.dispose();
       scene?.dispose();
       scene = null;

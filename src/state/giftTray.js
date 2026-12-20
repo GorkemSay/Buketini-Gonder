@@ -152,6 +152,19 @@ export function moveTrayItem(fromIndex, toIndex) {
   return true;
 }
 
+export function replaceTray(items) {
+  if (!Array.isArray(items)) return { ok: false, count: 0 };
+  const valid = [];
+  for (const item of items.slice(0, CUSTOM_BUILDER_LIMITS.maxBouquetsPerGift)) {
+    const check = giftBouquetItemSchema.safeParse(item);
+    if (check.success) valid.push(check.data);
+  }
+  if (valid.length === 0) return { ok: false, count: 0 };
+  trayItems = valid;
+  persistAndNotify();
+  return { ok: true, count: trayItems.length };
+}
+
 export function clearTray() {
   trayItems = [];
   persistAndNotify();

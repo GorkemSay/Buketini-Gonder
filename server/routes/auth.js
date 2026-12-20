@@ -189,6 +189,8 @@ export async function handleDevLogin(request, ctx) {
   return jsonResponse({ authenticated: true, user: serializeUser(user), entitlements: entRows.map((r) => r.bouquet_id) }, { headers: { 'Set-Cookie': sessionCookie } });
 }
 
+const SLUG_RE = /^[A-Za-z0-9_-]{8,64}$/;
+
 export async function handleListMyGifts(_request, ctx) {
   if (!ctx.user) return jsonResponse({ error: 'auth_required' }, { status: 401 });
   const rows = await ctx.repo.listGiftsByOwner(ctx.user.id);
@@ -210,4 +212,22 @@ export async function handleListMyGifts(_request, ctx) {
     };
   });
   return jsonResponse({ gifts });
+}
+
+export async function handleGetMyGift(_request, slug, ctx) {
+  if (!ctx.user) return jsonResponse({ error: 'auth_required' }, { status: 401 });
+  if (!SLUG_RE.test(slug)) return jsonResponse({ error: 'not_found' }, { status: 404 });
+  const row = await ctx.repo.getGiftBySlug(slug);
+  if (!row) return jsonResponse({ error: 'not_found' }, { status: 404 });
+  if (row.owner_user_id !== ctx.user.id) return jsonResponse({ error: 'forbidden' }, { status: 403 });
+  const payload = JSON.parse(row.payload_json);
+  return jsonResponse({
+    slug: row.slug,
+    hasLock: Boolean(row.lock_hash),
+    lockHint: row.lock_hint || '',
+    openCount: row.open_count,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    gift: { ...payload, lock: null }
+  });
 }
