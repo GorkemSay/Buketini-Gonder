@@ -42,7 +42,7 @@ function assertUniqueFlowerIds(items, pathKey, label, ctx) {
     const id = items[i].flowerId;
     if (seen.has(id)) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: [pathKey, i, 'flowerId'],
         message: `Aynı ${label} birden fazla kez eklenemez.`
       });
@@ -62,7 +62,7 @@ function createFlowerEntrySchema(allowedIds, maxStems) {
     const flower = getFlowerById(entry.flowerId);
     if (!flower?.variants.some((v) => v.id === entry.variantId)) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['variantId'],
         message: 'Seçilen renk varyantı bu çiçeğe ait değil.'
       });
@@ -100,14 +100,14 @@ export const customBouquetRecipeSchema = z.object({
 
   if (totalStems < CUSTOM_BUILDER_LIMITS.minTotalStems) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: 'custom',
       path: ['mainFlowers'],
       message: `Toplam sap sayısı en az ${CUSTOM_BUILDER_LIMITS.minTotalStems} olmalıdır.`
     });
   }
   if (totalStems > CUSTOM_BUILDER_LIMITS.maxTotalStems) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: 'custom',
       path: ['mainFlowers'],
       message: `Toplam sap sayısı en fazla ${CUSTOM_BUILDER_LIMITS.maxTotalStems} olabilir.`
     });
@@ -159,7 +159,7 @@ export const openingLetterSchema = z.object({
   const totalLength = letter.paragraphs.reduce((sum, p) => sum + p.length, 0);
   if (totalLength > 4000) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: 'custom',
       path: ['paragraphs'],
       message: 'Mektup metni toplamda 4000 karakteri geçemez.'
     });
@@ -177,18 +177,30 @@ export const lockSecretSchema = z.object({
   hint: singleLineText(120).default('')
 }).strict();
 
+const giftBouquetsSchema = z.array(giftBouquetItemSchema)
+  .min(CUSTOM_BUILDER_LIMITS.minBouquetsPerGift)
+  .max(CUSTOM_BUILDER_LIMITS.maxBouquetsPerGift);
+
 export const createGiftSchema = z.object({
   locale: localeSchema.default('tr'),
   envelope: envelopeSchema,
   letter: openingLetterSchema,
   atmosphere: atmosphereSchema.default({ defaultMood: 'morning', defaultSnow: false, defaultChimes: false }),
   lock: lockSecretSchema.nullable().optional(),
-  bouquets: z.array(giftBouquetItemSchema)
-    .min(CUSTOM_BUILDER_LIMITS.minBouquetsPerGift)
-    .max(CUSTOM_BUILDER_LIMITS.maxBouquetsPerGift)
+  bouquets: giftBouquetsSchema
 }).strict();
 
-export const updateGiftSchema = createGiftSchema.partial().strict();
+// Spelled out instead of createGiftSchema.partial(): a PATCH must never fill in
+// top-level defaults for fields it leaves out (zod 4 applies .default() inside
+// .optional()), or editing one field would reset the others.
+export const updateGiftSchema = z.object({
+  locale: localeSchema.optional(),
+  envelope: envelopeSchema.optional(),
+  letter: openingLetterSchema.optional(),
+  atmosphere: atmosphereSchema.optional(),
+  lock: lockSecretSchema.nullable().optional(),
+  bouquets: giftBouquetsSchema.optional()
+}).strict();
 
 export const unlockGiftSchema = z.object({
   secret: singleLineText(32, 1)

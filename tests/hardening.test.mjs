@@ -153,3 +153,13 @@ test('Hardening: a corrupt stored gift returns a clean 500 instead of throwing',
   assert.equal((await res.json()).error, 'gift_unreadable');
   assert.equal((await repo.getGiftBySlug(slug)).open_count, 0);
 });
+
+test('Hardening: a partial PATCH keeps fields it does not mention', async () => {
+  const { updateGiftSchema } = await import('../shared/schemas.js');
+  const onlyLocale = updateGiftSchema.parse({ locale: 'en' });
+  assert.deepEqual(Object.keys(onlyLocale), ['locale']);
+  const onlyBouquets = updateGiftSchema.parse({ bouquets: giftBody().bouquets });
+  assert.equal(onlyBouquets.locale, undefined);
+  assert.equal(onlyBouquets.atmosphere, undefined);
+  assert.equal(updateGiftSchema.safeParse({ unknown: 1 }).success, false);
+});
