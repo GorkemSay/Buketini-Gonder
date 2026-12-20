@@ -1,3 +1,4 @@
+import { CUSTOM_BUILDER_LIMITS } from '../../shared/catalog.js';
 import { t } from '../i18n/index.js';
 import {
   addToTray,
@@ -300,12 +301,58 @@ export function mountStudioView(container, { editSlug = null, onNavigate, rootCl
     return null;
   }
 
+  function createStudioTrayStrip(items) {
+    return el(
+      'div',
+      { className: 'studio-tray-strip glass-panel' },
+      el('div', { className: 'studio-tray-strip-head' },
+        el('span', { text: t('studio.trayStripTitle', { count: items.length, max: CUSTOM_BUILDER_LIMITS.maxBouquetsPerGift }) }),
+        items.length < CUSTOM_BUILDER_LIMITS.maxBouquetsPerGift
+          ? el('button', {
+              type: 'button',
+              className: 'btn-ghost-action studio-remove-bouquet',
+              text: t('studio.addMoreBouquet'),
+              onClick: () => onNavigate?.('/dukkan')
+            })
+          : null
+      ),
+      el('div', { className: 'studio-tray-chips' },
+        ...items.map((item, idx) =>
+          el('div', { className: `studio-tray-chip${idx === activeBouquetIdx ? ' is-active' : ''}` },
+            el('button', {
+              type: 'button',
+              className: 'studio-tray-select',
+              text: `${idx + 1}. ${item.title}`,
+              onClick: () => {
+                activeBouquetIdx = idx;
+                renderStudio();
+              }
+            }),
+            el('button', {
+              type: 'button',
+              className: 'studio-tray-remove',
+              'aria-label': t('tray.remove', { title: item.title }),
+              text: '✕',
+              onClick: () => {
+                removeFromTray(idx);
+                activeBouquetIdx = Math.max(0, Math.min(activeBouquetIdx, getTray().length - 1));
+                loadedSignature = '';
+                renderStudio();
+              }
+            })
+          )
+        )
+      )
+    );
+  }
+
   function renderStudio() {
     const items = getTray();
     if (items.length === 0) {
       renderEmptyState();
       return;
     }
+    if (activeBouquetIdx >= items.length) activeBouquetIdx = Math.max(0, items.length - 1);
     const draft = getGiftDraft();
     shareBtn.textContent = draft.editingSlug ? t('studio.saveChangesBtn') : t('studio.shareBtn');
     applyRootMood(draft.atmosphere.defaultMood);
@@ -314,6 +361,7 @@ export function mountStudioView(container, { editSlug = null, onNavigate, rootCl
       el('section', { className: 'stage-card glass-panel' },
         el('div', { className: 'preview-stage-box' }, stageEl, pinsLayer, loadingBadge)
       ),
+      createStudioTrayStrip(items),
       el('div', { className: 'studio-publish-bar glass-panel' }, statusEl, shareBtn, previewBtn)
     );
     const editorCol = el('div', { className: 'studio-editor-col' }, stepTabsRow, stepHost);

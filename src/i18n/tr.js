@@ -130,7 +130,7 @@ export const tr = {
     showcasePremium: 'Işıltılı Gece Laleleri',
     stepsHeading: 'Nasıl Çalışır?',
     step1Title: '1. Buketini Seç veya Tasarla',
-    step1Body: '8 ücretsiz hazır buket arasından seç veya 28 çiçekle kendi buketini birleştir.',
+    step1Body: '12 ücretsiz hazır buket arasından seç veya 28 çiçekle kendi buketini birleştir.',
     step2Title: '2. Mektubunu ve Notlarını Yaz',
     step2Body: 'Mühürlü zarf, açılış mektubu, gizli notlar ve 3B ✦ çiçek iğnelerini dilediğin gibi düzenle.',
     step3Title: '3. Bağlantı & QR ile Gönder',
@@ -208,6 +208,7 @@ export const tr = {
     readyStatus: 'Tüm alanlar geçerli — önizlemeye hazır.',
     invalidStatus: 'Lütfen eksik veya geçersiz alanları kontrol et.',
     addMoreBouquet: '+ Buket Ekle',
+    trayStripTitle: 'Sepetteki Buketler ({count}/{max})',
     shareBtn: 'Paylaş & QR',
     premiumRequired: 'Özel Destek buketlerini paylaşmak için ilgili edisyona sahip olmalısın.',
     editingBanner: 'Mevcut hediye düzenleniyor',
@@ -240,6 +241,7 @@ export const tr = {
     notFoundBody: 'Bu bağlantı süresi dolmuş veya henüz kaydedilmemiş olabilir.',
     loadingGift: 'Hediyen hazırlanıyor…',
     backHome: 'Ana Sayfaya Dön',
+    backToStudio: '← Stüdyoya Dön',
     footerTag: 'Buketini Gönder · Cam Sera Konservatuvarı'
   },
   account: {
@@ -277,7 +279,7 @@ export const tr = {
   support: {
     title: 'Özel Destek Buketi',
     whyHeading: 'Neden Özel Destek Buketleri Var?',
-    whyBody: '8 klasik buket ve 28 çiçeklik Kendi Buketini Tasarla aracı herkes için her zaman ücretsizdir. Özel LED ve kristal destek buketleri, sunucu giderlerini reklamsız karşılamamıza yardımcı olur.',
+    whyBody: '12 klasik buket ve 28 çiçeklik Kendi Buketini Tasarla aracı herkes için her zaman ücretsizdir. Özel LED ve kristal destek buketleri, sunucu giderlerini reklamsız karşılamamıza yardımcı olur.',
     oneTimeBadge: 'Tek Seferlik · Abonelik Yok',
     sslBadge: '256-bit SSL Güvenli Ödeme',
     permanentBadge: 'Hesabında Kalıcı Olarak Açılır',

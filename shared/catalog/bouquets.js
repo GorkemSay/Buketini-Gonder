@@ -128,6 +128,70 @@ export const CURATED_BOUQUETS = Object.freeze([
     ]
   },
   {
+    id: 'kamelya-manolya-bahcesi', tier: 'free', nameTr: 'Kamelya & Manolya Zarafeti',
+    botanicalName: 'Camellia japonica · Magnolia', shortTagTr: 'Zarif Koleksiyon',
+    occasions: ['mother', 'partner'], defaultMood: 'morning',
+    wrapId: 'cream-linen', wrapLabelTr: 'Krem Keten · Şampanya Kurdele', pieceCount: 214,
+    swatches: ['#f1b2c0', '#f7f1e6', '#d9be9c', '#6f8769'],
+    meaningsTr: ['Zarafet', 'Asalet', 'İçtenlik'],
+    meaningTextTr: 'Kat kat simetrik kamelyalar ve krem manolya kadehleri, zeytin dalı eşliğinde sakin ve zamansız bir zarafet sunar.',
+    defaultPersonalNoteTr: 'Her anına dinginlik ve zarafet katan o eşsiz duruşun için.',
+    defaultSecretPsTr: 'Not: En güzel anılar tıpkı kamelya yaprakları gibi özenle katlanır.',
+    defaultPins: [
+      { id: 'pin-1', label: 'Pudra Kamelya', text: 'Sade ve unutulmaz bir zarafet.' },
+      { id: 'pin-2', label: 'Krem Manolya', text: 'İçini açan aydınlık bir tebessüm.' },
+      { id: 'pin-3', label: 'Zeytin Dalı', text: 'Huzur ve kalıcı güzel günler için.' }
+    ]
+  },
+  {
+    id: 'kala-beyaz-guller', tier: 'free', nameTr: 'Kala & Fildişi Güller',
+    botanicalName: 'Zantedeschia · Rosa hybrida', shortTagTr: 'Modern Minimalist',
+    occasions: ['partner', 'mother'], defaultMood: 'morning',
+    wrapId: 'sage-matte', wrapLabelTr: 'Mat Adaçayı · Fildişi Kurdele', pieceCount: 192,
+    swatches: ['#faf7f0', '#f4e9dc', '#889e8c', '#6c8d79'],
+    meaningsTr: ['Saflık', 'Uyum', 'Sadelik'],
+    meaningTextTr: 'Heykelsi fildişi kalalar, krem güller ve mat adaçayı sargı bir araya gelerek modern ve dingin bir buket oluşturur.',
+    defaultPersonalNoteTr: 'Sadelik içindeki en güzel denge ve içtenlik için.',
+    defaultSecretPsTr: 'Not: Bazen en az söz en derin anlamı taşır.',
+    defaultPins: [
+      { id: 'pin-1', label: 'Fildişi Kala', text: 'Zarif, modern ve zamansız.' },
+      { id: 'pin-2', label: 'Krem Gül', text: 'Her zaman kalpten gelen bir teşekkür.' },
+      { id: 'pin-3', label: 'Adaçayı Sargı', text: 'Sakin ve ferah bir nefes.' }
+    ]
+  },
+  {
+    id: 'bordo-yildiz-susen', tier: 'free', nameTr: 'Bordo Yıldız Çiçeği & Süsen',
+    botanicalName: 'Dahlia · Iris germanica', shortTagTr: 'Asil & Çarpıcı',
+    occasions: ['partner', 'friend'], defaultMood: 'golden',
+    wrapId: 'classic-charcoal', wrapLabelTr: 'Klasik Antrasit · Bordo Saten', pieceCount: 226,
+    swatches: ['#8f2546', '#6f54a8', '#657ec7', '#44464b'],
+    meaningsTr: ['Güç', 'İlham', 'Özgünlük'],
+    meaningTextTr: 'Derin bordo yıldız çiçekleri, kraliyet moru süsenler ve kobalt sümbüllerle güçlü ve unutulmaz bir karakter taşır.',
+    defaultPersonalNoteTr: 'Kendi ışığınla her ortamı dönüştüren o güçlü enerjine.',
+    defaultSecretPsTr: 'Not: Cesur renkler cesur kalplere yakışır.',
+    defaultPins: [
+      { id: 'pin-1', label: 'Bordo Yıldız', text: 'Derinlik ve özgünlük simgesi.' },
+      { id: 'pin-2', label: 'Mor Süsen', text: 'İlham veren hayallerin için.' },
+      { id: 'pin-3', label: 'Kobalt Sümbül', text: 'Her zaman yanında olduğumu bil.' }
+    ]
+  },
+  {
+    id: 'gelincik-mimoza-gunesi', tier: 'free', nameTr: 'Gelincik & Kır Mimozası',
+    botanicalName: 'Papaver · Acacia dealbata', shortTagTr: 'Sıcak & Canlı',
+    occasions: ['friend', 'sister'], defaultMood: 'golden',
+    wrapId: 'kraft-paper', wrapLabelTr: 'Kraft Kâğıt · Kiremit Saten', pieceCount: 198,
+    swatches: ['#d9382e', '#f4c83c', '#faf8f2', '#c29c76'],
+    meaningsTr: ['Canlılık', 'Bahar', 'Samimiyet'],
+    meaningTextTr: 'Kızıl gelincikler, güneş sarısı kır mimozaları ve kır papatyaları kraft sargıda neşeli bir bahar esintisi sunar.',
+    defaultPersonalNoteTr: 'Güneşli bir bahar günü kadar sıcak ve samimi gülüşün için.',
+    defaultSecretPsTr: 'Not: En güzel sürprizler sebepsiz gelenlerdir.',
+    defaultPins: [
+      { id: 'pin-1', label: 'Kızıl Gelincik', text: 'Enerji ve yaşam sevinci.' },
+      { id: 'pin-2', label: 'Kır Mimozası', text: 'Güneşi cebinde taşıyanlara.' },
+      { id: 'pin-3', label: 'Zeytin Dalı', text: 'Doğal ve içten dostluk için.' }
+    ]
+  },
+  {
     id: 'isiltili-gece-laleleri', tier: 'premium', nameTr: 'Işıltılı Gece Laleleri',
     botanicalName: 'Tulipa noctis · LED Koleksiyon', shortTagTr: 'Özel Destek Edisyonu',
     occasions: ['support', 'partner'], defaultMood: 'starlight',

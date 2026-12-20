@@ -111,9 +111,10 @@ function mountResolvedGift(container, { slug, gift, onNavigate, rootClassTarget,
   let disposed = false;
   let loadedPins = [];
 
+  const isPreviewMode = slug === 'onizleme';
   const chimes = createChimeEngine();
   chimes.setSnowMode(snowOn);
-  const shareModal = slug === 'onizleme' ? createShareModal() : null;
+  const shareModal = isPreviewMode ? createShareModal() : null;
 
   const applyRootMood = (mood) => {
     if (!rootClassTarget) return;
@@ -169,6 +170,14 @@ function mountResolvedGift(container, { slug, gift, onNavigate, rootClassTarget,
       el('div', { className: 'recipient-header-controls' },
         el('div', { className: 'mood-segmented glass-pill', role: 'group' }, ...moodBtns),
         el('div', { className: 'stage-right-tools' },
+          isPreviewMode
+            ? el('button', {
+                type: 'button',
+                className: 'glass-pill icon-pill-btn preview-back-btn',
+                text: t('recipient.backToStudio'),
+                onClick: () => onNavigate?.('/studyo')
+              })
+            : null,
           snowBtn, chimesBtn,
           el('button', { type: 'button', className: 'glass-pill icon-pill-btn', text: `✉ ${t('envelope.replayLetter')}`, onClick: () => replayEnvelope() }),
           shareModal ? el('button', { type: 'button', className: 'glass-pill icon-pill-btn', text: t('studio.shareBtn'), onClick: (e) => shareModal.open(window.location.href, slug, e.currentTarget) }) : null
@@ -213,6 +222,7 @@ function mountResolvedGift(container, { slug, gift, onNavigate, rootClassTarget,
   const envelope = createEnvelopeOverlay({
     gift,
     onMoodChange: (m) => setMood(m),
+    onBackToStudio: isPreviewMode ? () => onNavigate?.('/studyo') : null,
     onVerifyLock: async (input) => Boolean(gift.lock && input === gift.lock.secret),
     onBreakSeal: () => {
       envelope.hide();

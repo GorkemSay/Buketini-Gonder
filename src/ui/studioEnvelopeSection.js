@@ -54,29 +54,35 @@ export function createStudioEnvelopeSection({ draft, trayCount, onPatch, onMoodC
     })
   );
 
-  const lockCheckbox = el('input', {
-    id: 'stLockToggle',
-    type: 'checkbox',
-    checked: Boolean(draft.lock.enabled),
-    onChange: (e) => {
-      const enabled = e.target.checked;
-      lockDetails.hidden = !enabled;
-      onPatch({ lock: { enabled } });
-    }
+  function createTogglePill(labelText, initialOn, onToggle) {
+    let active = Boolean(initialOn);
+    const btn = el('button', {
+      type: 'button',
+      role: 'switch',
+      'aria-checked': String(active),
+      className: `studio-toggle-pill${active ? ' is-active' : ''}`,
+      text: labelText,
+      onClick: () => {
+        active = !active;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-checked', String(active));
+        onToggle(active);
+      }
+    });
+    return btn;
+  }
+
+  const lockToggleBtn = createTogglePill(`🔒 ${t('studio.lockToggle')}`, draft.lock.enabled, (enabled) => {
+    lockDetails.hidden = !enabled;
+    onPatch({ lock: { enabled } });
   });
 
-  const snowCheck = el('input', {
-    id: 'stDefaultSnow',
-    type: 'checkbox',
-    checked: Boolean(draft.atmosphere.defaultSnow),
-    onChange: (e) => onPatch({ atmosphere: { defaultSnow: e.target.checked } })
+  const snowToggleBtn = createTogglePill(`❄ ${t('moods.snow')}`, draft.atmosphere.defaultSnow, (enabled) => {
+    onPatch({ atmosphere: { defaultSnow: enabled } });
   });
 
-  const chimesCheck = el('input', {
-    id: 'stDefaultChimes',
-    type: 'checkbox',
-    checked: Boolean(draft.atmosphere.defaultChimes),
-    onChange: (e) => onPatch({ atmosphere: { defaultChimes: e.target.checked } })
+  const chimesToggleBtn = createTogglePill(`♪ ${t('moods.chimes')}`, draft.atmosphere.defaultChimes, (enabled) => {
+    onPatch({ atmosphere: { defaultChimes: enabled } });
   });
 
   const moodButtons = ['morning', 'golden', 'starlight'].map((m) =>
@@ -117,7 +123,7 @@ export function createStudioEnvelopeSection({ draft, trayCount, onPatch, onMoodC
     el('section', { className: 'studio-card glass-panel' },
       el('h3', { className: 'studio-section-title', text: t('studio.envelopeHeading') }),
       envPreview,
-      el('div', { className: 'studio-fields-grid' },
+      el('div', { className: 'studio-fields-grid cols-3' },
         textField(t('studio.recipientName'), draft.envelope.recipientName, {
           id: 'stRecipient', maxLength: 60, onInput: (v) => patchEnv('recipientName', v)
         }),
@@ -126,7 +132,9 @@ export function createStudioEnvelopeSection({ draft, trayCount, onPatch, onMoodC
         }),
         textField(t('studio.deliveryTag'), draft.envelope.deliveryTag, {
           id: 'stDeliveryTag', maxLength: 40, onInput: (v) => patchEnv('deliveryTag', v)
-        }),
+        })
+      ),
+      el('div', { className: 'studio-fields-grid cols-2' },
         textField(t('studio.postageText'), draft.envelope.postageText, {
           id: 'stPostage', maxLength: 40, placeholder: `${Math.max(1, trayCount)} Buket`,
           onInput: (v) => patchEnv('postageText', v)
@@ -165,14 +173,11 @@ export function createStudioEnvelopeSection({ draft, trayCount, onPatch, onMoodC
     el('section', { className: 'studio-card glass-panel' },
       el('h3', { className: 'studio-section-title', text: t('studio.atmosphereHeading') }),
       el('div', { className: 'chip-row' }, ...moodButtons),
-      el('div', { className: 'studio-toggles-row' },
-        el('label', { for: 'stDefaultSnow', className: 'studio-check-label' }, snowCheck, el('span', { text: `❄ ${t('moods.snow')}` })),
-        el('label', { for: 'stDefaultChimes', className: 'studio-check-label' }, chimesCheck, el('span', { text: `♪ ${t('moods.chimes')}` }))
-      )
+      el('div', { className: 'studio-toggles-row' }, snowToggleBtn, chimesToggleBtn)
     ),
     el('section', { className: 'studio-card glass-panel' },
       el('h3', { className: 'studio-section-title', text: t('studio.lockHeading') }),
-      el('label', { for: 'stLockToggle', className: 'studio-check-label' }, lockCheckbox, el('span', { text: t('studio.lockToggle') })),
+      el('div', { className: 'studio-toggles-row' }, lockToggleBtn),
       lockDetails
     )
   );

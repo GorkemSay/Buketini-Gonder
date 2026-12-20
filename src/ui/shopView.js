@@ -40,7 +40,6 @@ export function mountShopView(container, { query = {}, onNavigate, rootClassTarg
     rootClassTarget.classList.add('mode-golden');
   }
 
-  const supportNote = el('p', { className: 'shop-support-note', text: t('shop.supportNote') });
   const statusEl = el('p', { className: 'builder-status shop-status', role: 'status', 'aria-live': 'polite' });
   const gridEl = el('div', { className: 'shop-grid' });
 
@@ -142,7 +141,6 @@ export function mountShopView(container, { query = {}, onNavigate, rootClassTarg
     el('header', { className: 'shop-header' },
       el('h1', { className: 'font-serif-display shop-title', text: t('shop.title') }),
       el('p', { className: 'shop-subtitle', text: t('shop.subtitle') }),
-      supportNote,
       statusEl
     ),
     gridEl

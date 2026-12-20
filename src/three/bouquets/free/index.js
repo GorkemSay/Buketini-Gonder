@@ -6,7 +6,11 @@ export const FREE_BOUQUET_LOADERS = Object.freeze({
   'lavanta-kir-papatyalari': () => import('./lavantaKirPapatyalari.js').then((m) => m.createLavantaKirPapatyalariBouquet()),
   'pastel-sakayik-ranunkul': () => import('./pastelSakayikRanunkul.js').then((m) => m.createPastelSakayikRanunkulBouquet()),
   'bahar-leylak-ortanca': () => import('./baharLeylakOrtanca.js').then((m) => m.createBaharLeylakOrtancaBouquet()),
-  'kasimpati-karanfil-lisyantus': () => import('./kasimpatiKaranfilLisyantus.js').then((m) => m.createKasimpatiKaranfilLisyantusBouquet())
+  'kasimpati-karanfil-lisyantus': () => import('./kasimpatiKaranfilLisyantus.js').then((m) => m.createKasimpatiKaranfilLisyantusBouquet()),
+  'kamelya-manolya-bahcesi': () => import('./kamelyaManolyaBahcesi.js').then((m) => m.createKamelyaManolyaBahcesiBouquet()),
+  'kala-beyaz-guller': () => import('./kalaBeyazGuller.js').then((m) => m.createKalaBeyazGullerBouquet()),
+  'bordo-yildiz-susen': () => import('./bordoYildizSusen.js').then((m) => m.createBordoYildizSusenBouquet()),
+  'gelincik-mimoza-gunesi': () => import('./gelincikMimozaGunesi.js').then((m) => m.createGelincikMimozaGunesiBouquet())
 });
 
 export async function loadFreeBouquet(bouquetId) {

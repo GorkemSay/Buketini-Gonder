@@ -95,9 +95,9 @@ test('Custom bouquet stems and foliage stay strictly inside wrapping paper cone'
   }
 });
 
-test('All 8 curated free shop bouquets keep stems & foliage strictly inside wrapper', async () => {
+test('All 12 curated free shop bouquets keep stems & foliage strictly inside wrapper', async () => {
   const freeBouquets = CURATED_BOUQUETS.filter((b) => b.tier === 'free');
-  assert.equal(freeBouquets.length, 8);
+  assert.equal(freeBouquets.length, 12);
   for (const b of freeBouquets) {
     const built = await loadCatalogBouquet(b.id);
     assertStrictlyInsideWrapper(built.group, b.id, 1.70);

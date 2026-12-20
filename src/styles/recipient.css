@@ -326,7 +326,17 @@
 }
 
 .envelope-overlay[hidden] { display: none; }
-.envelope-top-controls { margin-bottom: 18px; }
+.envelope-top-controls {
+  margin-bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.preview-back-btn {
+  font-weight: 600;
+}
 .envelope-wrapper {
   width: min(100%, 480px);
   display: flex;

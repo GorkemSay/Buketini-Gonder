@@ -2,7 +2,7 @@ import { t } from '../i18n/index.js';
 import { createCrestLogo } from './crestLogo.js';
 import { el } from './dom.js';
 
-export function createEnvelopeOverlay({ gift, onMoodChange, onBreakSeal, onVerifyLock }) {
+export function createEnvelopeOverlay({ gift, onMoodChange, onBreakSeal, onVerifyLock, onBackToStudio = null }) {
   let unlocked = !gift.lock;
 
   const moodButtons = ['morning', 'golden', 'starlight'].map((m) =>
@@ -81,6 +81,14 @@ export function createEnvelopeOverlay({ gift, onMoodChange, onBreakSeal, onVerif
     'section',
     { className: 'envelope-overlay', 'aria-label': gift.envelope.addressedTo },
     el('div', { className: 'envelope-top-controls' },
+      onBackToStudio
+        ? el('button', {
+            type: 'button',
+            className: 'glass-pill icon-pill-btn preview-back-btn',
+            text: t('recipient.backToStudio'),
+            onClick: () => onBackToStudio()
+          })
+        : null,
       el('div', { className: 'mood-segmented glass-pill', role: 'group' }, ...moodButtons)
     ),
     el('div', { className: 'envelope-wrapper' },
