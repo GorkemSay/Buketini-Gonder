@@ -160,12 +160,89 @@ export const FLOWERS = Object.freeze([
     id: 'forget-me-not', nameTr: 'Unutma Beni', botanicalName: 'Myosotis sylvatica',
     role: 'filler', tier: 'free', set: 'B', pieceEstimate: 11,
     variants: [{ id: 'sky-blue', nameTr: 'Açık Mavi', hex: '#7eb2dc' }]
+  },
+  {
+    id: 'camellia', nameTr: 'Kamelya', botanicalName: 'Camellia japonica',
+    role: 'main', tier: 'free', set: 'C', pieceEstimate: 26,
+    variants: [
+      { id: 'crimson', nameTr: 'Kırmızı', hex: '#c43b52' },
+      { id: 'blush', nameTr: 'Pudra Pembe', hex: '#f1b2c0' },
+      { id: 'white', nameTr: 'Saf Beyaz', hex: '#f8f5f0' }
+    ]
+  },
+  {
+    id: 'dahlia', nameTr: 'Yıldız Çiçeği', botanicalName: 'Dahlia pinnata',
+    role: 'main', tier: 'free', set: 'C', pieceEstimate: 28,
+    variants: [
+      { id: 'burgundy', nameTr: 'Bordo', hex: '#8f2546' },
+      { id: 'peach', nameTr: 'Şeftali', hex: '#ef9b7e' },
+      { id: 'ivory', nameTr: 'Fildişi', hex: '#f4ebe0' }
+    ]
+  },
+  {
+    id: 'magnolia', nameTr: 'Manolya', botanicalName: 'Magnolia grandiflora',
+    role: 'main', tier: 'free', set: 'C', pieceEstimate: 22,
+    variants: [
+      { id: 'ivory', nameTr: 'Krem Beyaz', hex: '#f7f1e6' },
+      { id: 'rose-blush', nameTr: 'Gül Pembe', hex: '#e8a8be' }
+    ]
+  },
+  {
+    id: 'calla-lily', nameTr: 'Kala', botanicalName: 'Zantedeschia aethiopica',
+    role: 'main', tier: 'free', set: 'C', pieceEstimate: 16,
+    variants: [
+      { id: 'ivory', nameTr: 'Fildişi', hex: '#faf7f0' },
+      { id: 'blush-pink', nameTr: 'Pudra Pembe', hex: '#eec2cf' },
+      { id: 'gold', nameTr: 'Altın Sarısı', hex: '#efc65a' }
+    ]
+  },
+  {
+    id: 'iris', nameTr: 'Süsen', botanicalName: 'Iris germanica',
+    role: 'main', tier: 'free', set: 'C', pieceEstimate: 20,
+    variants: [
+      { id: 'royal-violet', nameTr: 'Kraliyet Moru', hex: '#6f54a8' },
+      { id: 'sky', nameTr: 'Gök Mavisi', hex: '#7ea7d8' },
+      { id: 'ivory-gold', nameTr: 'Fildişi Altın', hex: '#f4ebd6' }
+    ]
+  },
+  {
+    id: 'poppy', nameTr: 'Gelincik', botanicalName: 'Papaver rhoeas',
+    role: 'main', tier: 'free', set: 'C', pieceEstimate: 18,
+    variants: [
+      { id: 'scarlet', nameTr: 'Kızıl', hex: '#d9382e' },
+      { id: 'apricot', nameTr: 'Kayısı', hex: '#f09a6e' },
+      { id: 'white', nameTr: 'Beyaz', hex: '#f7f4ee' }
+    ]
+  },
+  {
+    id: 'hibiscus', nameTr: 'Japon Gülü', botanicalName: 'Hibiscus rosa-sinensis',
+    role: 'main', tier: 'free', set: 'C', pieceEstimate: 20,
+    variants: [
+      { id: 'coral-red', nameTr: 'Mercan Kırmızı', hex: '#e04c56' },
+      { id: 'sunset-gold', nameTr: 'Gün Batımı', hex: '#f0b34c' },
+      { id: 'pink', nameTr: 'Pembe', hex: '#ea7da0' }
+    ]
+  },
+  {
+    id: 'hyacinth', nameTr: 'Sümbül', botanicalName: 'Hyacinthus orientalis',
+    role: 'filler', tier: 'free', set: 'C', pieceEstimate: 18,
+    variants: [
+      { id: 'cobalt', nameTr: 'Kobalt Mavi', hex: '#657ec7' },
+      { id: 'pink', nameTr: 'Pembe', hex: '#e89db6' },
+      { id: 'cream', nameTr: 'Krem', hex: '#f5efe2' }
+    ]
+  },
+  {
+    id: 'mimosa', nameTr: 'Kır Mimozası', botanicalName: 'Acacia dealbata',
+    role: 'filler', tier: 'free', set: 'C', pieceEstimate: 16,
+    variants: [{ id: 'sun-gold', nameTr: 'Güneş Sarısı', hex: '#f4c83c' }]
   }
 ]);
 
 export const FOLIAGE = Object.freeze([
   { id: 'eucalyptus', nameTr: 'Okaliptüs', tier: 'free', hex: '#6c8d79' },
-  { id: 'fern', nameTr: 'Eğrelti Otu', tier: 'free', hex: '#4f7359' }
+  { id: 'fern', nameTr: 'Eğrelti Otu', tier: 'free', hex: '#4f7359' },
+  { id: 'olive-branch', nameTr: 'Zeytin Dalı', tier: 'free', hex: '#6f8769' }
 ]);
 
 export const WRAPS = Object.freeze([

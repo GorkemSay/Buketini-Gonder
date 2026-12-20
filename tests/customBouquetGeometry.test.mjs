@@ -65,6 +65,16 @@ const TEST_RECIPES = [
       wrapId: 'cream-linen',
       ribbonHex: '#c84b7a'
     }
+  },
+  {
+    name: 'Set C new sculpted flowers + olive-branch foliage',
+    recipe: {
+      mainFlowers: [{ flowerId: 'camellia', count: 3 }, { flowerId: 'dahlia', count: 3 }, { flowerId: 'calla-lily', count: 2 }],
+      fillers: [{ flowerId: 'hyacinth', count: 2 }, { flowerId: 'mimosa', count: 2 }],
+      foliageId: 'olive-branch',
+      wrapId: 'sage-matte',
+      ribbonHex: '#d9be9c'
+    }
   }
 ];
 

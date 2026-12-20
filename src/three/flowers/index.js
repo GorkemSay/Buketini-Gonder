@@ -17,7 +17,16 @@ import { createChrysanthemumFlower } from './chrysanthemum.js';
 import { createLotusFlower } from './lotus.js';
 import { createSakuraFlower } from './sakura.js';
 import { createForgetMeNotFlower } from './forgetMeNot.js';
-import { createEucalyptusSprig, createFernFrond, createFoliageSprig } from './foliage.js';
+import { createCamelliaFlower } from './camellia.js';
+import { createDahliaFlower } from './dahlia.js';
+import { createMagnoliaFlower } from './magnolia.js';
+import { createCallaLilyFlower } from './callaLily.js';
+import { createIrisFlower } from './iris.js';
+import { createPoppyFlower } from './poppy.js';
+import { createHibiscusFlower } from './hibiscus.js';
+import { createHyacinthFlower } from './hyacinth.js';
+import { createMimosaFlower } from './mimosa.js';
+import { createEucalyptusSprig, createFernFrond, createFoliageSprig, createOliveBranch } from './foliage.js';
 
 export const FLOWER_BUILDERS = Object.freeze({
   rose: createRoseFlower,
@@ -38,7 +47,16 @@ export const FLOWER_BUILDERS = Object.freeze({
   chrysanthemum: createChrysanthemumFlower,
   lotus: createLotusFlower,
   sakura: createSakuraFlower,
-  'forget-me-not': createForgetMeNotFlower
+  'forget-me-not': createForgetMeNotFlower,
+  camellia: createCamelliaFlower,
+  dahlia: createDahliaFlower,
+  magnolia: createMagnoliaFlower,
+  'calla-lily': createCallaLilyFlower,
+  iris: createIrisFlower,
+  poppy: createPoppyFlower,
+  hibiscus: createHibiscusFlower,
+  hyacinth: createHyacinthFlower,
+  mimosa: createMimosaFlower
 });
 
 export function createFreeFlower(flowerId, options = {}) {
@@ -49,4 +67,4 @@ export function createFreeFlower(flowerId, options = {}) {
   return builder(options);
 }
 
-export { createEucalyptusSprig, createFernFrond, createFoliageSprig };
+export { createEucalyptusSprig, createFernFrond, createOliveBranch, createFoliageSprig };

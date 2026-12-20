@@ -89,8 +89,62 @@ export function createFernFrond({ scale = 1.0, length = 1.40 } = {}) {
   return frond;
 }
 
+export function createOliveBranch({ scale = 1.0, length = 1.38 } = {}) {
+  const branch = new THREE.Group();
+  const twigMat = getLegoMaterial('#6F6352', { roughness: 0.48, clearcoat: 0.16 });
+  const oliveMat = getLegoMaterial('#566E42', { roughness: 0.30, clearcoat: 0.50 });
+
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0, 0),
+    new THREE.Vector3(0.03, length * 0.35, 0.02),
+    new THREE.Vector3(-0.02, length * 0.70, -0.01),
+    new THREE.Vector3(0.02, length, 0.01)
+  ]);
+  branch.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.016, 6, false), twigMat));
+
+  const pairs = 8;
+  for (let i = 0; i < pairs; i += 1) {
+    const t = 0.18 + (i / (pairs - 1)) * 0.78;
+    const pt = curve.getPoint(t);
+    const twist = (i % 2) * (Math.PI * 0.5);
+    for (const side of [-1, 1]) {
+      const leaf = createSculptedPetal({
+        kind: 'leaf',
+        width: 0.072 * (1 - t * 0.30),
+        length: 0.24 * (1 - t * 0.34),
+        thickness: 0.014,
+        cup: 0.010,
+        arch: 0.018,
+        color: side > 0 ? '#6F8769' : '#859C7E',
+        matOpts: { roughness: 0.42, clearcoat: 0.22 }
+      });
+      const pivot = new THREE.Group();
+      pivot.position.copy(pt);
+      pivot.rotation.y = twist + (side > 0 ? 0 : Math.PI);
+      leaf.position.set(0, 0, 0.014);
+      leaf.rotation.x = 0.86;
+      pivot.add(leaf);
+      branch.add(pivot);
+    }
+  }
+
+  // 3 tiny sculptural matte olive drupes tucked near the upper nodes
+  const oliveGeo = new THREE.SphereGeometry(0.032, 8, 8);
+  oliveGeo.scale(0.85, 1.25, 0.85);
+  for (const t of [0.46, 0.64, 0.78]) {
+    const pt = curve.getPoint(t);
+    const ol = new THREE.Mesh(oliveGeo, oliveMat);
+    ol.position.set(pt.x + 0.035, pt.y - 0.01, pt.z + 0.025);
+    branch.add(ol);
+  }
+
+  branch.scale.setScalar(scale);
+  return branch;
+}
+
 export function createFoliageSprig(foliageId, options = {}) {
   if (foliageId === 'eucalyptus') return createEucalyptusSprig(options);
   if (foliageId === 'fern') return createFernFrond(options);
+  if (foliageId === 'olive-branch') return createOliveBranch(options);
   throw new Error(`Unknown foliage ID: "${foliageId}".`);
 }

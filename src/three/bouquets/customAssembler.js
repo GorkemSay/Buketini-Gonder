@@ -23,7 +23,11 @@ const WIDE_BLOOM_SCALE = Object.freeze({
   peony: 0.92,
   lotus: 0.90,
   chrysanthemum: 0.92,
-  'white-orchid': 0.94
+  'white-orchid': 0.94,
+  dahlia: 0.90,
+  magnolia: 0.90,
+  hibiscus: 0.90,
+  camellia: 0.94
 });
 
 function hashRecipe(parsed) {
