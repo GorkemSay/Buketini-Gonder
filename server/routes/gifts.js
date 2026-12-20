@@ -5,7 +5,7 @@ import {
   updateGiftSchema,
   validateGiftEntitlements
 } from '../../shared/schemas.js';
-import { generateGiftSlug, hashSecret, sha256Hex, verifySecret } from '../security/crypto.js';
+import { generateGiftSlug, hashSecret, lockHashNeedsUpgrade, sha256Hex, verifySecret } from '../security/crypto.js';
 import { readLimitedText } from '../security/body.js';
 import { getClientIp } from '../security/rateLimit.js';
 import { jsonResponse } from '../security/headers.js';
@@ -175,6 +175,11 @@ export async function handleUnlockGift(request, slug, ctx) {
   if (row.lock_hash) {
     const ok = await verifySecret(parsed.data.secret, row.lock_salt, row.lock_hash);
     if (!ok) return jsonResponse({ error: 'invalid_secret' }, { status: 403 });
+    if (lockHashNeedsUpgrade(row.lock_salt) && typeof ctx.repo.updateGiftLock === 'function') {
+      // Legacy 100k-round hash: re-hash once with the cheaper current cost.
+      const upgraded = await hashSecret(parsed.data.secret);
+      await ctx.repo.updateGiftLock(slug, { lockSalt: upgraded.salt, lockHash: upgraded.hash });
+    }
   }
 
   await ctx.repo.incrementGiftOpenCount(slug);

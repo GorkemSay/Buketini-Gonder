@@ -220,6 +220,10 @@ export function createRepository(dbInput) {
     return getGiftBySlug(slug);
   }
 
+  async function updateGiftLock(slug, { lockSalt, lockHash }) {
+    await db.run('UPDATE gifts SET lock_salt = ?, lock_hash = ? WHERE slug = ?', [lockSalt, lockHash, slug]);
+  }
+
   async function incrementGiftOpenCount(slug) {
     await db.run(
       'UPDATE gifts SET open_count = open_count + 1, updated_at = ? WHERE slug = ?',
@@ -267,6 +271,7 @@ export function createRepository(dbInput) {
     getGiftBySlug,
     listGiftsByOwner,
     updateGiftBySlug,
+    updateGiftLock,
     incrementGiftOpenCount,
     deleteGiftBySlug,
     createAbuseReport,

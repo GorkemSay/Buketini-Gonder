@@ -3,6 +3,7 @@ import test from 'node:test';
 import { createApiApp } from '../server/app.js';
 import { createRepository } from '../server/db/repository.js';
 import { computeIyzicoWebhookSignature } from '../server/payments/crypto.js';
+import { LOCK_HASH_ITERATIONS, hashSecret, verifySecret } from '../server/security/crypto.js';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 
@@ -85,7 +86,7 @@ test('Hardening: iyzico webhooks ignore unsigned body fields and cannot be re-po
     PAYMENT_PROVIDER: 'iyzico',
     PAYMENT_API_KEY: 'dummy-payment-api-key',
     PAYMENT_SECRET_KEY: 'dummy-payment-secret-val',
-    PAYMENT_WEBHOOK_SECRET: WEBHOOK_SECRET
+    PAYMENT_WEBHOOK_SECRET: 'dummy-webhook-secret-val'
   });
   const { user: buyer } = await app.repo.findOrCreateOAuthUser({ provider: 'google', providerAccountId: 'b1', email: 'b@x.test', displayName: 'B' });
   const { user: other } = await app.repo.findOrCreateOAuthUser({ provider: 'google', providerAccountId: 'o1', email: 'o@x.test', displayName: 'O' });
@@ -110,4 +111,42 @@ test('Hardening: iyzico webhooks ignore unsigned body fields and cannot be re-po
   assert.equal(replay.status, 200);
   assert.equal((await replay.json()).idempotent, true);
   assert.equal((await app.repo.listUserEntitlements(buyer.id)).length, 1);
+});
+
+async function legacyPbkdf2(secret, saltHex) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveBits']);
+  const salt = Uint8Array.from(saltHex.match(/../g).map((h) => parseInt(h, 16)));
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 100_000, hash: 'SHA-256' }, key, 256);
+  return Buffer.from(bits).toString('hex');
+}
+
+test('Hardening: gift lock hashing fits the Workers CPU budget', async () => {
+  assert.ok(LOCK_HASH_ITERATIONS <= 25_000, 'lock hashing must stay well under the 10 ms Free-plan CPU limit');
+  const { salt, hash } = await hashSecret('1234');
+  assert.match(salt, new RegExp(`^pbkdf2\\$${LOCK_HASH_ITERATIONS}\\$[0-9a-f]{32}$`));
+  assert.equal(await verifySecret('1234', salt, hash), true);
+  assert.equal(await verifySecret('4321', salt, hash), false);
+  assert.equal(await verifySecret('1234', 'pbkdf2$10$abcd', hash), false, 'reject absurdly low round counts');
+});
+
+test('Hardening: legacy 100k-round locks still open and are upgraded on unlock', async () => {
+  const app = makeApp();
+  const created = await post(app, '/api/gifts', giftBody({ secret: 'eski-sifre', hint: '' }));
+  const { slug } = await created.json();
+
+  // Rewrite the row to the pre-upgrade format: bare hex salt + 100k rounds.
+  const legacySalt = '00112233445566778899aabbccddeeff';
+  await app.repo.updateGiftLock(slug, { lockSalt: legacySalt, lockHash: await legacyPbkdf2('eski-sifre', legacySalt) });
+
+  const wrong = await post(app, `/api/gifts/${slug}/unlock`, { secret: 'yanlis' });
+  assert.equal(wrong.status, 403);
+  assert.equal((await app.repo.getGiftBySlug(slug)).lock_salt, legacySalt, 'failed attempts must not touch the hash');
+
+  const ok = await post(app, `/api/gifts/${slug}/unlock`, { secret: 'eski-sifre' });
+  assert.equal(ok.status, 200);
+  const row = await app.repo.getGiftBySlug(slug);
+  assert.match(row.lock_salt, new RegExp(`^pbkdf2\\$${LOCK_HASH_ITERATIONS}\\$`));
+
+  const again = await post(app, `/api/gifts/${slug}/unlock`, { secret: 'eski-sifre' });
+  assert.equal(again.status, 200);
 });

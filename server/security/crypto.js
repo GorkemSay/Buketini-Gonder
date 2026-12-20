@@ -62,11 +62,29 @@ export function timingSafeEqualHex(a, b) {
   return diff === 0;
 }
 
-export async function hashSecret(secret, saltHex = null) {
-  const saltBytes = saltHex ? hexToBytes(saltHex) : new Uint8Array(16);
-  if (!saltBytes) throw new Error('Invalid salt.');
-  if (!saltHex) globalThis.crypto.getRandomValues(saltBytes);
+/*
+ * Gift lock (PIN/passphrase) hashing.
+ * Workers Free allows ~10 ms CPU per request; 100k PBKDF2 rounds alone took ~9 ms.
+ * New hashes use 20k rounds and store the round count in the salt column as
+ * "pbkdf2$<rounds>$<saltHex>". Older rows hold a bare hex salt (100k rounds) and
+ * still verify; callers re-hash them after a successful unlock.
+ */
+export const LOCK_HASH_ITERATIONS = 20_000;
+const LEGACY_LOCK_HASH_ITERATIONS = PBKDF2_ITERATIONS;
+const SALT_FIELD_RE = /^pbkdf2\$(\d{1,7})\$([0-9a-fA-F]+)$/;
 
+function parseSaltField(saltField) {
+  if (typeof saltField !== 'string' || !saltField) return null;
+  const m = SALT_FIELD_RE.exec(saltField);
+  if (m) {
+    const iterations = Number(m[1]);
+    if (iterations < 1000) return null;
+    return { saltHex: m[2], iterations };
+  }
+  return { saltHex: saltField, iterations: LEGACY_LOCK_HASH_ITERATIONS };
+}
+
+async function derivePbkdf2Hex(secret, saltBytes, iterations) {
   const keyMaterial = await globalThis.crypto.subtle.importKey(
     'raw',
     ENCODER.encode(String(secret)),
@@ -74,26 +92,31 @@ export async function hashSecret(secret, saltHex = null) {
     false,
     ['deriveBits']
   );
-
   const bits = await globalThis.crypto.subtle.deriveBits(
-    {
-      name: 'PBKDF2',
-      salt: saltBytes,
-      iterations: PBKDF2_ITERATIONS,
-      hash: 'SHA-256'
-    },
+    { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
     keyMaterial,
     256
   );
-
-  return {
-    salt: bytesToHex(saltBytes),
-    hash: bytesToHex(new Uint8Array(bits))
-  };
+  return bytesToHex(new Uint8Array(bits));
 }
 
-export async function verifySecret(secret, saltHex, expectedHashHex) {
-  if (!secret || !saltHex || !expectedHashHex) return false;
-  const derived = await hashSecret(secret, saltHex);
-  return timingSafeEqualHex(derived.hash, expectedHashHex);
+export async function hashSecret(secret) {
+  const saltBytes = new Uint8Array(16);
+  globalThis.crypto.getRandomValues(saltBytes);
+  const hash = await derivePbkdf2Hex(secret, saltBytes, LOCK_HASH_ITERATIONS);
+  return { salt: `pbkdf2$${LOCK_HASH_ITERATIONS}$${bytesToHex(saltBytes)}`, hash };
+}
+
+export async function verifySecret(secret, saltField, expectedHashHex) {
+  if (!secret || !saltField || !expectedHashHex) return false;
+  const parsed = parseSaltField(saltField);
+  const saltBytes = parsed ? hexToBytes(parsed.saltHex) : null;
+  if (!saltBytes) return false;
+  const derived = await derivePbkdf2Hex(secret, saltBytes, parsed.iterations);
+  return timingSafeEqualHex(derived, expectedHashHex);
+}
+
+export function lockHashNeedsUpgrade(saltField) {
+  const parsed = parseSaltField(saltField);
+  return Boolean(parsed) && parsed.iterations !== LOCK_HASH_ITERATIONS;
 }
