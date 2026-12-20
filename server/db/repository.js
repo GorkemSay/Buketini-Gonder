@@ -137,6 +137,27 @@ export function createRepository(dbInput) {
     return { payment, inserted: res.changes > 0 };
   }
 
+  async function createPendingCheckout({ userId, provider, checkoutId, bouquetId, amountMinor, currency }) {
+    const id = randomId();
+    const ts = nowIso();
+    await db.run(
+      `INSERT INTO payments
+        (id, user_id, provider, provider_event_id, provider_checkout_id, bouquet_id, amount_minor, currency, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
+      [id, userId, provider, `${provider}-checkout:${checkoutId}`, checkoutId, bouquetId, amountMinor, currency, ts, ts]
+    );
+    return db.first('SELECT * FROM payments WHERE id = ?', [id]);
+  }
+
+  async function getPaymentByCheckoutId(provider, checkoutId) {
+    return db.first('SELECT * FROM payments WHERE provider = ? AND provider_checkout_id = ?', [provider, checkoutId]);
+  }
+
+  async function setPaymentStatus(id, status) {
+    await db.run('UPDATE payments SET status = ?, updated_at = ? WHERE id = ?', [status, nowIso(), id]);
+    return db.first('SELECT * FROM payments WHERE id = ?', [id]);
+  }
+
   async function grantEntitlement({ userId, bouquetId, source = 'purchase', paymentId = null }) {
     const id = randomId();
     const ts = nowIso();
@@ -264,6 +285,9 @@ export function createRepository(dbInput) {
     deleteSession,
     purgeExpiredSessions,
     recordPaymentIdempotent,
+    createPendingCheckout,
+    getPaymentByCheckoutId,
+    setPaymentStatus,
     grantEntitlement,
     revokeEntitlement,
     listUserEntitlements,

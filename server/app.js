@@ -3,7 +3,7 @@ import { createRepository } from './db/repository.js';
 import { sha256Hex } from './security/crypto.js';
 import { jsonResponse, parseCookies } from './security/headers.js';
 import { verifySignedSessionToken } from './security/oauth.js';
-import { createMemoryRateLimiter, createSqlRateLimiter } from './security/rateLimit.js';
+import { createMemoryRateLimiter, createSqlRateLimiter, getClientIp } from './security/rateLimit.js';
 import { createGiftHtmlResponse, normalizeShareOrigin } from './seo/metaTags.js';
 import {
   handleAuthCallback,
@@ -28,6 +28,7 @@ import {
   handleMockCompleteCheckout,
   handlePaymentWebhook
 } from './routes/payments.js';
+import { handleIyzicoCallback } from './routes/iyzico.js';
 
 export const SESSION_COOKIE_NAME = 'bk_session';
 
@@ -42,6 +43,26 @@ function isTrustedOrigin(request, env, url) {
   if (appOrigin) allowed.add(appOrigin);
   if (shareOrigin) allowed.add(shareOrigin);
   return allowed.has(normalized);
+}
+
+const EXTERNAL_CALLBACK_RE = /^\/api\/(?:payments\/webhook(?:\/|$)|payments\/iyzico\/callback$|auth\/callback\/)/;
+
+/**
+ * Optional first-line gate using a platform rate-limit binding (for example the
+ * free Cloudflare Workers Rate Limiting API: env.API_RATE_LIMITER.limit({ key })).
+ * It runs before any database access, so floods are refused without D1 writes.
+ * Server-to-server payment webhooks are exempt. Fails open if the binding errors.
+ */
+async function passesEdgeRateLimit(request, env, path) {
+  const limiter = env?.API_RATE_LIMITER;
+  if (!limiter || typeof limiter.limit !== 'function') return true;
+  if (path === '/api/payments/webhook' || path.startsWith('/api/payments/webhook/')) return true;
+  try {
+    const { success } = await limiter.limit({ key: getClientIp(request) });
+    return success !== false;
+  } catch {
+    return true;
+  }
 }
 
 export function createApiApp({
@@ -80,6 +101,10 @@ export function createApiApp({
         const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : '/';
         const method = request.method.toUpperCase();
 
+        if (path.startsWith('/api/') && !(await passesEdgeRateLimit(request, env, path))) {
+          return jsonResponse({ error: 'rate_limited', retryAfterSec: 60 }, { status: 429, headers: { 'Retry-After': '60' } });
+        }
+
         if (path === '/api/health') {
           if (method !== 'GET') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
           return jsonResponse({ ok: true, service: 'buketini-gonder' });
@@ -98,7 +123,7 @@ export function createApiApp({
         }
 
         const isMutating = method === 'POST' || method === 'PATCH' || method === 'DELETE';
-        const isExternalCallback = path.startsWith('/api/payments/webhook') || path.startsWith('/api/auth/callback/');
+        const isExternalCallback = EXTERNAL_CALLBACK_RE.test(path);
         if (isMutating && !isExternalCallback && request.headers.get('cookie') && !isTrustedOrigin(request, env, url)) {
           return jsonResponse({ error: 'invalid_origin' }, { status: 403 });
         }
@@ -186,6 +211,11 @@ export function createApiApp({
         if (webhookMatch) {
           if (method !== 'POST') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
           return await handlePaymentWebhook(request, webhookMatch[1], ctx);
+        }
+
+        if (path === '/api/payments/iyzico/callback') {
+          if (method !== 'POST' && method !== 'GET') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
+          return await handleIyzicoCallback(request, ctx);
         }
 
         if (path === '/api/payments/mock-complete') {

@@ -341,6 +341,8 @@ export const tr = {
     addAndGoStudio: 'Sepete Ekle & Stüdyoya Git',
     goAccount: 'Hesabıma Git',
     returnConfirmedBanner: 'Ödemen onaylandı! Özel destek buketin hesabında kalıcı olarak açıldı.',
+    checkoutPendingBanner: 'Ödemen kontrol ediliyor. Onaylandığında buket hesabında otomatik açılacak; birkaç dakika sonra sayfayı yenileyebilirsin.',
+    checkoutFailedBanner: 'Ödeme onaylanmadı, buket açılmadı. Dilersen tekrar deneyebilirsin.',
     close: 'Destek penceresini kapat'
   }
 };

@@ -341,6 +341,8 @@ export const en = {
     addAndGoStudio: 'Add to Tray & Go to Studio',
     goAccount: 'Go to My Account',
     returnConfirmedBanner: 'Payment confirmed! Your special support bouquet is now permanently unlocked.',
+    checkoutPendingBanner: 'Your payment is being checked. The bouquet unlocks automatically once it is confirmed; refresh in a few minutes.',
+    checkoutFailedBanner: 'The payment was not approved, so the bouquet was not unlocked. You can try again any time.',
     close: 'Close support dialog'
   }
 };

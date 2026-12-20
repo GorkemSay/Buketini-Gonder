@@ -1,10 +1,5 @@
 import { randomTokenBase64Url } from '../security/crypto.js';
-import {
-  hmacSha256Hex,
-  verifyHmacHexSignature,
-  verifyIyzicoWebhookSignature,
-  verifyPaddleSignature
-} from './crypto.js';
+import { verifyHmacHexSignature, verifyPaddleSignature } from './crypto.js';
 
 export const SUPPORTED_PAYMENT_PROVIDERS = Object.freeze(['iyzico', 'lemonsqueezy', 'paddle', 'mock']);
 
@@ -47,20 +42,8 @@ function normalizeStatus(provider, rawStatus, eventName) {
     if (e.includes('refund') || s === 'refunded') return 'refunded';
     return 'pending';
   }
-  if (provider === 'iyzico') {
-    if (s === 'success') return 'paid';
-    if (s === 'failure' || s === 'failed') return 'failed';
-    if (s === 'refunded') return 'refunded';
-    return 'pending';
-  }
   if (s === 'paid' || s === 'failed' || s === 'refunded') return s;
   return 'pending';
-}
-
-function parseIyzicoConversation(convId) {
-  const parts = String(convId || '').split(':');
-  if (parts.length >= 2) return { userId: parts[0], bouquetId: parts[1] };
-  return { userId: '', bouquetId: '' };
 }
 
 export function createPaymentAdapter(env = {}, { paymentFetch = fetch } = {}) {
@@ -83,34 +66,6 @@ export function createPaymentAdapter(env = {}, { paymentFetch = fetch } = {}) {
         amountMinor,
         currency
       };
-    }
-
-    if (providerName === 'iyzico') {
-      const base = (env.PAYMENT_API_BASE || 'https://sandbox-api.iyzipay.com').replace(/\/+$/, '');
-      const uriPath = '/payment/iyzipos/checkoutform/initialize/auth/ecom';
-      const nonce = randomTokenBase64Url(8);
-      const conversationId = `${user.id}:${bouquet.id}:${nonce}`;
-      const bodyStr = JSON.stringify({
-        locale: 'tr',
-        conversationId,
-        price: (amountMinor / 100).toFixed(2),
-        paidPrice: (amountMinor / 100).toFixed(2),
-        currency: 'TRY',
-        basketId: bouquet.id,
-        callbackUrl: successUrl,
-        buyer: { id: user.id, name: user.display_name || 'Kullanıcı', email: user.email || 'user@example.invalid' }
-      });
-      const sigHex = await hmacSha256Hex(`${nonce}${uriPath}${bodyStr}`, env.PAYMENT_SECRET_KEY);
-      const authToken = btoa(`apiKey:${env.PAYMENT_API_KEY}&randomKey:${nonce}&signature:${sigHex}`);
-      const res = await paymentFetch(`${base}${uriPath}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `IYZWSv2 ${authToken}` },
-        body: bodyStr
-      });
-      if (!res.ok) throw new Error('PAYMENT_PROVIDER_ERROR');
-      const data = await res.json();
-      if (!data?.paymentPageUrl) throw new Error('PAYMENT_CHECKOUT_URL_MISSING');
-      return { checkoutId: data.token || conversationId, checkoutUrl: data.paymentPageUrl, provider: 'iyzico', amountMinor, currency };
     }
 
     if (providerName === 'lemonsqueezy') {
@@ -165,7 +120,8 @@ export function createPaymentAdapter(env = {}, { paymentFetch = fetch } = {}) {
     if (!SUPPORTED_PAYMENT_PROVIDERS.includes(provider) || (provider === 'mock' && !isMockPaymentsEnabled(env))) {
       return { ok: false, status: 404, error: 'unsupported_payment_provider' };
     }
-    const secret = env.PAYMENT_WEBHOOK_SECRET || (provider === 'iyzico' ? env.PAYMENT_SECRET_KEY : '');
+    if (provider === 'iyzico') return { ok: false, status: 404, error: 'unsupported_payment_provider' };
+    const secret = env.PAYMENT_WEBHOOK_SECRET || '';
     if (!secret) return { ok: false, status: 503, error: 'webhook_not_configured' };
 
     let parsed;
@@ -176,8 +132,6 @@ export function createPaymentAdapter(env = {}, { paymentFetch = fetch } = {}) {
       verified = await verifyHmacHexSignature(rawBody, request.headers.get('x-signature'), secret);
     } else if (provider === 'paddle') {
       verified = await verifyPaddleSignature(rawBody, request.headers.get('paddle-signature'), secret);
-    } else if (provider === 'iyzico') {
-      verified = await verifyIyzicoWebhookSignature(rawBody, parsed, request.headers.get('x-iyz-signature-v3'), secret);
     } else if (provider === 'mock') {
       verified = await verifyHmacHexSignature(rawBody, request.headers.get('x-mock-signature'), secret);
     }
@@ -215,29 +169,6 @@ export function createPaymentAdapter(env = {}, { paymentFetch = fetch } = {}) {
           amountMinor: Number.isFinite(Number(totals.total)) ? Number(totals.total) : null,
           currency: String(totals.currency_code || parsed?.data?.currency_code || 'USD').toUpperCase(),
           status: normalizeStatus(provider, parsed?.data?.status, parsed?.event_type)
-        }
-      };
-    }
-
-    if (provider === 'iyzico') {
-      // The iyzico V3 signature only covers iyziEventType, paymentId,
-      // paymentConversationId and status. Never read user, bouquet or amount
-      // from other (unsigned) body fields: user + bouquet come from the signed
-      // conversationId our server created, and the price was fixed server-side
-      // when that checkout form was initialized.
-      const conv = parseIyzicoConversation(parsed?.paymentConversationId);
-      return {
-        ok: true,
-        event: {
-          provider,
-          providerEventId: `iyz:${parsed?.paymentId || ''}:${parsed?.iyziEventType || 'evt'}`,
-          providerCheckoutId: String(parsed?.paymentId || ''),
-          userId: conv.userId,
-          bouquetId: conv.bouquetId,
-          amountMinor: null,
-          currency: 'TRY',
-          priceBoundAtCheckout: true,
-          status: normalizeStatus(provider, parsed?.status, parsed?.iyziEventType)
         }
       };
     }

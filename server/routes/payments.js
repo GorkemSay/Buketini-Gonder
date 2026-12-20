@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { getBouquetById } from '../../shared/catalog.js';
 import { createPaymentAdapter, getPricingForProvider, isMockPaymentsEnabled } from '../payments/provider.js';
 import { readLimitedText } from '../security/body.js';
+import { handleIyzicoWebhook, startIyzicoCheckout } from './iyzico.js';
 import { randomTokenBase64Url } from '../security/crypto.js';
 import { jsonResponse } from '../security/headers.js';
 import { sanitizeReturnTo } from '../security/oauth.js';
@@ -71,6 +72,15 @@ export async function handleCreateCheckout(request, ctx) {
     return jsonResponse({ error: 'payments_not_configured' }, { status: 503 });
   }
 
+  if (adapter.providerName === 'iyzico') {
+    try {
+      return await startIyzicoCheckout(request, ctx, bouquet);
+    } catch (err) {
+      console.error('iyzico checkout init error:', err?.message || err);
+      return jsonResponse({ error: 'payment_provider_error' }, { status: 502 });
+    }
+  }
+
   const base = (ctx.env?.APP_URL || new URL(request.url).origin).replace(/\/+$/, '');
   const safeReturn = sanitizeReturnTo(parsed.data.returnTo, '/hesabim');
   const checkout = await adapter.createHostedCheckout({
@@ -87,6 +97,11 @@ export async function handlePaymentWebhook(request, providerOverride, ctx) {
   if (errorResponse) return errorResponse;
 
   const adapter = getAdapter(ctx);
+  const webhookProvider = String(providerOverride || adapter.providerName || '').toLowerCase();
+  if (webhookProvider === 'iyzico') {
+    if (adapter.providerName !== 'iyzico') return jsonResponse({ error: 'unsupported_payment_provider' }, { status: 404 });
+    return handleIyzicoWebhook(request, text, ctx);
+  }
   const parsedRes = await adapter.verifyAndParseWebhook(request, text, providerOverride);
   if (!parsedRes.ok) {
     return jsonResponse({ error: parsedRes.error }, { status: parsedRes.status || 400 });
@@ -107,7 +122,7 @@ export async function handlePaymentWebhook(request, providerOverride, ctx) {
   }
 
   const expectedPricing = getPricingForProvider(event.provider, bouquet);
-  if (event.status === 'paid' && !event.priceBoundAtCheckout) {
+  if (event.status === 'paid') {
     if (
       event.currency !== expectedPricing.currency ||
       event.amountMinor === null ||

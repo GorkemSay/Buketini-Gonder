@@ -21,6 +21,9 @@ export function mountAccountView(container, { query = {}, onNavigate, rootClassT
   let loading = true;
   let activeShareSlug = '';
   let checkoutConfirmedBouquet = null;
+  const checkoutNoticeKey = query.checkout_failed === '1'
+    ? 'support.checkoutFailedBanner'
+    : query.checkout_pending === '1' ? 'support.checkoutPendingBanner' : '';
   let authProviders = { google: false, apple: false };
   const statusEl = el('p', { className: 'builder-status account-status', role: 'status', 'aria-live': 'polite' });
   const shareModal = createShareModal({
@@ -163,7 +166,9 @@ export function mountAccountView(container, { query = {}, onNavigate, rootClassT
                 : t('support.returnConfirmedBanner')
             })
           )
-        : null,
+        : checkoutNoticeKey
+          ? el('div', { className: 'account-confirm-banner glass-panel', role: 'status' }, el('span', { text: t(checkoutNoticeKey) }))
+          : null,
       createProfileBar(auth),
       statusEl,
       createGiftListSection({

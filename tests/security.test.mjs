@@ -156,7 +156,9 @@ test('Security: XSS payloads, premium bypass, anti-clone, PIN throttle, and inva
   const fakeWh = JSON.stringify({ meta: { event_name: 'order_created', custom_data: { user_id: user.id, bouquet_id: 'kristal-ay-niluferi' } }, data: { id: 'f1', attributes: { status: 'paid' } } });
   assert.equal((await api('/api/payments/webhook/lemonsqueezy', { method: 'POST', rawBody: fakeWh, headers: { 'x-signature': 'deadbeef' } })).status, 401);
   assert.equal((await api('/api/payments/webhook/paddle', { method: 'POST', rawBody: fakeWh, headers: { 'paddle-signature': 'ts=100;h1=deadbeef' } })).status, 401);
-  assert.equal((await api('/api/payments/webhook/iyzico', { method: 'POST', rawBody: fakeWh, headers: { 'x-iyz-signature-v3': 'deadbeef' } })).status, 401);
+  // iyzico webhooks are refused outright unless iyzico is the active provider
+  // (signature checks with iyzico active are covered in tests/iyzico.test.mjs).
+  assert.equal((await api('/api/payments/webhook/iyzico', { method: 'POST', rawBody: fakeWh, headers: { 'x-iyz-signature-v3': 'deadbeef' } })).status, 404);
   assert.equal((await srv.app.repo.listUserEntitlements(user.id)).length, 0);
 });
 

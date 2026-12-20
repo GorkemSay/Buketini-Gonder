@@ -2,21 +2,20 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createApiApp } from '../server/app.js';
 import { createRepository } from '../server/db/repository.js';
-import { computeIyzicoWebhookSignature } from '../server/payments/crypto.js';
 import { LOCK_HASH_ITERATIONS, hashSecret, verifySecret } from '../server/security/crypto.js';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 
 const BASE = 'https://app.test';
-const WEBHOOK_SECRET = 'dummy-webhook-secret-val';
 
-function makeApp(env = {}) {
+function makeApp(env = {}, opts = {}) {
   const db = new DatabaseSync(':memory:');
   db.exec(readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8'));
   const repo = createRepository(db);
   return createApiApp({
     repo,
-    env: { NODE_ENV: 'development', SESSION_SECRET: 'dummy-hardening-salt', ...env }
+    env: { NODE_ENV: 'development', SESSION_SECRET: 'dummy-hardening-salt', ...env },
+    ...opts
   });
 }
 
@@ -79,38 +78,6 @@ test('Hardening: unlock attempts are capped per gift across rotating IPs', async
   // Even the right PIN from a fresh IP is throttled for this gift now.
   const fresh = await post(app, `/api/gifts/${slug}/unlock`, { secret: '1234' }, { 'cf-connecting-ip': '10.9.9.9' });
   assert.equal(fresh.status, 429);
-});
-
-test('Hardening: iyzico webhooks ignore unsigned body fields and cannot be re-pointed', async () => {
-  const app = makeApp({
-    PAYMENT_PROVIDER: 'iyzico',
-    PAYMENT_API_KEY: 'dummy-payment-api-key',
-    PAYMENT_SECRET_KEY: 'dummy-payment-secret-val',
-    PAYMENT_WEBHOOK_SECRET: 'dummy-webhook-secret-val'
-  });
-  const { user: buyer } = await app.repo.findOrCreateOAuthUser({ provider: 'google', providerAccountId: 'b1', email: 'b@x.test', displayName: 'B' });
-  const { user: other } = await app.repo.findOrCreateOAuthUser({ provider: 'google', providerAccountId: 'o1', email: 'o@x.test', displayName: 'O' });
-
-  const signedFields = {
-    iyziEventType: 'API_AUTH',
-    paymentId: 'iyz_pay_1',
-    paymentConversationId: `${buyer.id}:isiltili-gece-laleleri:n1`,
-    status: 'SUCCESS'
-  };
-  const sig = await computeIyzicoWebhookSignature(signedFields, WEBHOOK_SECRET);
-  const send = (extra) => post(app, '/api/payments/webhook/iyzico', { ...signedFields, ...extra }, { 'x-iyz-signature-v3': sig });
-
-  // Unsigned fields that try to redirect the purchase are ignored.
-  const first = await send({ userId: other.id, bouquetId: 'kristal-ay-niluferi', paidPrice: '0.01' });
-  assert.equal(first.status, 200);
-  assert.deepEqual((await app.repo.listUserEntitlements(buyer.id)).map((r) => r.bouquet_id), ['isiltili-gece-laleleri']);
-  assert.equal((await app.repo.listUserEntitlements(other.id)).length, 0);
-
-  // A replay with tampered extras changes nothing.
-  const replay = await send({ bouquetId: 'kehribar-kalpli-zambaklar' });
-  assert.equal(replay.status, 200);
-  assert.equal((await replay.json()).idempotent, true);
-  assert.equal((await app.repo.listUserEntitlements(buyer.id)).length, 1);
 });
 
 async function legacyPbkdf2(secret, saltHex) {

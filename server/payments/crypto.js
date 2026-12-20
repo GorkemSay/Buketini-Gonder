@@ -71,16 +71,3 @@ export async function verifyPaddleSignature(
   const expected = await hmacSha256Hex(`${ts}:${rawBody}`, secret);
   return timingSafeEqualHex(h1, expected);
 }
-
-export async function computeIyzicoWebhookSignature(payload, secretKey) {
-  const canonical = `${secretKey}${payload?.iyziEventType || ''}${payload?.paymentId || ''}${payload?.paymentConversationId || ''}${payload?.status || ''}`;
-  return hmacSha256Hex(canonical, secretKey);
-}
-
-export async function verifyIyzicoWebhookSignature(rawBody, payload, signatureHeader, secretKey) {
-  if (!signatureHeader || !secretKey) return false;
-  const cleaned = String(signatureHeader).trim();
-  const expectedV3 = await computeIyzicoWebhookSignature(payload, secretKey);
-  if (timingSafeEqualHex(cleaned, expectedV3)) return true;
-  return verifyHmacHexSignature(rawBody, cleaned, secretKey);
-}

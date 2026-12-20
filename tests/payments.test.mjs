@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SESSION_COOKIE_NAME } from '../server/app.js';
 import { startLocalServer } from '../server/localDev.js';
-import { computeIyzicoWebhookSignature, hmacSha256Hex } from '../server/payments/crypto.js';
+import { hmacSha256Hex } from '../server/payments/crypto.js';
 import { sha256Hex } from '../server/security/crypto.js';
 import { createSignedSessionToken } from '../server/security/oauth.js';
 
@@ -23,7 +23,7 @@ async function makeUserSession(app, accountId, email) {
   return { user, cookie: `${SESSION_COOKIE_NAME}=${encodeURIComponent(signed)}` };
 }
 
-test('hosted checkout, signed webhooks (Lemon Squeezy, Paddle, iyzico), idempotency, and instant entitlement unlock', async (t) => {
+test('hosted checkout, signed webhooks (Lemon Squeezy, Paddle), idempotency, and instant entitlement unlock', async (t) => {
   const paymentFetch = async (url) => {
     if (url.includes('lemonsqueezy.com')) {
       return new Response(JSON.stringify({
@@ -142,23 +142,8 @@ test('hosted checkout, signed webhooks (Lemon Squeezy, Paddle, iyzico), idempote
   assert.equal(paddleRes.status, 200);
   assert.equal((await paddleRes.json()).unlocked, true);
 
-  // 5. iyzico webhook signature (X-IYZ-Signature-V3)
-  const iyzPayloadObj = {
-    iyziEventType: 'API_AUTH',
-    paymentId: 'iyz_pay_77',
-    paymentConversationId: `${buyer.user.id}:isiltili-gece-laleleri:nonce1`,
-    status: 'SUCCESS',
-    paidPrice: '19.00',
-    currency: 'TRY'
-  };
-  const iyzRaw = JSON.stringify(iyzPayloadObj);
-  const iyzSig = await computeIyzicoWebhookSignature(iyzPayloadObj, 'dummy-webhook-secret-val');
-  const iyzRes = await api('/api/payments/webhook/iyzico', { method: 'POST', rawBody: iyzRaw, headers: { 'x-iyz-signature-v3': iyzSig } });
-  assert.equal(iyzRes.status, 200);
-  assert.equal((await iyzRes.json()).unlocked, true);
-
   const ents = await srv.app.repo.listUserEntitlements(buyer.user.id);
-  assert.equal(ents.length, 3);
+  assert.equal(ents.length, 2);
 
   // 6. Underpaid webhook is rejected (400) and refund webhook revokes entitlement
   const underpaidPayload = JSON.stringify({
@@ -176,7 +161,7 @@ test('hosted checkout, signed webhooks (Lemon Squeezy, Paddle, iyzico), idempote
   const refRes = await api('/api/payments/webhook', { method: 'POST', rawBody: refundPayload, headers: { 'x-signature': refundSig } });
   assert.equal(refRes.status, 200);
   const entsAfterRefund = await srv.app.repo.listUserEntitlements(buyer.user.id);
-  assert.equal(entsAfterRefund.length, 2);
+  assert.equal(entsAfterRefund.length, 1);
 });
 
 test('mock payment provider is strictly blocked in production and works in development', async (t) => {
