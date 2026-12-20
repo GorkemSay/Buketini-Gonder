@@ -70,12 +70,27 @@
   position: absolute;
   left: 14px;
   right: 14px;
-  bottom: 54px;
+  bottom: 60px;
   max-width: 380px;
   margin: 0 auto;
   border-radius: 18px;
   padding: 12px 14px;
   z-index: 5;
+}
+
+@media (max-width: 640px) {
+  .stage-badge-wrap {
+    top: 10px;
+    left: 10px;
+    max-width: calc(100% - 20px);
+  }
+  .stage-camera-tools {
+    top: 52px;
+    right: 10px;
+  }
+  .pin-popover {
+    bottom: 70px;
+  }
 }
 
 .pin-popover-inner {

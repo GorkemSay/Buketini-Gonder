@@ -4,9 +4,19 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: 1.35rem;
-  padding: 1.65rem;
+  padding: 2.5rem 1.65rem 1.65rem;
+  background: rgba(252, 248, 242, 0.96);
   border: 1px solid var(--glass-border, rgba(114, 91, 75, 0.22));
   color: var(--ink-main, #2f241d);
+}
+
+.share-dialog,
+.preview-dialog {
+  background: rgba(252, 248, 242, 0.96);
+}
+
+.preview-info {
+  padding-top: 0.75rem;
 }
 
 .support-dialog::backdrop {
