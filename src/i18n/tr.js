@@ -206,7 +206,8 @@ export const tr = {
     readyStatus: 'Tüm alanlar geçerli — önizlemeye hazır.',
     invalidStatus: 'Lütfen eksik veya geçersiz alanları kontrol et.',
     addMoreBouquet: '+ Buket Ekle',
-    shareBtn: 'Paylaş & QR'
+    shareBtn: 'Paylaş & QR',
+    premiumRequired: 'Özel Destek buketlerini paylaşmak için ilgili edisyona sahip olmalısın.'
   },
   share: {
     title: 'Hediyeyi Paylaş & QR Kod',
@@ -227,6 +228,7 @@ export const tr = {
     closePinNote: 'Notu kapat',
     notFoundTitle: 'Hediye bulunamadı',
     notFoundBody: 'Bu bağlantı süresi dolmuş veya henüz kaydedilmemiş olabilir.',
+    loadingGift: 'Hediyen hazırlanıyor…',
     backHome: 'Ana Sayfaya Dön',
     footerTag: 'Buketini Gönder · Cam Sera Konservatuvarı'
   }

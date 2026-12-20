@@ -16,6 +16,7 @@ import {
 import { createStudioEnvelopeSection } from './studioEnvelopeSection.js';
 import { createStudioBouquetSection } from './studioBouquetSection.js';
 import { createShareModal } from './shareModal.js';
+import { publishGift } from '../api/giftsClient.js';
 import { clearAndAppend, el } from './dom.js';
 
 export function mountStudioView(container, { onNavigate, rootClassTarget } = {}) {
@@ -42,7 +43,8 @@ export function mountStudioView(container, { onNavigate, rootClassTarget } = {})
     text: t('studio.shareBtn'),
     onClick: (e) => handleShareGift(e.currentTarget)
   });
-  const shareModal = createShareModal({ onOpenGift: () => onNavigate?.('/g/onizleme') });
+  let lastPublishedSlug = 'onizleme';
+  const shareModal = createShareModal({ onOpenGift: () => onNavigate?.(`/g/${lastPublishedSlug}`) });
 
   const stepHost = el('div', { className: 'studio-step-host' });
   const stepTabsRow = el('div', { className: 'chip-row studio-step-tabs', role: 'tablist' });
@@ -102,11 +104,27 @@ export function mountStudioView(container, { onNavigate, rootClassTarget } = {})
     onNavigate?.('/g/onizleme');
   }
 
-  function handleShareGift(triggerEl) {
+  async function handleShareGift(triggerEl) {
     const res = syncValidationStatus();
     if (!res.success) return;
     saveLocalPreviewGift('onizleme', res.data);
+    shareBtn.disabled = true;
+    const apiRes = await publishGift(res.data);
+    shareBtn.disabled = false;
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
+
+    if (apiRes.ok && apiRes.data?.slug) {
+      lastPublishedSlug = apiRes.data.slug;
+      shareModal.open(`${origin}/g/${apiRes.data.slug}`, apiRes.data.slug, triggerEl);
+      return;
+    }
+    if (apiRes.status === 403 && apiRes.data?.error === 'premium_entitlement_required') {
+      statusEl.textContent = t('studio.premiumRequired');
+      statusEl.classList.add('is-error');
+      return;
+    }
+    // Graceful fallback to local preview when API server is not running
+    lastPublishedSlug = 'onizleme';
     shareModal.open(`${origin}/g/onizleme`, 'onizleme', triggerEl);
   }
 

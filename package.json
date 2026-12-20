@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:api": "node server/localDev.js",
     "build": "vite build",
     "preview": "vite preview",
+    "test:api": "node --test tests/api.test.mjs",
     "safety-check": "node scripts/check-public-safety.mjs",
-    "verify": "npm run safety-check && npm run build"
+    "verify": "npm run safety-check && npm run test:api && npm run build"
   },
   "dependencies": {
     "three": "^0.172.0",

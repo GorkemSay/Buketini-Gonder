@@ -3,6 +3,7 @@ import { createChimeEngine } from '../audio/chimes.js';
 import { formatPercent, t } from '../i18n/index.js';
 import { buildValidatedGiftPayload, DEFAULT_GIFT_DRAFT, loadLocalPreviewGift } from '../state/giftDraft.js';
 import { createCatalogTrayItem } from '../state/giftTray.js';
+import { fetchGiftBySlug, unlockGiftBySlug } from '../api/giftsClient.js';
 import { createCrestLogo } from './crestLogo.js';
 import { createEnvelopeOverlay, createLetterDialog } from './recipientOverlays.js';
 import { createRecipientDetailsCard } from './recipientDetails.js';
@@ -18,23 +19,87 @@ function resolveDemoGift() {
   return res.success ? res.data : null;
 }
 
-export function mountRecipientView(container, { slug, onNavigate, rootClassTarget } = {}) {
-  const gift = loadLocalPreviewGift(slug) || (slug === 'ornek' ? resolveDemoGift() : null);
-
-  if (!gift) {
-    clearAndAppend(
-      container,
-      el('div', { className: 'page-container' },
-        el('section', { className: 'placeholder-card glass-panel' },
-          createCrestLogo({ size: 48 }),
-          el('h1', { className: 'font-serif-display shop-title', text: t('recipient.notFoundTitle') }),
-          el('p', { className: 'shop-subtitle', text: t('recipient.notFoundBody') }),
-          el('button', { type: 'button', className: 'btn-primary-action', text: t('recipient.backHome'), onClick: () => onNavigate?.('/') })
-        )
+function renderRecipientNotFound(container, onNavigate) {
+  clearAndAppend(
+    container,
+    el('div', { className: 'page-container' },
+      el('section', { className: 'placeholder-card glass-panel' },
+        createCrestLogo({ size: 48 }),
+        el('h1', { className: 'font-serif-display shop-title', text: t('recipient.notFoundTitle') }),
+        el('p', { className: 'shop-subtitle', text: t('recipient.notFoundBody') }),
+        el('button', { type: 'button', className: 'btn-primary-action', text: t('recipient.backHome'), onClick: () => onNavigate?.('/') })
       )
-    );
-    return { dispose() {} };
+    )
+  );
+}
+
+export function mountRecipientView(container, { slug, onNavigate, rootClassTarget } = {}) {
+  const localGift = loadLocalPreviewGift(slug) || (slug === 'ornek' ? resolveDemoGift() : null);
+  let activeDisposer = () => {};
+  let cancelled = false;
+
+  if (localGift) {
+    return mountResolvedGift(container, { slug, gift: localGift, onNavigate, rootClassTarget });
   }
+
+  clearAndAppend(
+    container,
+    el('div', { className: 'page-container' },
+      el('section', { className: 'placeholder-card glass-panel' },
+        createCrestLogo({ size: 44 }),
+        el('p', { className: 'shop-subtitle', text: t('recipient.loadingGift') })
+      )
+    )
+  );
+
+  (async () => {
+    const res = await fetchGiftBySlug(slug);
+    if (cancelled) return;
+    if (!res.ok || !res.data) {
+      renderRecipientNotFound(container, onNavigate);
+      return;
+    }
+    if (res.data.locked) {
+      const envOnly = createEnvelopeOverlay({
+        gift: {
+          envelope: res.data.envelope,
+          atmosphere: { defaultMood: 'golden' },
+          lock: { hint: res.data.lockHint || '' }
+        },
+        onMoodChange: (m) => {
+          if (!rootClassTarget) return;
+          rootClassTarget.classList.remove('mode-morning', 'mode-golden', 'mode-starlight');
+          rootClassTarget.classList.add(`mode-${m}`);
+        },
+        onVerifyLock: async (secret) => {
+          const unlockRes = await unlockGiftBySlug(slug, secret);
+          if (!unlockRes.ok || !unlockRes.data?.gift) return false;
+          if (!cancelled) {
+            activeDisposer = mountResolvedGift(container, {
+              slug, gift: unlockRes.data.gift, onNavigate, rootClassTarget, skipEnvelope: true
+            }).dispose;
+          }
+          return true;
+        },
+        onBreakSeal: () => {}
+      });
+      clearAndAppend(container, envOnly.el);
+      return;
+    }
+    activeDisposer = mountResolvedGift(container, {
+      slug, gift: res.data.gift, onNavigate, rootClassTarget
+    }).dispose;
+  })();
+
+  return {
+    dispose() {
+      cancelled = true;
+      activeDisposer();
+    }
+  };
+}
+
+function mountResolvedGift(container, { slug, gift, onNavigate, rootClassTarget, skipEnvelope = false } = {}) {
 
   let activeIdx = 0;
   let activeMood = gift.atmosphere.defaultMood || 'golden';
@@ -159,6 +224,11 @@ export function mountRecipientView(container, { slug, onNavigate, rootClassTarge
   });
 
   clearAndAppend(container, mainShell, envelope.el);
+  if (skipEnvelope) {
+    envelope.hide();
+    mainShell.inert = false;
+    letterDialog.open();
+  }
 
   function setMood(mood) {
     activeMood = mood;
