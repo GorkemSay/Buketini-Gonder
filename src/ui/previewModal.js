@@ -154,8 +154,9 @@ export function createBouquetPreviewModal({ onAddBouquet } = {}) {
     statusEl.textContent = '';
 
     const isPremium = bouquet.tier === 'premium';
-    tierBadge.textContent = isPremium ? `✦ ${t('preview.premiumBadge')}` : t('preview.freeBadge');
+    tierBadge.textContent = isPremium ? `✦ ${t('preview.premiumBadge')}` : '';
     tierBadge.classList.toggle('is-premium', isPremium);
+    tierBadge.hidden = !isPremium;
     const loc = localizeBouquet(bouquet);
     headingEl.textContent = loc.name;
     botanicalEl.textContent = bouquet.botanicalName;

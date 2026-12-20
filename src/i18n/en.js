@@ -64,7 +64,6 @@ export const en = {
     customWrapFallback: 'Custom Wrap'
   },
   tiers: {
-    free: 'Free',
     premium: 'Special Edition'
   },
   common: {
@@ -96,9 +95,9 @@ export const en = {
     customTitleLabel: 'Bouquet Name',
     customTitlePlaceholder: 'e.g. Spring Surprise',
     mainFlowersHeading: 'Main Flowers',
-    mainFlowersHint: 'Choose up to 3 varieties',
+    mainFlowersHint: 'Choose up to {max} varieties',
     fillersHeading: 'Filler Flowers',
-    fillersHint: 'Add up to 2 varieties',
+    fillersHint: 'Add up to {max} varieties',
     foliageHeading: 'Foliage',
     wrapHeading: 'Wrapping Paper',
     ribbonHeading: 'Satin Ribbon Color',
@@ -165,7 +164,6 @@ export const en = {
     close: 'Close preview',
     addToTray: 'Add to Gift Tray',
     premiumBadge: 'Special Edition',
-    freeBadge: 'Free Collection',
     exclusiveFeatures: 'Exclusive Parts'
   },
   routes: {

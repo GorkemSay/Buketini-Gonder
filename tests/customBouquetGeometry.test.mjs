@@ -75,6 +75,29 @@ const TEST_RECIPES = [
       wrapId: 'sage-matte',
       ribbonHex: '#d9be9c'
     }
+  },
+  {
+    name: 'max 25-stem: 5 wide main varieties + 3 fillers',
+    recipe: {
+      mainFlowers: [
+        { flowerId: 'stargazer-lily', count: 5 }, { flowerId: 'sunflower', count: 4 }, { flowerId: 'hydrangea', count: 4 },
+        { flowerId: 'peony', count: 3 }, { flowerId: 'lotus', count: 3 }
+      ],
+      fillers: [{ flowerId: 'lavender', count: 2 }, { flowerId: 'daisy', count: 2 }, { flowerId: 'babys-breath', count: 2 }],
+      foliageId: 'fern',
+      wrapId: 'kraft-paper',
+      ribbonHex: '#4f7359'
+    }
+  },
+  {
+    name: 'max 25-stem: 3 main varieties at 9/9/1 + 3 fillers at 6',
+    recipe: {
+      mainFlowers: [{ flowerId: 'rose', count: 9 }, { flowerId: 'magnolia', count: 9 }, { flowerId: 'tulip', count: 1 }],
+      fillers: [{ flowerId: 'mimosa', count: 6 }],
+      foliageId: 'eucalyptus',
+      wrapId: 'blush-tissue',
+      ribbonHex: '#bf6350'
+    }
   }
 ];
 

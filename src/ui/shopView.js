@@ -60,7 +60,6 @@ export function mountShopView(container, { query = {}, onNavigate, rootClassTarg
   const builderInvite = el(
     'article',
     { className: 'shop-card shop-builder-card glass-panel' },
-    el('span', { className: 'shop-tier-badge', text: t('tiers.free') }),
     el('h3', { className: 'font-serif-display shop-card-title', text: t('shop.builderCardTitle') }),
     el('p', { className: 'shop-card-desc', text: t('shop.builderCardBody') }),
     el('button', {
@@ -105,12 +104,10 @@ export function mountShopView(container, { query = {}, onNavigate, rootClassTarg
     return el(
       'article',
       { className: `shop-card glass-panel${isPremium ? ' is-premium' : ''}` },
-      el('div', { className: 'shop-card-top' },
-        el('span', {
-          className: `shop-tier-badge${isPremium ? ' is-premium' : ''}`,
-          text: isPremium ? `✦ ${t('tiers.premium')}` : t('tiers.free')
-        })
-      ),
+      isPremium
+        ? el('div', { className: 'shop-card-top' },
+          el('span', { className: 'shop-tier-badge is-premium', text: `✦ ${t('tiers.premium')}` }))
+        : null,
       el('div', { className: 'swatch-row' },
         ...bouquet.swatches.map((hex) => el('span', { className: 'shop-swatch', style: `background:${hex}`, 'aria-hidden': 'true' }))
       ),

@@ -163,3 +163,17 @@ test('Hardening: a partial PATCH keeps fields it does not mention', async () => 
   assert.equal(onlyBouquets.atmosphere, undefined);
   assert.equal(updateGiftSchema.safeParse({ unknown: 1 }).success, false);
 });
+
+test('Builder limits: 5 main varieties, 3 fillers and 25 stems are the ceiling', async () => {
+  const { customBouquetRecipeSchema } = await import('../shared/schemas.js');
+  const recipe = (mainFlowers, fillers) => ({ mainFlowers, fillers, foliageId: 'eucalyptus', wrapId: 'blush-tissue', ribbonHex: '#bf6350' });
+  const mains5 = ['rose', 'tulip', 'peony', 'lotus', 'iris'].map((flowerId) => ({ flowerId, count: 4 }));
+  const fillers3 = ['lavender', 'daisy', 'mimosa'].map((flowerId, i) => ({ flowerId, count: i === 0 ? 3 : 1 }));
+  assert.equal(customBouquetRecipeSchema.safeParse(recipe(mains5, fillers3)).success, true); // 20 + 5 = 25
+  const over = fillers3.map((f, i) => (i === 1 ? { ...f, count: 2 } : f));
+  assert.equal(customBouquetRecipeSchema.safeParse(recipe(mains5, over)).success, false); // 26 stems
+  const mains6 = [...mains5.map((m) => ({ ...m, count: 1 })), { flowerId: 'poppy', count: 1 }];
+  assert.equal(customBouquetRecipeSchema.safeParse(recipe(mains6, [])).success, false);
+  const fillers4 = [...fillers3.map((f) => ({ ...f, count: 1 })), { flowerId: 'sakura', count: 1 }];
+  assert.equal(customBouquetRecipeSchema.safeParse(recipe(mains5.map((m) => ({ ...m, count: 1 })), fillers4)).success, false);
+});

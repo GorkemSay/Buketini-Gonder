@@ -80,14 +80,14 @@ export function createBuilderControls(container, callbacks) {
     el('section', { className: 'builder-section' },
       el('div', { className: 'builder-section-head' },
         el('h3', { className: 'builder-section-title', text: t('builder.mainFlowersHeading') }),
-        el('span', { className: 'builder-hint', text: t('builder.mainFlowersHint') })
+        el('span', { className: 'builder-hint', text: t('builder.mainFlowersHint', { max: CUSTOM_BUILDER_LIMITS.maxMainVarieties }) })
       ),
       mainGrid
     ),
     el('section', { className: 'builder-section' },
       el('div', { className: 'builder-section-head' },
         el('h3', { className: 'builder-section-title', text: t('builder.fillersHeading') }),
-        el('span', { className: 'builder-hint', text: t('builder.fillersHint') })
+        el('span', { className: 'builder-hint', text: t('builder.fillersHint', { max: CUSTOM_BUILDER_LIMITS.maxFillerVarieties }) })
       ),
       fillerGrid
     ),

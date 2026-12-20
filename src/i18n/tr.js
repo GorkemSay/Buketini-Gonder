@@ -64,7 +64,6 @@ export const tr = {
     customWrapFallback: 'Özel Sargı'
   },
   tiers: {
-    free: 'Ücretsiz',
     premium: 'Özel Edisyon'
   },
   common: {
@@ -96,9 +95,9 @@ export const tr = {
     customTitleLabel: 'Buket Adı',
     customTitlePlaceholder: 'Örn. Bahar Sürprizi',
     mainFlowersHeading: 'Ana Çiçekler',
-    mainFlowersHint: 'En fazla 3 çeşit seçebilirsin',
+    mainFlowersHint: 'En fazla {max} çeşit seçebilirsin',
     fillersHeading: 'Tamamlayıcı Çiçekler',
-    fillersHint: 'En fazla 2 çeşit ekleyebilirsin',
+    fillersHint: 'En fazla {max} çeşit ekleyebilirsin',
     foliageHeading: 'Yeşillik',
     wrapHeading: 'Sargı Kağıdı',
     ribbonHeading: 'Saten Kurdele Rengi',
@@ -165,7 +164,6 @@ export const tr = {
     close: 'Önizlemeyi kapat',
     addToTray: 'Hediye Sepetine Ekle',
     premiumBadge: 'Özel Edisyon',
-    freeBadge: 'Ücretsiz Koleksiyon',
     exclusiveFeatures: 'Özel Parçalar'
   },
   routes: {

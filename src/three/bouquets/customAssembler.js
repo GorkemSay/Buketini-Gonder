@@ -197,18 +197,23 @@ export function assembleCustomBouquet(recipe, { allowEmptyPreview = false } = {}
 
   const placedMain = [];
   const placedFiller = [];
+  // Past 16 stems the dome widens (same bloom density) and blooms shrink a touch,
+  // so a full 25-stem bouquet stays airy instead of overlapping.
+  const totalStems = mainQueue.length + fillerQueue.length;
+  const spread = Math.sqrt(Math.max(1, totalStems / 16));
+  const crowdScale = Math.pow(spread, -0.4);
 
   // Main flowers: Vogel golden-angle phyllotaxis dome with exact waist-converging stems
   for (let i = 0; i < mainQueue.length; i += 1) {
     const stem = mainQueue[i];
     const isCrown = i === 0;
     const t = mainQueue.length <= 1 ? 0 : i / (mainQueue.length - 1);
-    const radius = isCrown ? 0 : 0.30 + Math.sqrt(t) * 0.56;
+    const radius = isCrown ? 0 : (0.30 + Math.sqrt(t) * 0.56) * spread;
     const angle = angleOffset + i * GOLDEN_ANGLE;
     const x = Math.cos(angle) * radius;
     const z = Math.sin(angle) * radius;
-    const y = isCrown ? 2.42 : 2.38 - Math.pow(radius / 0.86, 1.35) * 0.38;
-    const baseScale = WIDE_BLOOM_SCALE[stem.flowerId] ?? 0.98;
+    const y = isCrown ? 2.42 : 2.38 - Math.pow(radius / (0.86 * spread), 1.35) * 0.38;
+    const baseScale = (WIDE_BLOOM_SCALE[stem.flowerId] ?? 0.98) * crowdScale;
     const scale = isCrown ? Math.min(1.06, baseScale * 1.06) : baseScale;
     const order = 0.48 + (i / Math.max(1, mainQueue.length)) * 0.34;
 
@@ -232,17 +237,17 @@ export function assembleCustomBouquet(recipe, { allowEmptyPreview = false } = {}
     const stem = fillerQueue[j];
     const angle = angleOffset + Math.PI * 0.5 + j * GOLDEN_ANGLE;
     const frac = fillerQueue.length <= 1 ? 0.5 : j / (fillerQueue.length - 1);
-    const radius = Math.min(0.84, 0.42 + (j % 2 === 0 ? 0.16 : 0.38) * (0.85 + frac * 0.15));
+    const radius = Math.min(0.84, 0.42 + (j % 2 === 0 ? 0.16 : 0.38) * (0.85 + frac * 0.15)) * spread;
     const x = Math.cos(angle) * radius;
     const z = Math.sin(angle) * radius;
-    const y = 2.18 - (Math.hypot(x, z) / 0.86) * 0.16;
+    const y = 2.18 - (Math.hypot(x, z) / (0.86 * spread)) * 0.16;
     const order = 0.82 + (j / Math.max(1, fillerQueue.length)) * 0.10;
 
     const headPos = new THREE.Vector3(x, y, z);
     const anchorPos = new THREE.Vector3(x * 0.16, 0.30, z * 0.16);
     const flower = createFreeFlower(stem.flowerId, {
       variant: stem.variantId,
-      scale: 0.92,
+      scale: 0.92 * crowdScale,
       stemLength: headPos.distanceTo(anchorPos)
     });
     flower.position.copy(headPos);
