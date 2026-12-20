@@ -191,6 +191,7 @@ export function createBouquetPreviewModal({ onAddBouquet, onOpenSupport } = {}) 
       ]);
       if (!dialog.open || activeBouquet?.id !== bouquet.id) return;
 
+      teardownScene();
       activeScene = createConservatoryScene(stageEl, {
         initialMood: bouquet.defaultMood,
         onLoadingChange: (loading) => { loadingBadge.hidden = !loading; }

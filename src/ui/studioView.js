@@ -30,9 +30,12 @@ export function mountStudioView(container, { editSlug = null, onNavigate, rootCl
   let activeStep = 'envelope';
   let activeBouquetIdx = 0;
   let scene = null;
+  let scenePromise = null;
   let disposed = false;
   let loadedPins = [];
   let loadedSignature = '';
+  let pendingSignature = '';
+  const contextBannerHost = el('div', { className: 'studio-banner-host' });
 
   const stageEl = el('div', { className: 'three-stage studio-three-stage' });
   const pinsLayer = el('div', { className: 'pins-layer' });
@@ -147,38 +150,54 @@ export function mountStudioView(container, { editSlug = null, onNavigate, rootCl
     shareModal.open(`${origin}/g/onizleme`, 'onizleme', triggerEl);
   }
 
+  async function ensureScene(draft) {
+    if (scene) return scene;
+    if (!scenePromise) {
+      scenePromise = import('../three/sceneManager.js').then(({ createConservatoryScene }) => {
+        if (disposed) return null;
+        const created = createConservatoryScene(stageEl, {
+          initialMood: draft.atmosphere.defaultMood,
+          onPinsProject: renderProjectedPins,
+          onLoadingChange: (loading) => { loadingBadge.hidden = !loading; }
+        });
+        created.setSnow(Boolean(draft.atmosphere.defaultSnow));
+        scene = created;
+        return created;
+      }).catch((err) => {
+        scenePromise = null;
+        throw err;
+      });
+    }
+    return scenePromise;
+  }
+
   async function ensureSceneAndLoad(item) {
     if (!item || disposed) return;
     const draft = getGiftDraft();
-    if (!scene) {
-      const { createConservatoryScene } = await import('../three/sceneManager.js');
-      if (disposed) return;
-      scene = createConservatoryScene(stageEl, {
-        initialMood: draft.atmosphere.defaultMood,
-        onPinsProject: renderProjectedPins,
-        onLoadingChange: (loading) => { loadingBadge.hidden = !loading; }
-      });
-      scene.setSnow(Boolean(draft.atmosphere.defaultSnow));
-    }
+    const activeScene = await ensureScene(draft);
+    if (!activeScene || disposed) return;
+
     const sig = item.kind === 'catalog'
       ? `cat:${item.bouquetId}`
       : `cus:${JSON.stringify(item.recipe)}`;
-    if (sig === loadedSignature) {
-      scene.setMood(draft.atmosphere.defaultMood);
-      scene.setSnow(Boolean(draft.atmosphere.defaultSnow));
+    if (sig === loadedSignature || sig === pendingSignature) {
+      activeScene.setMood(draft.atmosphere.defaultMood);
+      activeScene.setSnow(Boolean(draft.atmosphere.defaultSnow));
       return;
     }
-    loadedSignature = sig;
+    pendingSignature = sig;
     const { loadBouquetItem } = await import('../three/bouquets/index.js');
-    if (disposed) return;
-    const ok = await scene.loadBouquet(async () => {
+    if (disposed || activeScene !== scene) return;
+    const ok = await activeScene.loadBouquet(async () => {
       const built = await loadBouquetItem(item);
       loadedPins = built.pins || [];
       return built;
     });
-    if (!ok) return;
-    scene.setMood(draft.atmosphere.defaultMood);
-    scene.setSnow(Boolean(draft.atmosphere.defaultSnow));
+    if (pendingSignature === sig) pendingSignature = '';
+    if (!ok || disposed || activeScene !== scene) return;
+    loadedSignature = sig;
+    activeScene.setMood(draft.atmosphere.defaultMood);
+    activeScene.setSnow(Boolean(draft.atmosphere.defaultSnow));
   }
 
   function renderStepTabs() {
@@ -248,7 +267,9 @@ export function mountStudioView(container, { editSlug = null, onNavigate, rootCl
   function renderEmptyState() {
     scene?.dispose();
     scene = null;
+    scenePromise = null;
     loadedSignature = '';
+    pendingSignature = '';
     clearAndAppend(container, el(
       'div',
       { className: 'page-container' },
@@ -301,6 +322,10 @@ export function mountStudioView(container, { editSlug = null, onNavigate, rootCl
     return null;
   }
 
+  function renderContextBanner() {
+    clearAndAppend(contextBannerHost, createContextBanner(getGiftDraft()));
+  }
+
   function createStudioTrayStrip(items) {
     return el(
       'div',
@@ -337,6 +362,7 @@ export function mountStudioView(container, { editSlug = null, onNavigate, rootCl
                 removeFromTray(idx);
                 activeBouquetIdx = Math.max(0, Math.min(activeBouquetIdx, getTray().length - 1));
                 loadedSignature = '';
+                pendingSignature = '';
                 renderStudio();
               }
             })
@@ -370,7 +396,8 @@ export function mountStudioView(container, { editSlug = null, onNavigate, rootCl
         el('h1', { className: 'font-serif-display shop-title', text: t('studio.title') }),
         el('p', { className: 'shop-subtitle', text: t('studio.subtitle') })
       ),
-      createContextBanner(draft),
+      renderContextBanner(),
+      contextBannerHost,
       el('div', { className: 'studio-grid' }, stageCol, editorCol)
     );
     clearAndAppend(container, shell);
@@ -403,7 +430,7 @@ export function mountStudioView(container, { editSlug = null, onNavigate, rootCl
   }
 
   const unsubTray = onTrayChange(() => { syncValidationStatus(); });
-  const unsubAuth = onAuthChange(() => { if (!editSlug && getTray().length > 0) renderStudio(); });
+  const unsubAuth = onAuthChange(() => { if (!editSlug && getTray().length > 0) renderContextBanner(); });
   if (editSlug) loadGiftForEditing(editSlug);
   else renderStudio();
 
@@ -415,6 +442,9 @@ export function mountStudioView(container, { editSlug = null, onNavigate, rootCl
       shareModal.dispose();
       scene?.dispose();
       scene = null;
+      scenePromise = null;
+      loadedSignature = '';
+      pendingSignature = '';
     }
   };
 }

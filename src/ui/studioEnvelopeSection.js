@@ -107,7 +107,7 @@ export function createStudioEnvelopeSection({ draft, trayCount, onPatch, onMoodC
   const bodyArea = el('textarea', {
     id: 'stLetterBody',
     className: 'builder-input studio-textarea',
-    rows: '6',
+    rows: '7',
     maxlength: '4000',
     value: draft.letter.paragraphsText || '',
     onInput: (e) => {
