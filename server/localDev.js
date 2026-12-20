@@ -76,6 +76,7 @@ export async function startLocalServer({
   port = null,
   host = '127.0.0.1',
   env = loadLocalEnv(),
+  oauthFetch = null,
   extraRoutes = null
 } = {}) {
   const targetDbPath = dbPath || env.LOCAL_DB_PATH || path.join(ROOT_DIR, '.local-db', 'buketini-gonder.sqlite');
@@ -87,7 +88,7 @@ export async function startLocalServer({
   const schemaSql = readFileSync(SCHEMA_PATH, 'utf8');
   db.exec(schemaSql);
 
-  const app = createApiApp({ db, env, extraRoutes });
+  const app = createApiApp({ db, env, oauthFetch, extraRoutes });
   const targetPort = port !== null ? port : Number(env.API_PORT || 8788);
 
   const server = http.createServer(async (req, res) => {

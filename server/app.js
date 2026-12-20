@@ -1,7 +1,16 @@
 import { createRepository } from './db/repository.js';
 import { sha256Hex } from './security/crypto.js';
 import { jsonResponse, parseCookies } from './security/headers.js';
+import { verifySignedSessionToken } from './security/oauth.js';
 import { createMemoryRateLimiter } from './security/rateLimit.js';
+import {
+  handleAuthCallback,
+  handleAuthLogout,
+  handleAuthMe,
+  handleAuthStart,
+  handleDevLogin,
+  handleListMyGifts
+} from './routes/auth.js';
 import {
   handleCreateGift,
   handleCreateReport,
@@ -18,13 +27,20 @@ export function createApiApp({
   repo = null,
   rateLimiter = createMemoryRateLimiter(),
   env = {},
+  oauthFetch = null,
   extraRoutes = null
 } = {}) {
   const repository = repo || createRepository(db);
 
   async function resolveSession(request) {
+    const secret = typeof env?.SESSION_SECRET === 'string' && env.SESSION_SECRET.trim()
+      ? env.SESSION_SECRET
+      : null;
+    if (!secret) return null;
     const cookies = parseCookies(request.headers.get('cookie'));
-    const rawToken = cookies[SESSION_COOKIE_NAME];
+    const cookieVal = cookies[SESSION_COOKIE_NAME];
+    if (!cookieVal) return null;
+    const rawToken = await verifySignedSessionToken(cookieVal, secret);
     if (!rawToken) return null;
     const tokenHash = await sha256Hex(rawToken);
     return repository.getSessionWithUser(tokenHash);
@@ -48,6 +64,7 @@ export function createApiApp({
           repo: repository,
           rateLimiter,
           env,
+          oauthFetch,
           session: sessionInfo?.session ?? null,
           user: sessionInfo?.user ?? null,
           url
@@ -56,6 +73,39 @@ export function createApiApp({
         if (typeof extraRoutes === 'function') {
           const handled = await extraRoutes(request, path, method, ctx);
           if (handled) return handled;
+        }
+
+        if (path === '/api/auth/google' || path === '/api/auth/apple') {
+          if (method !== 'GET') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
+          return await handleAuthStart(request, path.split('/').pop(), ctx);
+        }
+
+        const callbackMatch = path.match(/^\/api\/auth\/callback\/([^/]+)$/);
+        if (callbackMatch) {
+          if (method !== 'GET' && method !== 'POST') {
+            return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
+          }
+          return await handleAuthCallback(request, callbackMatch[1], ctx);
+        }
+
+        if (path === '/api/auth/me') {
+          if (method !== 'GET') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
+          return await handleAuthMe(request, ctx);
+        }
+
+        if (path === '/api/auth/logout') {
+          if (method !== 'POST') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
+          return await handleAuthLogout(request, ctx);
+        }
+
+        if (path === '/api/auth/dev-login') {
+          if (method !== 'POST') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
+          return await handleDevLogin(request, ctx);
+        }
+
+        if (path === '/api/me/gifts') {
+          if (method !== 'GET') return jsonResponse({ error: 'method_not_allowed' }, { status: 405 });
+          return await handleListMyGifts(request, ctx);
         }
 
         if (path === '/api/gifts') {

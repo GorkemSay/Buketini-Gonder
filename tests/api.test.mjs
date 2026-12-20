@@ -3,6 +3,9 @@ import test from 'node:test';
 import { startLocalServer } from '../server/localDev.js';
 import { SESSION_COOKIE_NAME } from '../server/app.js';
 import { sha256Hex } from '../server/security/crypto.js';
+import { createSignedSessionToken } from '../server/security/oauth.js';
+
+const TEST_SESSION_SECRET = 'dummy-local-test-salt';
 
 function makeSampleGift(overrides = {}) {
   return {
@@ -54,7 +57,8 @@ async function createSessionCookie(app, providerAccountId, email) {
     userId: user.id,
     expiresAt
   });
-  return { user, cookie: `${SESSION_COOKIE_NAME}=${rawToken}` };
+  const signedToken = await createSignedSessionToken(rawToken, TEST_SESSION_SECRET);
+  return { user, cookie: `${SESSION_COOKIE_NAME}=${encodeURIComponent(signedToken)}` };
 }
 
 test('full HTTP gift CRUD, security headers, entitlements, PIN throttle, and reports', async (t) => {
