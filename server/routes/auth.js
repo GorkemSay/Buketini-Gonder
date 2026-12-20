@@ -1,3 +1,4 @@
+import { readLimitedText } from '../security/body.js';
 import { randomTokenBase64Url, sha256Hex } from '../security/crypto.js';
 import { SECURITY_HEADERS, buildCookieHeader, jsonResponse, parseCookies } from '../security/headers.js';
 import {
@@ -73,7 +74,9 @@ async function readCallbackParams(request, url) {
   if (!(request.headers.get('content-type') || '').toLowerCase().includes('application/x-www-form-urlencoded')) {
     return { code: '', state: '', error: 'invalid_content_type', userJson: '' };
   }
-  const form = new URLSearchParams(await request.text());
+  const { text, tooLarge } = await readLimitedText(request, 16 * 1024);
+  if (tooLarge) return { code: '', state: '', error: 'payload_too_large', userJson: '' };
+  const form = new URLSearchParams(text);
   return { code: form.get('code') || '', state: form.get('state') || '', error: form.get('error') || '', userJson: form.get('user') || '' };
 }
 
@@ -199,7 +202,8 @@ export async function handleDevLogin(request, ctx) {
 
   let body = {};
   try {
-    const raw = await request.text();
+    const { text: raw = '', tooLarge } = await readLimitedText(request, 16 * 1024);
+    if (tooLarge) return jsonResponse({ error: 'payload_too_large' }, { status: 413 });
     if (raw.trim()) body = JSON.parse(raw);
   } catch {
     return jsonResponse({ error: 'invalid_json' }, { status: 400 });

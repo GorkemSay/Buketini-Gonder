@@ -220,17 +220,23 @@ export function createPaymentAdapter(env = {}, { paymentFetch = fetch } = {}) {
     }
 
     if (provider === 'iyzico') {
+      // The iyzico V3 signature only covers iyziEventType, paymentId,
+      // paymentConversationId and status. Never read user, bouquet or amount
+      // from other (unsigned) body fields: user + bouquet come from the signed
+      // conversationId our server created, and the price was fixed server-side
+      // when that checkout form was initialized.
       const conv = parseIyzicoConversation(parsed?.paymentConversationId);
       return {
         ok: true,
         event: {
           provider,
-          providerEventId: `iyz:${parsed?.paymentId || parsed?.token || ''}:${parsed?.iyziEventType || 'evt'}`,
-          providerCheckoutId: String(parsed?.token || parsed?.paymentId || ''),
-          userId: String(parsed?.userId || conv.userId || ''),
-          bouquetId: String(parsed?.bouquetId || conv.bouquetId || ''),
-          amountMinor: Number.isFinite(Number(parsed?.paidPrice)) ? Math.round(Number(parsed.paidPrice) * 100) : null,
-          currency: String(parsed?.currency || 'TRY').toUpperCase(),
+          providerEventId: `iyz:${parsed?.paymentId || ''}:${parsed?.iyziEventType || 'evt'}`,
+          providerCheckoutId: String(parsed?.paymentId || ''),
+          userId: conv.userId,
+          bouquetId: conv.bouquetId,
+          amountMinor: null,
+          currency: 'TRY',
+          priceBoundAtCheckout: true,
           status: normalizeStatus(provider, parsed?.status, parsed?.iyziEventType)
         }
       };

@@ -9,10 +9,14 @@
   gap: 18px;
 }
 
+.studio-grid > * {
+  min-width: 0;
+}
+
 .studio-grid {
   display: grid;
   gap: 18px;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 @container studio (inline-size > 58rem) {

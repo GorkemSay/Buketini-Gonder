@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createApiApp } from '../server/app.js';
+import { createRepository } from '../server/db/repository.js';
+import { computeIyzicoWebhookSignature } from '../server/payments/crypto.js';
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+
+const BASE = 'https://app.test';
+const WEBHOOK_SECRET = 'dummy-webhook-secret-val';
+
+function makeApp(env = {}) {
+  const db = new DatabaseSync(':memory:');
+  db.exec(readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8'));
+  const repo = createRepository(db);
+  return createApiApp({
+    repo,
+    env: { NODE_ENV: 'development', SESSION_SECRET: 'dummy-hardening-salt', ...env }
+  });
+}
+
+function giftBody(lock = null) {
+  return {
+    locale: 'tr',
+    envelope: { recipientName: 'Ada', addressedTo: 'Sevgili Ada', deliveryTag: 'Özel', postageText: '1', sealLabel: 'Aç' },
+    letter: { greeting: 'Merhaba', paragraphs: ['Test'], closing: 'Sevgiler', signature: 'Ben' },
+    bouquets: [{ kind: 'catalog', bouquetId: 'pembe-zambak-gul', title: 'Pembe', personalNote: '' }],
+    ...(lock ? { lock } : {})
+  };
+}
+
+const post = (app, path, body, headers = {}) => app.fetch(new Request(`${BASE}${path}`, {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', ...headers },
+  body: typeof body === 'string' ? body : JSON.stringify(body)
+}));
+
+test('Hardening: Worker-generated API responses carry HSTS', async () => {
+  const app = makeApp();
+  const res = await app.fetch(new Request(`${BASE}/api/health`));
+  assert.match(res.headers.get('strict-transport-security') || '', /max-age=\d+/);
+});
+
+test('Hardening: chunked bodies without Content-Length are capped at 64 KB', async () => {
+  const app = makeApp();
+  const chunk = new TextEncoder().encode('x'.repeat(16 * 1024));
+  let sent = 0;
+  const stream = new ReadableStream({
+    pull(controller) {
+      if (sent >= 10) { controller.close(); return; }
+      sent += 1;
+      controller.enqueue(chunk);
+    }
+  });
+  const req = new Request(`${BASE}/api/gifts`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: stream, duplex: 'half'
+  });
+  assert.equal(req.headers.get('content-length'), null);
+  const res = await app.fetch(req);
+  assert.equal(res.status, 413);
+  assert.ok(sent < 10, 'reader must stop pulling once the cap is exceeded');
+});
+
+test('Hardening: unlock attempts are capped per gift across rotating IPs', async () => {
+  const app = makeApp();
+  const created = await post(app, '/api/gifts', giftBody({ secret: '1234', hint: '' }));
+  assert.equal(created.status, 201);
+  const { slug } = await created.json();
+
+  const statuses = [];
+  for (let i = 0; i < 21; i += 1) {
+    const res = await post(app, `/api/gifts/${slug}/unlock`, { secret: 'wrong' }, { 'cf-connecting-ip': `10.0.0.${i}` });
+    statuses.push(res.status);
+  }
+  assert.deepEqual(statuses.slice(0, 20), Array(20).fill(403));
+  assert.equal(statuses[20], 429);
+
+  // Even the right PIN from a fresh IP is throttled for this gift now.
+  const fresh = await post(app, `/api/gifts/${slug}/unlock`, { secret: '1234' }, { 'cf-connecting-ip': '10.9.9.9' });
+  assert.equal(fresh.status, 429);
+});
+
+test('Hardening: iyzico webhooks ignore unsigned body fields and cannot be re-pointed', async () => {
+  const app = makeApp({
+    PAYMENT_PROVIDER: 'iyzico',
+    PAYMENT_API_KEY: 'dummy-payment-api-key',
+    PAYMENT_SECRET_KEY: 'dummy-payment-secret-val',
+    PAYMENT_WEBHOOK_SECRET: WEBHOOK_SECRET
+  });
+  const { user: buyer } = await app.repo.findOrCreateOAuthUser({ provider: 'google', providerAccountId: 'b1', email: 'b@x.test', displayName: 'B' });
+  const { user: other } = await app.repo.findOrCreateOAuthUser({ provider: 'google', providerAccountId: 'o1', email: 'o@x.test', displayName: 'O' });
+
+  const signedFields = {
+    iyziEventType: 'API_AUTH',
+    paymentId: 'iyz_pay_1',
+    paymentConversationId: `${buyer.id}:isiltili-gece-laleleri:n1`,
+    status: 'SUCCESS'
+  };
+  const sig = await computeIyzicoWebhookSignature(signedFields, WEBHOOK_SECRET);
+  const send = (extra) => post(app, '/api/payments/webhook/iyzico', { ...signedFields, ...extra }, { 'x-iyz-signature-v3': sig });
+
+  // Unsigned fields that try to redirect the purchase are ignored.
+  const first = await send({ userId: other.id, bouquetId: 'kristal-ay-niluferi', paidPrice: '0.01' });
+  assert.equal(first.status, 200);
+  assert.deepEqual((await app.repo.listUserEntitlements(buyer.id)).map((r) => r.bouquet_id), ['isiltili-gece-laleleri']);
+  assert.equal((await app.repo.listUserEntitlements(other.id)).length, 0);
+
+  // A replay with tampered extras changes nothing.
+  const replay = await send({ bouquetId: 'kehribar-kalpli-zambaklar' });
+  assert.equal(replay.status, 200);
+  assert.equal((await replay.json()).idempotent, true);
+  assert.equal((await app.repo.listUserEntitlements(buyer.id)).length, 1);
+});

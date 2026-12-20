@@ -6,10 +6,14 @@
   padding: 8px 20px calc(7rem + env(safe-area-inset-bottom, 0px));
 }
 
+.builder-grid > * {
+  min-width: 0;
+}
+
 .builder-grid {
   display: grid;
   gap: 18px;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 @container builder (inline-size > 58rem) {

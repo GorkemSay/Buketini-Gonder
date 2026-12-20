@@ -6,6 +6,7 @@ import {
   validateGiftEntitlements
 } from '../../shared/schemas.js';
 import { generateGiftSlug, hashSecret, sha256Hex, verifySecret } from '../security/crypto.js';
+import { readLimitedText } from '../security/body.js';
 import { getClientIp } from '../security/rateLimit.js';
 import { jsonResponse } from '../security/headers.js';
 import { extractTurnstileToken, stripTurnstileFields, verifyTurnstile } from '../security/turnstile.js';
@@ -14,12 +15,8 @@ const MAX_BODY_BYTES = 64 * 1024;
 const SLUG_RE = /^[A-Za-z0-9_-]{8,64}$/;
 
 async function readJsonBody(request) {
-  const lenHeader = Number(request.headers.get('content-length') || '0');
-  if (lenHeader > MAX_BODY_BYTES) {
-    return { errorResponse: jsonResponse({ error: 'payload_too_large' }, { status: 413 }) };
-  }
-  const text = await request.text();
-  if (text.length > MAX_BODY_BYTES) {
+  const { text, tooLarge } = await readLimitedText(request, MAX_BODY_BYTES);
+  if (tooLarge) {
     return { errorResponse: jsonResponse({ error: 'payload_too_large' }, { status: 413 }) };
   }
   if (!text.trim()) {
@@ -158,8 +155,10 @@ export async function handleGetGift(request, slug, ctx) {
 export async function handleUnlockGift(request, slug, ctx) {
   if (!SLUG_RE.test(slug)) return jsonResponse({ error: 'not_found' }, { status: 404 });
   const ip = getClientIp(request);
-  // Strict brute-force limit: 5 attempts per 15 minutes per IP + slug
-  const limited = await enforceLimit(ctx.rateLimiter, `unlock:${ip}:${slug}`, 5, 15 * 60_000);
+  // Strict brute-force limits: 5 attempts per 15 minutes per IP + slug, plus a
+  // per-gift ceiling across all IPs so rotating addresses cannot keep guessing.
+  const limited = await enforceLimit(ctx.rateLimiter, `unlock:${ip}:${slug}`, 5, 15 * 60_000)
+    || await enforceLimit(ctx.rateLimiter, `unlock-gift:${slug}`, 20, 60 * 60_000);
   if (limited) return limited;
 
   const { data, errorResponse } = await readJsonBody(request);

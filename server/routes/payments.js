@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { getBouquetById } from '../../shared/catalog.js';
 import { createPaymentAdapter, getPricingForProvider, isMockPaymentsEnabled } from '../payments/provider.js';
+import { readLimitedText } from '../security/body.js';
 import { randomTokenBase64Url } from '../security/crypto.js';
 import { jsonResponse } from '../security/headers.js';
 import { sanitizeReturnTo } from '../security/oauth.js';
@@ -18,10 +19,8 @@ const mockCompleteSchema = z.object({
 });
 
 async function readRawBody(request) {
-  const len = Number(request.headers.get('content-length') || '0');
-  if (len > MAX_BODY_BYTES) return { errorResponse: jsonResponse({ error: 'payload_too_large' }, { status: 413 }) };
-  const text = await request.text();
-  if (text.length > MAX_BODY_BYTES) return { errorResponse: jsonResponse({ error: 'payload_too_large' }, { status: 413 }) };
+  const { text, tooLarge } = await readLimitedText(request, MAX_BODY_BYTES);
+  if (tooLarge) return { errorResponse: jsonResponse({ error: 'payload_too_large' }, { status: 413 }) };
   return { text };
 }
 
@@ -108,7 +107,7 @@ export async function handlePaymentWebhook(request, providerOverride, ctx) {
   }
 
   const expectedPricing = getPricingForProvider(event.provider, bouquet);
-  if (event.status === 'paid') {
+  if (event.status === 'paid' && !event.priceBoundAtCheckout) {
     if (
       event.currency !== expectedPricing.currency ||
       event.amountMinor === null ||
@@ -129,16 +128,22 @@ export async function handlePaymentWebhook(request, providerOverride, ctx) {
     status: event.status
   });
 
+  // A replayed event id must never be re-pointed at another user or bouquet:
+  // always act on what was stored the first time this event was recorded.
+  if (!inserted && (payment.user_id !== user.id || payment.bouquet_id !== bouquet.id)) {
+    return jsonResponse({ error: 'webhook_event_conflict' }, { status: 409 });
+  }
+
   const unlocked = payment.status === 'paid';
   if (unlocked) {
     await ctx.repo.grantEntitlement({
-      userId: user.id,
-      bouquetId: bouquet.id,
+      userId: payment.user_id,
+      bouquetId: payment.bouquet_id,
       source: event.provider === 'mock' ? 'dev' : 'purchase',
       paymentId: payment.id
     });
   } else if (payment.status === 'refunded' && typeof ctx.repo.revokeEntitlement === 'function') {
-    await ctx.repo.revokeEntitlement({ userId: user.id, bouquetId: bouquet.id });
+    await ctx.repo.revokeEntitlement({ userId: payment.user_id, bouquetId: payment.bouquet_id });
   }
 
   return jsonResponse({

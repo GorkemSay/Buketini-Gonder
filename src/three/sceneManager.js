@@ -46,12 +46,15 @@ export function createConservatoryScene(container, options = {}) {
   scene.background = initPreset.bg.clone();
   scene.fog = new THREE.FogExp2(initPreset.fog, initPreset.fogDensity);
 
-  const width = Math.max(320, container.clientWidth);
-  const height = Math.max(420, container.clientHeight);
+  // Size from the container but never pin the canvas to a pixel width: a fixed
+  // inline width stops CSS grid tracks from shrinking on rotate/resize.
+  const width = Math.max(1, container.clientWidth || 320);
+  const height = Math.max(1, container.clientHeight || 420);
   const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 60);
   camera.position.copy(DEFAULT_CAM_POS);
 
-  renderer.setSize(width, height);
+  renderer.setSize(width, height, false);
+  Object.assign(renderer.domElement.style, { display: 'block', width: '100%', height: '100%' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -178,11 +181,12 @@ export function createConservatoryScene(container, options = {}) {
 
   const ro = new ResizeObserver(() => {
     if (disposed) return;
-    const w = Math.max(300, container.clientWidth);
-    const h = Math.max(360, container.clientHeight);
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    if (w < 1 || h < 1) return;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    renderer.setSize(w, h);
+    renderer.setSize(w, h, false);
     composer.setSize(w, h);
     bloomPass.resolution.set(w, h);
   });
