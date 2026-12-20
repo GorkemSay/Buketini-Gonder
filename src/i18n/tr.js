@@ -137,7 +137,7 @@ export const tr = {
     showcasePremium: 'Işıltılı Gece Laleleri',
     stepsHeading: 'Nasıl Çalışır?',
     step1Title: '1. Buketini Seç veya Tasarla',
-    step1Body: '12 ücretsiz hazır buket arasından seç veya 28 çiçekle kendi buketini birleştir.',
+    step1Body: '{bouquets} hazır buket arasından seç veya {flowers} çiçekle kendi buketini birleştir. Hepsi ücretsiz.',
     step2Title: '2. Mektubunu ve Notlarını Yaz',
     step2Body: 'Mühürlü zarf, açılış mektubu, gizli notlar ve 3B ✦ çiçek iğnelerini dilediğin gibi düzenle.',
     step3Title: '3. Bağlantı & QR ile Gönder',

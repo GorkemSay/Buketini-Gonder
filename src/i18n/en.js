@@ -137,7 +137,7 @@ export const en = {
     showcasePremium: 'Luminous Night Tulips',
     stepsHeading: 'How It Works',
     step1Title: '1. Pick or Design a Bouquet',
-    step1Body: 'Choose from 12 free curated bouquets or arrange your own from 28 sculpted flowers.',
+    step1Body: 'Choose from {bouquets} curated bouquets or arrange your own from {flowers} sculpted flowers. All free.',
     step2Title: '2. Write Your Letter & Notes',
     step2Body: 'Customize the wax-sealed envelope, opening letter, secret notes, and 3D ✦ bloom pins.',
     step3Title: '3. Share via Link & QR',

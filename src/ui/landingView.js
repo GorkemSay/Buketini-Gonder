@@ -1,3 +1,4 @@
+import { CURATED_BOUQUETS, FREE_FLOWER_IDS } from '../../shared/catalog.js';
 import { t } from '../i18n/index.js';
 import { createCrestLogo } from './crestLogo.js';
 import { clearAndAppend, el } from './dom.js';
@@ -84,7 +85,7 @@ export function mountLandingView(container, { onNavigate, rootClassTarget } = {}
     el('div', { className: 'landing-steps-grid' },
       el('article', { className: 'step-card glass-panel' },
         el('h3', { className: 'step-card-title', text: t('landing.step1Title') }),
-        el('p', { className: 'step-card-body', text: t('landing.step1Body') })
+        el('p', { className: 'step-card-body', text: t('landing.step1Body', { bouquets: CURATED_BOUQUETS.length, flowers: FREE_FLOWER_IDS.length }) })
       ),
       el('article', { className: 'step-card glass-panel' },
         el('h3', { className: 'step-card-title', text: t('landing.step2Title') }),
